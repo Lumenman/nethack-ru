@@ -6,7 +6,7 @@
 
 ## Сборка
 
-- Репозиторий: D:\claude\NetHack\nethack-ru (remote fork — Lumenman/nethack-ru,
+- Репозиторий: D:\claude\GAMES\NetHack\nethack-ru (remote fork — Lumenman/nethack-ru,
   origin — Skadga/nethack-ru). Работа в ветках, слияние в main после
   проверки, пуш — только по просьбе.
 - Исходники: CP1251, CRLF. Файлы .lua — CP1251 (117), UTF-8 (14).
