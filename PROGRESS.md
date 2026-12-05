@@ -541,9 +541,15 @@ leader_last, offeredit2 (и все квесты, кроме валькирии).
    (немезида подбирает артефакт и валуны — валун ложится сверху, ^T «o»
    видит только верхний предмет), запасной путь — зелье обнаружения
    предметов; W() в common.py снимает --More-- до и после желания.
-2. Прогнать валькирию до конца: должны появиться gotit, offeredit,
-   quest_complete_no_bell, posthanks, guardtalk_after, hasamulet,
-   nemesis_next.
+2. Прогнать валькирию до конца. ПАУЗА 2026-12-06 — продолжить отсюда:
+   уже видны gotit (артефакт подобран с клетки под валуном) и
+   guardtalk_after. offeredit не появлялся: после выдачи задания лидер
+   ходит и за ход телепортации отходит, #chat уходил в пустую клетку.
+   Добавлена talk() (подойти + #chat, до 3 попыток, пока нет реплики) для
+   лидера, стражника и немезиды — прогон с ней шёл в момент паузы, лог
+   tools/bot/logs/ae_quest_Val.txt: проверить offeredit /
+   quest_complete_no_bell / posthanks / hasamulet. Если всё есть —
+   закоммитить ae_quest.py и переходить к п.4 (все роли).
 3. patch6 — СДЕЛАНО (см. «Найдено» п.1).
 4. `python -X utf8 tools/bot/runroles.py tools/bot/sc/ae_quest.py Arc Bar
    Cav Hea Kni Mon Pri Ran Rog Sam Tou Val Wiz` (~8 мин на роль, по

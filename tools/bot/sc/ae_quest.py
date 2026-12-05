@@ -373,6 +373,19 @@ def chat(d, title):
     return s
 
 
+def talk(keys, title, tries=3):
+    """Teleport next to the monster and #chat; a monster that walks about
+    (the leader after the assignment) may step away during the teleport
+    turn, so try again until it says something."""
+    for i in range(tries):
+        d = land('m', keys, '%s near %d' % (title, i + 1))
+        n0 = len(msgs)
+        chat(d, title)
+        if any(m.startswith('  | ') or m.startswith('"') for m in msgs[n0:]):
+            return d
+    return None
+
+
 def slay(keys, title='slay'):
     """#wizkill the monsters described with one of keys (a lifesaved one twice)."""
     settle()
@@ -416,15 +429,14 @@ if depth().startswith('Дом'):  # not expelled after all
 # 3. back again: the quest is assigned
 goto(ROLE + '-strt', 'strt 3')
 detect()
-d = land('m', LEADER, 'leader near 3')
+land('m', LEADER, 'leader near 3')
 settle('leader speaks 3')
 fixalign('y')
 if depth().startswith('Дом'):
-    chat(d, 'leader (encourage)')
+    talk(LEADER, 'leader (encourage)')
 
 # 4. a guard
-g = land('m', GUARD, 'guard near')
-chat(g, 'guard (before)')
+talk(GUARD, 'guard (before)')
 
 # 5. the locate level, then the goal level; the nemesis comes and speaks
 goto(ROLE + '-loca', 'loca')
@@ -439,8 +451,7 @@ goto(ROLE + '-goal', 'goal again')
 detect()
 land('m', NEMESIS, 'nemesis near 2', dist=(3, 2))
 wait_text(8, 'nemesis comes again')
-d = land('m', NEMESIS, 'nemesis adjacent 2')
-chat(d, 'nemesis (discourage)')
+talk(NEMESIS, 'nemesis (discourage)', tries=2)
 
 # 7. third arrival: another speech
 goto(ROLE + '-loca', 'loca third')
@@ -487,13 +498,10 @@ if not got_artifact(n0):  # the hero was knocked away before the kill
 eat()
 goto(ROLE + '-strt', 'strt 4')
 detect()
-d = land('m', LEADER, 'leader near 4')
-settle('leader speaks 4')
+talk(LEADER, 'leader (after)')  # offeredit, quest_complete...
 fixalign('y', 'align fix 4')
-chat(d, 'leader (after)')
-g = land('m', GUARD, 'guard near 2')
-chat(g, 'guard (after)')
-d = land('m', LEADER, 'leader near 5') or d
+talk(GUARD, 'guard (after)')
+talk(LEADER, 'leader (thanked)')  # posthanks
 
 # 10. the real Amulet (it grants a wish when it is created)
 settle()
@@ -502,7 +510,7 @@ unstick(); unstick(); settle('amulet wish')
 if A:
     K('P'); S('wear amulet prompt'); K(A, 'wear amulet', quiet=0.8); pagemsg('wear amulet')
 settle('amulet')
-chat(d, 'leader (amulet)')
+talk(LEADER, 'leader (amulet)')  # hasamulet
 
 # 11. overview and chronicle
 ext('overview'); pagemsg('overview')
