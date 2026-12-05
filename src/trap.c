@@ -678,7 +678,7 @@ fall_through(
                 pline("Под вами зияющая дыра!");
         }
     } else
-        pline("%s Разрывается под вами!", surface(u.ux, u.uy));
+        pline("%s разрывается под вами!", The(surface(u.ux, u.uy)));
 
     if (Sokoban && Can_fall_thru(&u.uz)) {
         ; /* KMH -- You can't escape the Sokoban level traps */
@@ -883,7 +883,7 @@ animate_statue(
                    : "статуя");
         pline("%s %s!", upstart(statuename), comes_to_life);
     } else if (Hallucination) { /* They don't know it's a statue */
-        pline("%s Вдруг оживает.", rndmonnam((char *) 0));
+        pline("%s вдруг оживает.", The(rndmonnam((char *) 0)));
     } else if (cause == ANIMATE_SHATTER) {
         if (cansee(x, y))
             Sprintf(statuename, "%s%s", shk_your(tmpbuf, statue),
@@ -4822,7 +4822,7 @@ water_damage(
         return ER_DAMAGED; /* contents were damaged */
     } else if (Waterproof_container(obj)) {
         if (in_invent && !Blind && !Underwater) {
-            pline("%s Не может попасть в ваш %s.", "Вода", ostr);
+            pline("Вода не может попасть в ваш %s.", ostr);
             gm.mentioned_water = !Hallucination;
             makeknown(obj->otyp); /* if an oilskin sack, discover it; doesn't
                                    * matter for chest, large box, ice box */
@@ -6803,9 +6803,9 @@ thitm(
                             && passes_rocks(mon->data));
 
         if (obj && cansee(mon->mx, mon->my))
-            pline_mon(mon, "%s поражён %s%s",
-                      Monnam(mon), doname(obj),
-                      harmless ? ", но не пострадал." : "!");
+            pline_mon(mon, "В %s попадает %s%s",
+                      mon_nam_case(mon, BP_ACC), doname(obj),
+                      harmless ? ", но не причиняет вреда." : "!");
         if (d_override) {
             dam = d_override;
         } else if (obj) {

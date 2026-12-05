@@ -780,7 +780,8 @@ object_detect(struct obj *detector, /* object doing the detecting */
         newsym(u.ux, u.uy);
         ter_typ |= TER_MON;
     }
-    You("обнаруживаете %s %s.", ct ? "присутствие" : "отсутствие", stuff);
+    You("обнаруживаете %s %s.", ct ? "присутствие" : "отсутствие",
+        !strcmp(stuff, "предметы") ? "предметов" : stuff); /* RU: gen. */
 
     if (!ct)
         display_nhwindow(WIN_MAP, TRUE);

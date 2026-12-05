@@ -1011,7 +1011,7 @@ polymon(int mntmp)
         reset_utrap(TRUE);
     } else if (likes_lava(gy.youmonst.data) && u.utrap
                && u.utraptype == TT_LAVA) {
-        pline("%s Теперь ощущается успокаивающе.", hliquid("lava"));
+        pline("%s теперь ощущается успокаивающе.", The(hliquid("lava")));
         reset_utrap(TRUE);
     }
     if (amorphous(gy.youmonst.data) || is_whirly(gy.youmonst.data)

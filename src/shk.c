@@ -6156,15 +6156,15 @@ globby_bill_fixup(struct obj *obj_absorber, struct obj *obj_absorbed)
                     Your("долг погашен.");
                 }
                 if (eshkp->credit == delta)
-                    pline("%s ”станавливает кредит в %ld %s.",
-                              obj_typename(obj_absorbed->otyp),
-                              delta, currency(delta));
+                    pline("%s: вам открыт кредит в %ld %s.",
+                          The(obj_typename(obj_absorbed->otyp)),
+                          delta, currency(delta));
                 else
-                    pline("%s ƒобавил %ld %s %s %ld %s.",
-                              obj_typename(obj_absorbed->otyp),
-                              delta, currency(delta),
-                              "  вашему кредиту; теперь итого ",
-                              eshkp->credit, currency(eshkp->credit));
+                    pline("%s: к вашему кредиту добавлено %ld %s,"
+                          " теперь всего %ld %s.",
+                          The(obj_typename(obj_absorbed->otyp)),
+                          delta, currency(delta),
+                          eshkp->credit, currency(eshkp->credit));
             }
         }
         return;

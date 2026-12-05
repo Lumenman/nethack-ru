@@ -1827,8 +1827,16 @@ Hear_again(void)
 staticfn int
 rottenfood(struct obj *obj)
 {
-    pline("‘у!  %s %s!",
-          is_rottable(obj) ? "√нила€" : "”жасна€", foodword(obj));
+    {
+        /* RU: the adjective agrees with the word: m, f, n (plural as m) */
+        static const char *const adj[2][3] = {
+            { "√нилой", "√нила€", "√нилое" },
+            { "”жасный", "”жасна€", "”жасное" } };
+        const char *fw = foodword(obj), *gp = strchr("mfn", ru_name_gender(fw));
+
+        pline("‘у!  %s %s!", adj[!is_rottable(obj)][gp ? (int) (gp - "mfn") : 0],
+              fw);
+    }
     if (!rn2(4)) {
         if (Hallucination)
             You_feel("довольно странно.");
@@ -1848,13 +1856,18 @@ rottenfood(struct obj *obj)
         const char *what, *where;
         int duration = rnd(10);
 
+        char sbuf[BUFSZ]; /* RU: accusative of the surface */
+
         if (!Blind)
-            what = "темнеет", where = "темнота";
+            what = "всЄ", where = "меркнет";
         else if (Levitation || Is_airlevel(&u.uz) || Is_waterlevel(&u.uz))
             what = "вы тер€ете контроль над", where = "собой";
-        else
-            what = "вы удар€етесь о",
-            where = (u.usteed) ? "седло" : surface(u.ux, u.uy);
+        else {
+            what = "вы удар€етесь о";
+            Strcpy(sbuf, (u.usteed) ? "седло" : surface(u.ux, u.uy));
+            ru_inan_acc(sbuf);
+            where = sbuf;
+        }
         pline_The("мир вращаетс€, и %s %s.", what, where);
         incr_itimeout(&HDeaf, duration);
         disp.botl = TRUE;
@@ -2138,7 +2151,7 @@ fprefx(struct obj *otmp)
         /* 200+800 remains below 1000+1, the satiation threshold */
         if (u.uhunger <= 200)
             pline("%s!", Hallucination ? "ќго, вот это да, чувак"
-                                       : "Ёта еда пр€мо в самое сердце");
+                                       : "Ёта еда пришлась как нельз€ кстати");
 
         /* 700-1+800 remains below 1500, the choking threshold which
            triggers "тебе трудно это проглотить" feedback */
@@ -2517,7 +2530,7 @@ staticfn const char *
 foodword(struct obj *otmp)
 {
     if (otmp->oclass == FOOD_CLASS)
-        return "food";
+        return "еда";
     if (otmp->oclass == GEM_CLASS && objects[otmp->otyp].oc_material == GLASS
         && otmp->dknown)
         makeknown(otmp->otyp);
@@ -3716,7 +3729,17 @@ floorfood(
             /* "There is <an object> here; <verb> it?" or
                "«десь <N предметов>; <verb> одну?" */
             Sprintf(qbuf, "«десь %s ", otense(otmp, "есть"));
-            Sprintf(qsfx, " здесь; %s %s?", verb, one ? "еЄ" : "одну");
+            {
+                /* RU: "его/еЄ/их" or "один/одну/одно" by the item's gender */
+                static const char *const pron[2][4] = {
+                    { "один", "одну", "одно", "одни" },
+                    { "его", "еЄ", "его", "их" } };
+                const char *gp = strchr("mfnp",
+                                        ru_name_gender(cxname_singular(otmp)));
+
+                Sprintf(qsfx, "; %s %s?", verb,
+                        pron[one][gp ? (int) (gp - "mfnp") : 0]);
+            }
             (void) safe_qbuf(qbuf, qbuf, qsfx, otmp, doname, ansimpleoname,
                              one ? something : (const char *) "вещи");
             if ((c = yn_function(qbuf, ynqchars, 'n', TRUE)) == 'y')

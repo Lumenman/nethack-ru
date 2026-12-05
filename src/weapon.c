@@ -897,8 +897,8 @@ mon_wield_item(struct monst *mon)
             const struct throw_and_return_weapon *arw;
             char *dn = doname(obj);
 
-            ru_inan_acc(dn); /* RU: "применяет кирку" */
-            pline_mon(mon, "%s применяет %s%c",
+            ru_inan_acc(dn); /* RU: "берёт в руки кирку" */
+            pline_mon(mon, "%s берёт в руки %s%c",
                       Monnam(mon), dn,
                       exclaim ? '!' : '.');
             if ((arw = autoreturn_weapon(obj)) != 0 && arw->tethered != 0)

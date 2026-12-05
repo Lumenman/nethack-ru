@@ -249,12 +249,16 @@ def land(key, keys, title='land', dist=(1,), log=False):
                         continue
                     K('.', quiet=0.8)
                     pagemsg(title)
-                    K('\x1b', quiet=0.3)  # a getpos left open would eat every later key
+                    if '?' not in b.screen().split('\n')[0]:
+                        # a getpos left open would eat every later key (but
+                        # Esc must not answer a question, e.g. "Подправить?")
+                        K('\x1b', quiet=0.3)
                     S('%s %s%d' % (title, d, n))
                     if any('Извините' in m for m in msgs[n0:]):
                         refused = True  # the hero was teleported somewhere at random
                         break
-                    return d if n == 1 else None
+                    # the hero stands at target + d: the target is the other way
+                    return opp[d] if n == 1 else None
                 if refused:
                     break
         K('\x1b', quiet=0.4)  # close the prompt: no target, or nothing free nearby
@@ -308,11 +312,18 @@ def take(d, words, title='take'):
     step(d, title + ' (step)')
     K(',', title, quiet=0.8)
     s = b.screen()
-    if 'Подобрать' in s:  # a menu: select the wanted line(s) only
-        for ln in s.split('\n'):
-            m = re.match(r'\s*([a-zA-Z]) - (.*)', ln)
-            if m and any(w in m.group(2) for w in words):
-                K(m.group(1), quiet=0.3)
+    if 'Подобрать' in s or 'Что поднять' in s:  # a menu: the wanted line(s) only
+        for page in range(6):
+            for ln in s.split('\n'):
+                # drawn over the map: the line may start with map symbols
+                m = re.search(r'(?:^|\s)([a-zA-Z]) - (.*)', ln)
+                if m and any(w in m.group(2) for w in words):
+                    K(m.group(1), quiet=0.3)
+            s = b.screen()
+            K('>', quiet=0.5)  # next page; nothing happens on the last one
+            if not changed(lambda t: t != s, 1.0):
+                break
+            s = b.screen()
         K(CR, title + ' (menu)', quiet=0.8)
     settle(title)
 
@@ -323,7 +334,12 @@ def eat(title='eat'):
     F = W('food ration')
     if not F:
         return
-    K('e'); S(title + ' prompt'); K(F, title, quiet=0.8)
+    K('e', quiet=0.6); S(title + ' prompt')
+    for _ in range(5):  # each food item on the floor is offered first: not those
+        if '[yn' not in b.screen().split('\n')[0]:
+            break
+        K('n', quiet=0.6)
+    K(F, title, quiet=0.8)
     pagemsg(title)
     for _ in range(6):
         s = b.screen()
@@ -434,22 +450,38 @@ land('m', NEMESIS, 'nemesis near 3', dist=(3, 2))
 wait_text(8, 'nemesis comes third')
 
 # 8. the nemesis dies next to the hero; the artifact is taken
+def got_artifact(n0):
+    """An inventory line with the artifact appeared on the top line since
+    msgs[n0] (lines of text windows and menus start with '  | ')."""
+    return any(not m.startswith('  | ') and re.match(r'\s*[a-zA-Z] - ', m)
+               and any(k in m for k in ART[ROLE]) for m in msgs[n0:])
+
+
 d = land('m', NEMESIS, 'nemesis adjacent')
 slay(NEMESIS, 'slay nemesis')
 settle('after slay')
-P = W('blessed potion of object detection')  # shows the artifact wherever it lies
-if P:
-    K('q'); K(P); M()
-K('\x1b'); M(); settle('object detection')
-seen = scan('o', 'objects')
-want = [s for s in seen if any(k in s for k in ART[ROLE])]
-if want:
-    a = land('o', want[0], 'artifact near')
-    if a:
-        take(a, ART[ROLE], 'pick artifact')
-    settle('artifact')  # picking it up shows the "gotit" text
-else:
-    msgs.append('NO ARTIFACT among ' + ' / '.join(seen))
+n0 = len(msgs)
+if d:  # what the nemesis carried lies where it died (maybe under a boulder)
+    take(d, ART[ROLE], 'pick artifact at the body')
+if not got_artifact(n0):  # the hero was knocked away before the kill
+    P = W('blessed potion of object detection')  # shows it wherever it lies
+    if P:
+        K('q'); K(P); M()
+    K('\x1b'); M(); settle('object detection')
+    seen = scan('o', 'objects')
+    # ^T 'o' sees only the top item of a pile: the artifact itself, or a
+    # boulder (the nemesis picks them up) or a corpse lying on it
+    cands = [s for s in seen if any(k in s for k in ART[ROLE])]
+    cands += [s for s in seen if ('валун' in s or 'труп' in s) and s not in cands]
+    for c in cands[:5]:
+        a = land('o', c, 'artifact near')
+        if a:
+            take(a, ART[ROLE], 'pick artifact')  # a boulder rolls away
+        settle('artifact')  # picking it up shows the "gotit" text
+        if got_artifact(n0):
+            break
+    if not got_artifact(n0):
+        msgs.append('NO ARTIFACT among ' + ' / '.join(seen))
 
 # 9. back to the leader with the artifact
 eat()

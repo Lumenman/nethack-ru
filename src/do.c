@@ -529,7 +529,7 @@ dosinkring(struct obj *obj)
         You_hear("громкие звуки из слива.");
         break;
     case RIN_SUSTAIN_ABILITY: /* KMH */
-        pline("%s Поток кажется установившимся.", hliquid("water"));
+        pline("Поток кажется установившимся.");
         break;
     case RIN_GAIN_STRENGTH:
         pline("Поток %s теперь кажется %s.",
@@ -2154,7 +2154,7 @@ revive_corpse(struct obj *corpse)
         switch (where) {
         case OBJ_INVENT:
             if (is_uwep)
-                pline("%s Вырывается из вашей хватки!", cname);
+                pline("%s вырывается из вашей хватки!", The(cname));
             else
                 You_feel("что-то извивается в вашем рюкзаке!");
             break;
