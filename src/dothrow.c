@@ -929,10 +929,10 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
             (void) drown();
             return FALSE;
         } else if (!Is_waterlevel(&u.uz) && !stopping_short) {
-            Norep("Вы перемещаетесь через %s.", an(is_moat(x, y) ? "ров" : "лужа"));
+            Norep("Вы пересекаете %s.", is_moat(x, y) ? "ров" : "лужу");
         }
     } else if (is_lava(x, y) && !stopping_short) {
-        Norep("Вы перемещаетесь через лаву.");
+        Norep("Вы пересекаете лаву.");
     }
 
     /* FIXME:

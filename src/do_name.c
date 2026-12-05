@@ -425,11 +425,17 @@ oname(
             if (!u.uconduct.literate++)
                 livelog_printf(LL_CONDUCT | LL_ARTIFACT,
                                "стал грамотным, назвав %s",
-                               bare_artifactname(obj));
-            else
+                               arti_name_acc(obj));
+            else {
+                /* RU: accusative of the item itself, "выбрал стеклянный шар" */
+                char basebuf[BUFSZ];
+
+                Strcpy(basebuf, ansimpleoname(obj));
+                ru_inan_acc(basebuf);
                 livelog_printf(LL_ARTIFACT,
                                "выбрал %s с именем \"%s\"",
-                               ansimpleoname(obj), bare_artifactname(obj));
+                               basebuf, arti_name_acc(obj));
+            }
         }
     }
     if (carried(obj) && !skip_inv_update)

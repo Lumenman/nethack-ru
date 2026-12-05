@@ -107,6 +107,6 @@ else
    des.object({ id="амулет отражени€", coord=pt,
 		buc="not-cursed", achievement=1 });
 end
-des.engraving({ coord = pt, type = "burn", text = "Elbereth" });
+des.engraving({ coord = pt, type = "burn", text = "Ёльберета" });
 des.object({ id = "отпугивание монстра", coord = pt, buc = "cursed" });
 

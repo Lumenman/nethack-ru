@@ -312,7 +312,7 @@ pluslvl(
     int hpinc, eninc;
 
     if (!incr)
-        You_feel("больше опыта.");
+        pline("Вы чувствуете себя более опытн%s.", flags.female ? "ой" : "ым");
 
     /* increase hit points (when polymorphed, do monster form first
        in order to retain normal human/whatever increase for later) */
@@ -363,8 +363,8 @@ pluslvl(
            hasn't changed or hero just regained a lost level and the rank
            achievement doesn't get repeated) */
         if (count_achievements() == old_ach_cnt)
-            livelog_printf(LL_MINORAC, "получил %sуровень опыта %d",
-                           (u.ulevel <= u.ulevelpeak) ? "re" : "", u.ulevel);
+            livelog_printf(LL_MINORAC, "получил%s уровень опыта %d",
+                           (u.ulevel <= u.ulevelpeak) ? " обратно" : "", u.ulevel);
         if (u.ulevel > u.ulevelpeak)
             u.ulevelpeak = u.ulevel;
     }

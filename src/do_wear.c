@@ -1709,7 +1709,7 @@ stop_donning(
     ga.afternmv = (int (*)(void)) 0;
     if (putting_on || otmp != stolenobj) {
         Sprintf(buf, "¬ы прекращаете %s %s.",
-                putting_on ? "надевание" : "снима€",
+                putting_on ? "надевание" : "сн€тие",
                 thesimpleoname(otmp));
     } else {
         buf[0] = '\0';   /* silently stop doffing stolenobj */

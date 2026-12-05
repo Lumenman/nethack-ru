@@ -2081,7 +2081,7 @@ pay_billed_items(
                         we can deduce that it is ibill[0] */
                      || ibill[0].usedup == UndisclosedContainer);
     if ((umoney + eshkp->credit) < cheapest_item(ibillct, ibill)) {
-        You("” вас недостаточно золота, чтобы купить%s%s%s.",
+        pline("” вас недостаточно золота, чтобы купить%s%s%s.",
             more_than_one ? " хоть что-нибудь" : " это",
             (ebillct > 1) ? " из того, что вы выбрали" : " из того, что в счЄте");
         if (stashed_gold)
@@ -2481,7 +2481,7 @@ insufficient_funds(
     }
     if (cost && umoney + ecredit < cost) {
         stashed_gold = hidden_gold(TRUE);
-        You("” вас%s недостаточно золота%s, чтобы заплатить за %s.",
+        pline("” вас%s недостаточно золота%s, чтобы заплатить за %s.",
             (stashed_gold > 0L) ? ", по-видимому," : "",
             (ecredit > 0L) ? " или кредита" : "",
             paydoname(item));

@@ -48,9 +48,9 @@ local place = { {33,0}, {0,12}, {25,20}, {75,05} }
 shuffle(place)
 
 des.stair({ dir = "down", coord = place[1] })
-des.monster({ id = "гигантская мимикрия", coord = place[2], appear_as = "ter:staircase down" })
-des.monster({ id = "большая мимикрия", coord = place[3], appear_as = "ter:staircase down" })
-des.monster({ id = "маленькая мимикрия", coord = place[4], appear_as = "ter:staircase down" })
+des.monster({ id = "гигантская мимикрия", coord = place[2], appear_as = "ter:лестница вниз" })
+des.monster({ id = "большая мимикрия", coord = place[3], appear_as = "ter:лестница вниз" })
+des.monster({ id = "маленькая мимикрия", coord = place[4], appear_as = "ter:лестница вниз" })
 -- Portal arrival point
 des.levregion({ region = {19,09,19,09}, type="branch" })
 -- Doors (secret)

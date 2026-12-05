@@ -581,21 +581,21 @@ eating_conducts(struct permonst *pd)
     int ll_conduct = 0;
 
     if (!u.uconduct.food++) {
-        livelog_printf(LL_CONDUCT, "ate for the first time - %s",
+        livelog_printf(LL_CONDUCT, "впервые съел - %s",
                        pd->pmnames[NEUTRAL]);
         ll_conduct++;
     }
     if (!vegan(pd)) {
         if (!u.uconduct.unvegan++ && !ll_conduct) {
             livelog_printf(LL_CONDUCT,
-                           "consumed animal products (%s) for the first time",
+                           "впервые употребил продукты животного происхождения (%s)",
                            pd->pmnames[NEUTRAL]);
             ll_conduct++;
         }
     }
     if (!vegetarian(pd)) {
         if (!u.uconduct.unvegetarian && !ll_conduct)
-            livelog_printf(LL_CONDUCT, "tasted meat (%s) for the first time",
+            livelog_printf(LL_CONDUCT, "впервые попробовал мясо (%s)",
                            pd->pmnames[NEUTRAL]);
         violated_vegetarian();
     }
@@ -1200,7 +1200,7 @@ cpostfx(int pm)
 
             if (!u.uconduct.polyselfs++) /* you're changing form */
                 livelog_printf(LL_CONDUCT,
-                            "changed form for the first time by mimicking %s",
+                            "впервые изменил форму, подражая %s",
                                tempshape);
             You_cant("не выдерживаете соблазна стать %s.", tempshape);
             /* A pile of gold can't ride. */
@@ -1682,7 +1682,7 @@ consume_tin(const char *mesg)
          */
         /* don't need vegetarian checks for spinach */
         if (!u.uconduct.food++)
-            livelog_printf(LL_CONDUCT, "ate for the first time (spinach)");
+            livelog_printf(LL_CONDUCT, "впервые съел (шпинат)");
         if (!tin->cursed)
             pline("Теперь вы чувствуете себя как %s!",
                   /* "Сладкий Горошек" is a character from the Popeye cartoons */
@@ -2086,7 +2086,8 @@ start_eating(struct obj *otmp, boolean already_partly_eaten)
         return;
     }
 
-    Sprintf(msgbuf, "eating %s", food_xname(otmp, TRUE));
+    Sprintf(msgbuf, "есть %s", food_xname(otmp, TRUE));
+    ru_inan_acc(msgbuf + 5); /* RU: "Вы прекращаете есть паёк" */
     set_occupation(eatfood, msgbuf, 0);
 }
 
@@ -2381,7 +2382,7 @@ eataccessory(struct obj *otmp)
             if (!(HSleep_resistance & FROMOUTSIDE))
                 accessory_has_effect(otmp);
             if (!Sleep_resistance)
-                You_feel("полностью бодрствуете.");
+                pline("Вы чувствуете себя полностью бодр%s.", flags.female ? "рой" : "рым");
             HSleep_resistance |= FROMOUTSIDE;
             break;
         case AMULET_OF_CHANGE:
@@ -2434,7 +2435,7 @@ eatspecial(void)
     struct obj *otmp = svc.context.victual.piece;
 
     /* lesshungry wants an occupation to handle choke messages correctly */
-    set_occupation(eatfood, "eating non-food", 0);
+    set_occupation(eatfood, "есть несъедобное", 0);
     lesshungry(svc.context.victual.nmod);
     go.occupation = 0;
     svc.context.victual = zero_victual; /* victual.piece = 0, .o_id = 0 */
@@ -2542,7 +2543,7 @@ fpostfx(struct obj *otmp)
         if (!Blind)
             if (!u.uconduct.literate++)
                 livelog_printf(LL_CONDUCT,
-                    "становишься грамотным, прочитав предсказание внутри печенья");
+                    "стал грамотным, прочитав предсказание внутри печенья");
         break;
     case LUMP_OF_ROYAL_JELLY:
         if (gy.youmonst.data == &mons[PM_KILLER_BEE] && !Unchanging

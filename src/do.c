@@ -1952,8 +1952,12 @@ goto_level(
         boolean major = ((In_endgame(&u.uz) && !Is_astralevel(&u.uz))
                          || In_quest(&u.uz));
 
-        (void) describe_level(dloc, 2);
-        livelog_printf(major ? LL_ACHIEVE : LL_DEBUG, "вошЄл на уровень %s", dloc);
+        (void) describe_level(dloc, In_quest(&u.uz) ? 0 : 2);
+        livelog_printf(major ? LL_ACHIEVE : LL_DEBUG,
+                       Is_knox(&u.uz) ? "вошЄл в %s"
+                       : In_quest(&u.uz) ? "вошЄл в  вест (%s)"
+                       : "вошЄл на %s",
+                       dloc);
 
         if (Role_if(PM_TOURIST)) {
             more_experienced(level_difficulty(), 0);
@@ -2389,7 +2393,7 @@ dowipe(void)
     if (u.ucreamed) {
         static NEARDATA char buf[39];
 
-        Sprintf(buf, "вытираете ваше %s", body_part_case(FACE, BP_ACC));
+        Sprintf(buf, "вытирать ваше %s", body_part_case(FACE, BP_ACC));
         set_occupation(wipeoff, buf, 0);
         /* Not totally correct; what if they change back after now
          * but before they're finished wiping?

@@ -6,7 +6,7 @@
 #include "hack.h"
 
 static const char brief_feeling[] =
-    "на мгновение возникает %s чувство, затем оно проходит.";
+    "на мгновение испытываете %s чувство, затем оно проходит.";
 
 staticfn boolean mhitm_mgc_atk_negated(struct monst *, struct monst *,
                                      boolean) NONNULLPTRS;

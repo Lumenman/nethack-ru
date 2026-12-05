@@ -905,6 +905,7 @@ extern boolean has_ceiling(d_level *) NONNULLARG1;
 extern boolean avoid_ceiling(d_level *) NONNULLARG1;
 extern const char *surface(coordxy, coordxy);
 extern const char *surface_ru(coordxy, coordxy);
+extern const char *surface_gen(coordxy, coordxy);
 extern const char *ceiling(coordxy, coordxy);
 extern boolean In_quest(d_level *) NONNULLARG1;
 extern boolean In_mines(d_level *) NONNULLARG1;
@@ -1022,6 +1023,7 @@ extern boolean can_reach_floor(boolean);
 extern void cant_reach_floor(coordxy, coordxy, boolean, boolean, boolean);
 extern struct engr *engr_at(coordxy, coordxy);
 extern struct engr *sengr_at(const char *, coordxy, coordxy, boolean) NONNULLARG1;
+extern boolean is_elbereth(const char *) NONNULLARG1;
 extern void u_wipe_engr(int);
 extern void wipe_engr_at(coordxy, coordxy, xint16, boolean);
 extern void read_engr_at(coordxy, coordxy);
@@ -2283,6 +2285,7 @@ extern char *ansimpleoname(struct obj *) NONNULL NONNULLARG1;
 extern char *thesimpleoname(struct obj *) NONNULL NONNULLARG1;
 extern char *actualoname(struct obj *) NONNULL NONNULLARG1;
 extern char *bare_artifactname(struct obj *) NONNULL NONNULLARG1;
+extern char *arti_name_acc(struct obj *) NONNULL NONNULLARG1;
 /* makeplural() and makesingular() never return NULL but have tests for NULL
    arg1, and code path that leads to impossible(), preventing NONNULLARG1 */
 extern char *makeplural(const char *) NONNULL NO_NNARGS;

@@ -2565,7 +2565,7 @@ passiveum(
             if (!mtmp->mstun) {
                 mtmp->mstun = 1;
                 pline_mon(mtmp, "%s %s.", Monnam(mtmp),
-                      makeplural(stagger(mtmp->data, "stagger")));
+                      stagger(mtmp->data, "шатается"));
             }
             tmp = 0;
             break;

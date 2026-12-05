@@ -2822,7 +2822,7 @@ use_trap(struct obj *otmp)
     const char *what = (char *) 0;
     char buf[BUFSZ];
     int levtyp = levl[u.ux][u.uy].typ;
-    const char *occutext = "устанавливая ловушку";
+    const char *occutext = "устанавливать ловушку";
 
     if (nohands(gy.youmonst.data))
         what = "без рук";

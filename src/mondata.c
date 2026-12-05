@@ -1441,6 +1441,38 @@ stagger(const struct permonst *ptr, const char *def)
 {
     int locoindx = (*def != highc(*def)) ? 2 : 3;
 
+    /* RU: like in locomotion(), swap in a Russian verb for the special
+       locomotion types; the caller's verb is 3rd person ("шатается") or
+       2nd person ("шатаетесь") and the forms follow it */
+    if (*def & 0x80) {
+        static const char *const ru3[][2] = { /* he, she, it */
+            { "покачивается", "Покачивается" },
+            { "трепещет", "Трепещет" },
+            { "шатается", "Шатается" },
+            { "спотыкается", "Спотыкается" },
+            { "дрожит", "Дрожит" },
+            { "пульсирует", "Пульсирует" },
+            { "спотыкается", "Спотыкается" },
+        };
+        static const char *const ru2[][2] = { /* you */
+            { "покачиваетесь", "Покачиваетесь" },
+            { "трепещете", "Трепещете" },
+            { "шатаетесь", "Шатаетесь" },
+            { "спотыкаетесь", "Спотыкаетесь" },
+            { "дрожите", "Дрожите" },
+            { "пульсируете", "Пульсируете" },
+            { "спотыкаетесь", "Спотыкаетесь" },
+        };
+        int k = is_floater(ptr) ? 0 : is_flyer(ptr) ? 1 : slithy(ptr) ? 2
+                : amorphous(ptr) ? 3 : !ptr->mmove ? 4 : nolimbs(ptr) ? 5 : -1;
+        size_t n = strlen(def);
+
+        if (k < 0)
+            return def;
+        return ((n > 4 && !strcmp(def + n - 4, "тесь")) ? ru2 : ru3)[k]
+               [locoindx - 2];
+    }
+
     return (is_floater(ptr) ? levitate[locoindx]
             : (is_flyer(ptr) && ptr->msize <= MZ_SMALL) ? flys[locoindx]
               : (is_flyer(ptr) && ptr->msize > MZ_SMALL) ? flyl[locoindx]

@@ -6398,10 +6398,10 @@ makewish(void)
     /* KMH, conduct */
     if (!u.uconduct.wishes++)
         livelog_printf((LL_CONDUCT | LL_WISH | maybe_LL_arti),
-                       "совершил %s первое желание - %s", uhis(), wish);
+                       "загадал первое желание: %s", wish);
     else if (!oldwisharti && u.uconduct.wisharti)
         livelog_printf((LL_CONDUCT | LL_WISH | LL_ARTIFACT),
-                       "совершил %s первое желание артефакта - %s", uhis(), wish);
+                       "впервые пожелал артефакт: %s", wish);
     else
         livelog_printf((LL_WISH | maybe_LL_arti), "пожелал %s", wish);
     /* TODO? maybe generate a second event describing what was received since

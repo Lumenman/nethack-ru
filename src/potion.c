@@ -113,15 +113,17 @@ make_stunned(long xtime, boolean talk)
 
     if (!xtime && old) {
         if (talk)
-            You_feel("%s сейчас.",
-                     Hallucination ? "менее шатко" : "чуть устойчивее");
+            You_feel("себя %s.",
+                     Hallucination
+                     ? (flags.female ? "менее оглушённой" : "менее оглушённым")
+                     : "чуть устойчивее");
     }
     if (xtime && !old) {
         if (talk) {
             if (u.usteed)
                 You("покачиваетесь в седле.");
             else
-                You("%s...", stagger(gy.youmonst.data, "пошатываться"));
+                You("%s...", stagger(gy.youmonst.data, "пошатываетесь"));
         }
     }
     if ((!xtime && old) || (xtime && !old))
@@ -626,7 +628,7 @@ dopotion(struct obj *otmp)
 
     if (gp.potion_nothing) {
         gp.potion_unkn++;
-        You("на мгновение возникает %s чувство, затем оно проходит.",
+        pline("У вас на мгновение возникает %s чувство, затем оно проходит.",
             Hallucination ? "обычное" : "странное");
     }
     if (otmp->dknown && !objects[otmp->otyp].oc_name_known) {
@@ -1463,7 +1465,7 @@ void
 strange_feeling(struct obj *obj, const char *txt)
 {
     if (flags.beginner || !txt)
-        You("на мгновение возникает %s чувство, затем оно проходит.",
+        pline("У вас на мгновение возникает %s чувство, затем оно проходит.",
             Hallucination ? "нормальное" : "странное");
     else
         pline1(txt);
@@ -1627,6 +1629,7 @@ void
 potionhit(struct monst *mon, struct obj *obj, int how)
 {
     const char *botlnam = bottlename();
+    char bnamebuf[BUFSZ]; /* RU: capitalized copy of bottlename() */
     boolean isyou = (mon == &gy.youmonst);
     int distance, tx, ty;
     struct obj *saddle = (struct obj *) 0;
@@ -1635,8 +1638,9 @@ potionhit(struct monst *mon, struct obj *obj, int how)
     if (isyou) {
         tx = u.ux, ty = u.uy;
         distance = 0;
-        pline("%s Разбивается о вашей %s и рассыпается на осколки.", botlnam,
-                  body_part_case(HEAD, BP_PREP));
+        pline("%s разбивается о вашу %s и рассыпается на осколки.",
+              upstart(strcpy(bnamebuf, botlnam)),
+              body_part_case(HEAD, BP_ACC));
         losehp(Maybe_Half_Phys(rnd(2)),
                (how == POTHIT_OTHER_THROW) ? "брошенного зелья" /* scatter */
                                            : "швырнутого зелья",
@@ -1656,7 +1660,7 @@ potionhit(struct monst *mon, struct obj *obj, int how)
             Soundeffect(se_potion_crash_and_break, 60);
             pline("Треск!");
         } else {
-            char *mnam = mon_nam(mon);
+            char *mnam = mon_nam_case(mon, BP_ACC);
             char buf[BUFSZ];
 
             if (hit_saddle && saddle) {
@@ -1668,8 +1672,9 @@ potionhit(struct monst *mon, struct obj *obj, int how)
                 Strcpy(buf, mnam);
             }
             Soundeffect(se_potion_crash_and_break, 60);
-            pline("%s Разбивается о %s и рассыпается на осколки.", botlnam,
-                      buf);
+            pline("%s разбивается о %s и рассыпается на осколки.",
+                  upstart(strcpy(bnamebuf, botlnam)),
+                  buf);
         }
         if (rn2(5) && mon->mhp > 1 && !hit_saddle)
             mon->mhp--;

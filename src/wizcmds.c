@@ -246,7 +246,7 @@ wiz_kill(void)
     coord cc;
     int ans;
     char c, qbuf[QBUFSZ];
-    const char *prompt = "Pick first monster to slay";
+    const char *prompt = "Выберите первого монстра";
     boolean save_verbose = flags.verbose,
             save_autodescribe = iflags.autodescribe;
     d_level uarehere = u.uz;
@@ -254,7 +254,7 @@ wiz_kill(void)
     cc.x = u.ux, cc.y = u.uy;
     for (;;) {
         pline("%s:", prompt);
-        prompt = "Next monster";
+        prompt = "Следующий монстр";
 
         flags.verbose = FALSE;
         iflags.autodescribe = TRUE;
@@ -267,17 +267,17 @@ wiz_kill(void)
         mtmp = 0;
         if (u_at(cc.x, cc.y)) {
             if (u.usteed) {
-                Sprintf(qbuf, "Kill %.110s?", mon_nam(u.usteed));
+                Sprintf(qbuf, "Убить %.110s?", mon_nam_case(u.usteed, BP_ACC));
                 if ((c = ynq(qbuf)) == 'q')
                     break;
                 if (c == 'y')
                     mtmp = u.usteed;
             }
             if (!mtmp) {
-                Sprintf(qbuf, "%s?", Role_if(PM_SAMURAI) ? "Perform seppuku"
-                                                         : "Commit suicide");
+                Sprintf(qbuf, "%s?", Role_if(PM_SAMURAI) ? "Совершить сеппуку"
+                                                         : "Покончить с собой");
                 if (paranoid_query(TRUE, qbuf)) {
-                    Sprintf(svk.killer.name, "%s рук", uhis());
+                    Strcpy(svk.killer.name, "своих рук");
                     svk.killer.format = KILLED_BY;
                     done(DIED);
                 }
@@ -305,13 +305,16 @@ wiz_kill(void)
                         | ((tame && has_mgivenname(mtmp)) ? SUPPRESS_SADDLE
                            : 0)),
                 articl = tame ? ARTICLE_YOUR : seen ? ARTICLE_THE : ARTICLE_A;
-            const char *adjs = tame ? (!seen ? "poor, unseen" : "poor")
-                                    : (!seen ? "unseen" : (const char *) 0);
+            const char *adjs = (const char *) 0,
+                *note = tame ? (!seen ? " (свой, невидимый)" : " (свой)")
+                             : (!seen ? " (невидим)" : "");
             char *Mn = x_monnam(mtmp, articl, adjs, flgs, FALSE);
 
             if (!iflags.menu_requested) {
                 /* normal case: hero is credited/blamed */
-                You("%s %s!", nonliving(mtmp->data) ? "уничтожаете" : "убиваете", Mn);
+                You("%s %s%s!", nonliving(mtmp->data) ? "уничтожаете" : "убиваете",
+                    nonliving(mtmp->data) ? Mn : mon_nam_case(mtmp, BP_ACC),
+                    note);
                 xkilled(mtmp, XKILL_NOMSG);
             } else { /* 'm'-prefix */
                 /* we know that monsters aren't moving because player has
@@ -320,7 +323,7 @@ wiz_kill(void)
                    need to have the mon_moving flag be True in order to
                    avoid blaming or crediting hero for their deaths */
                 svc.context.mon_moving = TRUE;
-                pline("%s %s.", upstart(Mn),
+                pline("%s%s %s.", upstart(Mn), note,
                       nonliving(mtmp->data) ? "уничтожен" : "убит");
                 /* Null second arg suppresses the usual message */
                 monkilled(mtmp, (char *) 0, AD_PHYS);

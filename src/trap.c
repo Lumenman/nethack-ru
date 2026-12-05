@@ -103,6 +103,7 @@ trapname_ru(int utraptype, const char *nom)
 static const char *const a_your[2] = { "", "вашу" };
 static const char *const A_Your[2] = { "", "Ваш" };
 static const char tower_of_flame[] = "столб пламени";
+static const char tower_of_flame_up[] = "Столб пламени"; /* RU: message start */
 static const char *const A_gush_of_water_hits = "Поток воды бьет";
 static const char *const blindgas[6] = { "гнилостного", "удушливого",
                                          "едкого",   "леденящего",
@@ -185,6 +186,24 @@ burnarmor(struct monst *victim)
     return FALSE;
 }
 
+/* RU: "ваш"/"этот"/"чужой" (who 0/1/2) agreeing with an item name of
+   gender g (0 m, 1 f, 2 n, 3 plural), capitalized if cap */
+staticfn const char *
+erode_owner(int g, int who, boolean cap)
+{
+    static const char *const forms[3][4] = {
+        { "ваш", "ваша", "ваше", "ваши" },
+        { "этот", "эта", "это", "эти" },
+        { "чужой", "чужая", "чужое", "чужие" },
+    };
+    static char buf[16];
+
+    Strcpy(buf, forms[who][(g < 0 || g > 3) ? 0 : g]);
+    if (cap)
+        buf[0] = highc(buf[0]);
+    return buf;
+}
+
 /* Generic erode-item function.
  * "ostr", if non-null, is an alternate string to print instead of the
  *   object's name.
@@ -203,7 +222,14 @@ erode_obj(
     static NEARDATA const char
         *const action[] = { "тлеет", "ржавеет", "гниёт", "разъедается",
                             "трескается" },
-        *const msg[] = { "обожжен", "заржавевший", "сгнивший", "разъеденный", "растрескавшийся" },
+        /* RU: "полностью %s" for the item name's gender m, f, n, plural */
+        *const msg[][4] = {
+            { "обгорел", "обгорела", "обгорело", "обгорели" },
+            { "проржавел", "проржавела", "проржавело", "проржавели" },
+            { "сгнил", "сгнила", "сгнило", "сгнили" },
+            { "разъеден", "разъедена", "разъедено", "разъедены" },
+            { "растрескался", "растрескалась", "растрескалось",
+              "растрескались" } },
         *const bythe[] = { "огня", "ржавчины", "гниения", "кислоты",
                            "трещин" }; /* this could use improvement... */
     boolean vulnerable = FALSE, is_primary = TRUE,
@@ -211,7 +237,7 @@ erode_obj(
             print = (ef_flags & EF_VERBOSE) ? TRUE : FALSE,
             crackers = FALSE, /* True: different feedback if otmp destroyed */
             uvictim, vismon, visobj;
-    int erosion, cost_type;
+    int erosion, cost_type, g;
     struct monst *victim;
 
     if (!otmp)
@@ -269,6 +295,7 @@ erode_obj(
     /* 'visobj' messages insert "the"; probably ought to switch to the() */
     if (visobj && !(uvictim || vismon) && !strncmpi(ostr, "the ", 4))
         ostr += 4;
+    g = (int) (strchr("mfnp", ru_name_gender(ostr)) - "mfnp");
 
     if (check_grease && otmp->greased) {
         grease_protect(otmp, ostr, victim);
@@ -277,15 +304,16 @@ erode_obj(
         return ER_NOTHING;
     } else if (!vulnerable || (otmp->oerodeproof && otmp->rknown)) {
         if (flags.verbose && print && (uvictim || vismon))
-            pline("%s %s не страдает от %s.", uvictim ? "Ваш" : "Чужой",
-                  ostr, bythe[type]);
+            pline("%s %s не страда%s от %s.",
+                  erode_owner(g, uvictim ? 0 : 2, TRUE), ostr,
+                  (g == 3) ? "ют" : "ет", bythe[type]);
         return ER_NOTHING;
     } else if (otmp->oerodeproof || (otmp->blessed && !rnl(4))) {
         if (flags.verbose && (print || otmp->oerodeproof)
             && (uvictim || vismon || visobj))
-            pline("Каким-то образом, %s %s не страдает от %s.",
-                  uvictim ? "ваш" : !vismon ? "этот" : "чужой",
-                  ostr, bythe[type]);
+            pline("Каким-то образом %s %s не страда%s от %s.",
+                  erode_owner(g, uvictim ? 0 : !vismon ? 1 : 2, FALSE),
+                  ostr, (g == 3) ? "ют" : "ет", bythe[type]);
         /* We assume here that if the object is protected because it
          * is blessed, it still shows some minor signs of wear, and
          * the hero can distinguish this from an object that is
@@ -305,10 +333,9 @@ erode_obj(
 
         if (uvictim || vismon || visobj)
             pline("%s %s %s%s!",
-                  uvictim ? "Ваш"
-                  : !vismon ? "Этот"
-                    : "Чужой",
-                  ostr, vtense(ostr, action[type]), adverb);
+                  erode_owner(g, uvictim ? 0 : !vismon ? 1 : 2, TRUE),
+                  ostr, (g == 3) ? ru_verb_plural(action[type])
+                                 : action[type], adverb);
 
         if (ef_flags & EF_PAY)
             costly_alteration(otmp, cost_type);
@@ -327,14 +354,15 @@ erode_obj(
         if (uvictim || vismon || visobj) {
             char actbuf[BUFSZ];
 
-            static const char *const destroy_act[] =
-                { "догорает дотла", "ржавеет насквозь", "полностью сгнивает",
-                  "полностью растворяется", "разлетается вдребезги" };
-            Strcpy(actbuf, destroy_act[type]);
+            static const char *const destroy_act[][2] = {
+                { "догорает дотла", "догорают дотла" },
+                { "ржавеет насквозь", "ржавеют насквозь" },
+                { "полностью сгнивает", "полностью сгнивают" },
+                { "полностью растворяется", "полностью растворяются" },
+                { "разлетается вдребезги", "разлетаются вдребезги" } };
+            Strcpy(actbuf, destroy_act[type][g == 3]);
             pline("%s %s %s!",
-                  uvictim ? "Ваш"
-                  : !vismon ? "Этот"
-                    : "Чужой",
+                  erode_owner(g, uvictim ? 0 : !vismon ? 1 : 2, TRUE),
                   ostr, actbuf);
         }
         if (ef_flags & EF_PAY)
@@ -366,11 +394,12 @@ erode_obj(
     } else {
         if (flags.verbose && print) {
             if (uvictim)
-                Your("%s полностью %s.",
-                     ostr, msg[type]);
+                pline("%s %s полностью %s.", erode_owner(g, 0, TRUE),
+                      ostr, msg[type][g]);
             else if (vismon || visobj)
-                pline("%s полностью %s.",
-                      ostr, msg[type]);
+                pline("%s %s полностью %s.",
+                      erode_owner(g, vismon ? 2 : 1, TRUE), ostr,
+                      msg[type][g]);
         }
         return ER_NOTHING;
     }
@@ -865,7 +894,7 @@ animate_statue(
               comes_to_life);
     } else { /* cause == ANIMATE_NORMAL */
         set_msg_xy(x, y);
-        You("обнаруживаете %s, прикинывающегося статуэй.",
+        pline("Вы обнаруживаете, что %s прикидывается статуей.",
             canspotmon(mon) ? a_monnam(mon) : something);
         if (!canspotmon(mon) && Blind)
             map_invisible(x, y);
@@ -889,12 +918,12 @@ animate_statue(
                                 FALSE);
 
         if (historic) {
-            You_feel("чувствуете вину %s.", historic_statue_is_gone);
+            pline("Вы чувствуете вину за то, %s.", historic_statue_is_gone);
             adjalign(-1);
         }
     } else {
         if (historic && cansee(x, y))
-            You_feel("сожалеете %s.", historic_statue_is_gone);
+            pline("Вы сожалеете о том, %s.", historic_statue_is_gone);
         /* no alignment penalty */
     }
 
@@ -1472,7 +1501,7 @@ trapeffect_sqky_board(
                 seetrap(trap);
             } else if (!mindless(mtmp->data)) {
                 pline_mon(mtmp,
-                      "%s на мгновение останавливается и жмится.",
+                      "%s на мгновение замирает и моргает.",
                       Monnam(mtmp));
             }
         } else {
@@ -1485,7 +1514,7 @@ trapeffect_sqky_board(
                              ((mdistu(mtmp) <= range * range)
                                 ? 40 : 20));
             }
-            You_hear("скрип %s %s.", trapnote(trap, TRUE),
+            You_hear("скрип%s %s.", trapnote(trap, TRUE),
                      (mdistu(mtmp) <= range * range)
                         ? "рядом" : "вдали");
         }
@@ -1768,12 +1797,12 @@ trapeffect_fire_trap(
 
         if (in_sight)
             pline_mon(mtmp,
-                 "%s вырывается из-под %s!", tower_of_flame,
+                 "%s вырывается из-под %s!", tower_of_flame_up,
                   mon_nam_case(mtmp, BP_GEN)); /* was "из-%uпод": bad %u */
         else if (see_it) { /* evidently `mtmp' is invisible */
             set_msg_xy(mtmp->mx, mtmp->my);
-            You_see("%s вырывается из %s!", tower_of_flame,
-                    surface(mtmp->mx, mtmp->my));
+            You_see("как %s вырывается из %s!", tower_of_flame,
+                    surface_gen(mtmp->mx, mtmp->my));
         }
         if (resists_fire(mtmp)) {
             if (in_sight) {
@@ -4279,8 +4308,14 @@ dofiretrap(
             losehp(rnd(3), "кипящей воды", KILLED_BY);
         return;
     }
-    pline("%s %s из %s!", tower_of_flame, box ? "вспыхивает" : "вырывается",
-          the(box ? xname(box) : surface(u.ux, u.uy)));
+    {
+        char fbuf[BUFSZ]; /* RU: genitive of the box */
+
+        pline("%s %s из %s!", tower_of_flame_up,
+              box ? "вспыхивает" : "вырывается",
+              box ? ru_name_gen(strcpy(fbuf, xname(box)))
+                  : surface_gen(u.ux, u.uy));
+    }
     if (Fire_resistance) {
         shieldeff(u.ux, u.uy);
         monstseesu(M_SEEN_FIRE);
@@ -5008,25 +5043,25 @@ back_on_ground(boolean rescued)
 
     if (is_ice(u.ux, u.uy)) {
         /* "on ice" */
-        surf = "лёд";
+        surf = "льду";
     } else if (!strcmpi(surf, "пол") || !strcmpi(surf, "земля")) {
         /* "on solid ground" */
-        surf = "твёрдую землю";
+        surf = "твёрдой земле";
     } else if (!strcmpi(surf, "мост") || !strcmpi(surf, "алтарь")
                || !strcmpi(surf, "надгробие")) {
         /* "on a bridge" */
-        surf = "мост";
+        surf = "мосту";
     } else if (!strcmpi(surf, "лестница") || !strcmpi(surf, "лава")
                || !strcmpi(surf, "дно")) {
         /* "on the stairs" */
-        surf = "лестницу";
+        surf = "лестнице";
     } else {
-        surf = "землю";
+        surf = "земле";
     }
     if (rescued) {
         you_are_back = "Вы обнаруживаете себя";
     } else {
-        you_are_back = flags.verbose ? "Вы вернулись" : "Назад";
+        you_are_back = flags.verbose ? "Вы снова" : "Снова";
     }
     pline("%s на %s.", you_are_back, surf);
     iflags.last_msg = PLNMSG_BACK_ON_GROUND;
@@ -6940,13 +6975,16 @@ lava_effects(void)
                 ++burncount;
             }
         }
-        if (usurvive && burncount > burnmesgcount)
-            pline("%s предмет%s в вашем инвентаре %s уничтожен.",
-                  (burnmesgcount > 0)
-                    ? ((burncount - burnmesgcount == 1) ? "Еще один" : "Другой")
-                    : ((burncount == 1) ? "Один" : "Несколько"),
-                  plur(burncount - burnmesgcount),
-                  (burncount - burnmesgcount == 1) ? "" : "");
+        if (usurvive && burncount > burnmesgcount) {
+            int n = burncount - burnmesgcount; /* not reported one by one */
+
+            if (n == 1)
+                pline("%s предмет в вашем инвентаре уничтожен.",
+                      (burnmesgcount > 0) ? "Ещё один" : "Один");
+            else
+                pline("%s предметов в вашем инвентаре уничтожены.",
+                      (burnmesgcount > 0) ? "Ещё несколько" : "Несколько");
+        }
 
         /* s/he died... */
         boil_away = (u.umonnum == PM_WATER_ELEMENTAL

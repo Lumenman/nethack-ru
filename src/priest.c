@@ -557,7 +557,7 @@ priest_talk(struct monst *priest)
     /* KMH, conduct */
     if (!u.uconduct.gnostic++)
         livelog_printf(LL_CONDUCT,
-                       "отвергли атеизм, посоветовавшись с %s",
+                       "отверг атеизм, посоветовавшись с %s",
                        mon_nam(priest));
 
     if (priest->mflee || (!priest->ispriest && coaligned && strayed)) {

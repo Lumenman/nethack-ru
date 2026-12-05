@@ -1666,7 +1666,7 @@ carry_count(struct obj *obj,            /* object to pick up... */
             Sprintf(where, "в %s", the(xname(container)));
             verb = "нести";
         } else {
-            Strcpy(where, "лежащие здесь");
+            Strcpy(where, "здесь");
             verb = telekinesis ? "вз€ть" : "подн€ть";
         }
     } else {
@@ -1677,8 +1677,9 @@ carry_count(struct obj *obj,            /* object to pick up... */
     /* we can carry qq of them */
     if (qq > 0) {
         if (qq < count)
-            You("можете только %s %s из %s %s.", verb,
-                (qq == 1L) ? "один" : "несколько", obj_nambuf, where);
+            pline("%s %s, но вы можете %s только %s.", upstart(where),
+                  obj_nambuf, verb,
+                  (qq == 1L) ? "один предмет" : "несколько предметов");
         *wt_after = wt;
         return qq;
     }
@@ -1690,11 +1691,12 @@ carry_count(struct obj *obj,            /* object to pick up... */
         prefx2 = "";
         suffx = " подн€ть";
     } else {
-        prefx1 = (obj->quan == 1L) ? "оно должно" : "они должны";
-        prefx2 = " упасть на пол, чтобы подн€ть";
-        suffx = "";
+        prefx1 = (obj->quan == 1L) ? "оно слишком т€жЄлое"
+                                   : "они слишком т€жЄлые";
+        prefx2 = "";
+        suffx = ", чтобы подн€ть";
     }
-    There("%s %s %s, но %s%s%s.", obj_nambuf, where, verb,
+    There("%s %s, но %s%s%s.", obj_nambuf, where,
           prefx1, prefx2, suffx);
 
     /* *wt_after = iw; */
@@ -2657,7 +2659,7 @@ in_container(struct obj *obj)
             (void) stop_timer(SHRINK_GLOB, obj_to_any(obj));
         }
     } else if (Is_mbag(gc.current_container) && mbag_explodes(obj, 0)) {
-        livelog_printf(LL_ACHIEVE, "только что взорвали %s сумку хранени€", uhis());
+        livelog_printf(LL_ACHIEVE, "только что взорвал свою сумку хранени€");
         /* explicitly mention what item is triggering the explosion */
         urgent_pline(
               " огда вы кладЄте %s внутрь, вас поражает магический взрыв!",
@@ -3776,8 +3778,7 @@ tipcontainer(struct obj *box) /* or bag */
             if (targetbox) {
                 if (Is_mbag(targetbox) && mbag_explodes(otmp, 0)) {
                     livelog_printf(LL_ACHIEVE,
-                                 "только что взорвали %s сумку хранени€ опрокидыванием",
-                                   uhis());
+                                 "только что взорвал свою сумку хранени€ опрокидыванием");
                     /* explicitly mention what item is triggering explosion */
                     urgent_pline(
                    " огда %s %s внутри, вас поражает магический взрыв!",

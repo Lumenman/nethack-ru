@@ -184,7 +184,11 @@ mzapwand(
               monverbself(mtmp, Monnam(mtmp), "áü¸ò", (char *) 0),
               doname(otmp));
     } else {
-        pline_mon(mtmp, "%s óäàğÿåò %s!", Monnam(mtmp), an(xname(otmp)));
+        char wbuf[BUFSZ]; /* RU: accusative; obj_case() would reveal the type */
+
+        Strcpy(wbuf, xname(otmp));
+        ru_inan_acc(wbuf);
+        pline_mon(mtmp, "%s ïóñêàåò â õîä %s!", Monnam(mtmp), wbuf);
         stop_occupation();
     }
     otmp->spe -= 1;

@@ -67,6 +67,7 @@ staticfn boolean unplaced_floater(struct dungeon *);
 staticfn boolean unreachable_level(d_level *, boolean);
 staticfn void tport_menu(winid, char *, struct lchoice *, d_level *, boolean);
 staticfn const char *br_string(int) NONNULL;
+staticfn const char *dgn_dative(int) NONNULL;
 staticfn char chr_u_on_lvl(d_level *);
 staticfn void print_branch(winid, int, int, int, boolean, struct lchoice *);
 staticfn char *get_annotation(d_level *);
@@ -1787,6 +1788,29 @@ surface(coordxy x, coordxy y)
         return "земля";
 }
 
+/* RU: surface() in the genitive, for "вырывается из %s" */
+const char *
+surface_gen(coordxy x, coordxy y)
+{
+    static const char *const gen[][2] = {
+        { "пасть", "пасти" }, { "оболочка", "оболочки" },
+        { "воздушный пузырь", "воздушного пузыря" }, { "облако", "облака" },
+        { "воздух", "воздуха" }, { "дно", "дна" }, { "вода", "воды" },
+        { "лёд", "льда" }, { "лава", "лавы" }, { "мост", "моста" },
+        { "алтарь", "алтаря" }, { "надгробие", "надгробия" },
+        { "фонтан", "фонтана" }, { "лестница", "лестницы" },
+        { "стена", "стены" }, { "дверной проём", "дверного проёма" },
+        { "пол", "пола" }, { "земля", "земли" },
+    };
+    const char *s = surface(x, y);
+    int i;
+
+    for (i = 0; i < SIZE(gen); i++)
+        if (!strcmp(s, gen[i][0]))
+            return gen[i][1];
+    return s; /* hallucinatory liquid and the like */
+}
+
 /* Русские названия поверхностей в предложном падеже. */
 const char *
 surface_ru(coordxy x, coordxy y)
@@ -2274,6 +2298,31 @@ tport_menu(
 }
 
 /* Convert a branch type to a string usable by print_dungeon(). */
+/* RU: dative of a dungeon name for "Лестница к %s" ("Гномьи шахты" ->
+   "Гномьим шахтам"); a name not listed is used as it is */
+staticfn const char *
+dgn_dative(int dnum)
+{
+    static const char *const dative[][2] = {
+        { "Подземелья Судьбы", "Подземельям Судьбы" },
+        { "Гномьи шахты", "Гномьим шахтам" },
+        { "Сокобан", "Сокобану" },
+        { "Квест", "Квесту" },
+        { "Форт Лудиос", "Форту Лудиос" },
+        { "Геенна", "Геенне" },
+        { "Стихийные планы", "Стихийным планам" },
+        { "Башня Влада", "Башне Влада" },
+        { "Обучение", "Обучению" },
+    };
+    const char *dname = svd.dungeons[dnum].dname;
+    int i;
+
+    for (i = 0; i < SIZE(dative); i++)
+        if (!strcmp(dative[i][0], dname))
+            return dative[i][1];
+    return dname;
+}
+
 staticfn const char *
 br_string(int type)
 {
@@ -2313,7 +2362,7 @@ print_branch(
             Sprintf(buf, "%c %s к %s: %d",
                     bymenu ? chr_u_on_lvl(&br->end1) : ' ',
                     br_string(br->type),
-                    svd.dungeons[br->end2.dnum].dname, depth(&br->end1));
+                    dgn_dative(br->end2.dnum), depth(&br->end1));
             if (bymenu)
                 tport_menu(win, buf, lchoices_p, &br->end1,
                            unreachable_level(&br->end1, FALSE));
@@ -2429,7 +2478,7 @@ print_dungeon(boolean bymenu, schar *rlev, xint16 *rdgn)
                 first = FALSE;
             }
             Sprintf(buf, "   %s к %s", br_string(br->type),
-                    svd.dungeons[br->end2.dnum].dname);
+                    dgn_dative(br->end2.dnum));
             putstr(win, 0, buf);
         }
     }
@@ -3758,7 +3807,7 @@ print_mapseen(
     /* print out branches */
     if (mptr->br) {
         Sprintf(buf, "%s%s к %s", PREFIX, br_string2(mptr->br),
-                svd.dungeons[mptr->br->end2.dnum].dname);
+                dgn_dative(mptr->br->end2.dnum));
 
         /* Since mapseen objects are printed out in increasing order
          * of dlevel, clarify which level this branch is going to

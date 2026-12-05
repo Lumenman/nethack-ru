@@ -7,9 +7,9 @@
 des.level_init({ style = "solidfill", fg = " " });
 
 des.level_flags("mazelevel", "noteleport", "hardfloor", "nommap", "shortsighted", "solidify")
-des.message("You arrive on the Astral Plane!")
-des.message("Here the High Temple of %d is located.")
-des.message("You sense alarm, hostility, and excitement in the air!")
+des.message("Вы прибываете на Астральный План!")
+des.message("Здесь находится Великий Храм %d1.")
+des.message("Вы чувствуете в воздухе тревогу, враждебность и возбуждение!")
 des.map([[
                               ---------------                              
                               |.............|                              

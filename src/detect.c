@@ -462,7 +462,8 @@ gold_detect(struct obj *sobj)
         newsym(u.ux, u.uy);
         ter_typ |= TER_MON; /* so autodescribe will recognize hero */
     }
-    You_feel("очень жадным и ощущаете золото!");
+    pline("Вы чувствуете себя очень жадн%s и ощущаете золото!",
+          flags.female ? "ой" : "ым");
     exercise(A_WIS, TRUE);
 
     browse_map(ter_typ, "золото");
