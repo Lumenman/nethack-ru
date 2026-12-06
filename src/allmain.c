@@ -908,16 +908,14 @@ welcome(boolean new_game) /* false => restoring an old game */
                 adrift ? align_str(u.ualign.type)
                        : align_str(u.ualignbase[A_CURRENT]));
 #endif
-    if (!gu.urole.name.f
-        && (new_game
-            ? (gu.urole.allow & ROLE_GENDMASK) == (ROLE_MALE | ROLE_FEMALE)
-            : currentgend != flags.initgend))
-        Sprintf(eos(buf), " %s", genders[currentgend].adj);
+    /* RU: no "женская"/"мужской" before the role ("нейтральный женская
+       Археолог"): the adjectives agree with the hero's gender instead */
     {   /* RU: "нейтральная Валькирия (человек)" */
         const char *rolenm = (currentgend && gu.urole.name.f)
                              ? gu.urole.name.f : gu.urole.name.m;
 
-        ru_agree_phrase(buf, ru_name_gender(rolenm));
+        ru_agree_phrase(buf, currentgend ? 'f'
+                             : ru_name_gender(rolenm));
         Sprintf(eos(buf), " %s (%s)", rolenm, gu.urace.noun);
     }
 
