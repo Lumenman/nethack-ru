@@ -2336,8 +2336,8 @@ eataccessory(struct obj *otmp)
                 if (!oldprop && !EInvis && !BInvis && !See_invisible
                     && !Blind) {
                     newsym(u.ux, u.uy);
-                    Your("тело становится %s прозрачным...",
-                         Hallucination ? "обычной" : "странной");
+                    Your("тело приобретает %s прозрачность...",
+                         Hallucination ? "обычную" : "странную");
                     makeknown(typ);
                 }
                 break;

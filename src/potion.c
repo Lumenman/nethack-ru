@@ -153,11 +153,11 @@ make_sick(long xtime,
             return;
         if (!old) {
             /* newly sick */
-            You_feel("смертельно больны.");
+            You("чувствуете, что смертельно больны.");
         } else {
             /* already sick */
             if (talk)
-                You_feel("%s хуже.", xtime <= Sick / 2L ? "намного " : "ещё ");
+                You_feel("себя %sхуже.", xtime <= Sick / 2L ? "намного " : "ещё ");
         }
         set_itimeout(&Sick, xtime);
         u.usick_type |= type;

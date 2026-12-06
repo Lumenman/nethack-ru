@@ -194,9 +194,11 @@ def goto(tag, title=None):
 
 def detect():
     settle()
-    if 'Слеп' in ''.join(b.screen().split('\n')[-3:]):  # the status lines
-        # blind, detected monsters stay where they were: #chat would hit an empty square
-        P = W('blessed potion of healing')
+    status = ''.join(b.screen().split('\n')[-3:])
+    if 'Слеп' in status or 'Глух' in status:
+        # blind, detected monsters stay where they were: #chat would hit an
+        # empty square; deaf, no quest text is shown at all
+        P = W('blessed potion of healing')  # cures both
         if P:
             K('q'); K(P); M()
         K('\x1b'); M(); settle('cure blindness')
