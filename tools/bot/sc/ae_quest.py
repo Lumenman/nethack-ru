@@ -154,7 +154,12 @@ def goto(tag, title=None):
     """Level-teleport to the level shown as '<letter> - <tag>: N' (tag is a regexp)."""
     settle()
     title = title or tag
-    K('\x16'); K('?' + CR, quiet=0.8)
+    K('\x16', quiet=0.6)
+    for _ in range(3):  # "Вы прекращаете есть паёк.  Куда …?--More--": '?' would go to --More--
+        if 'More' not in b.screen().split('\n')[0]:
+            break
+        K(CR, quiet=0.6)
+    K('?' + CR, quiet=0.8)
     menu_line = re.compile(r'\s*[a-zA-Z] -\s+\S')
     changed(lambda s: any(menu_line.match(ln) for ln in s.split('\n')))
     letter = None
@@ -189,6 +194,12 @@ def goto(tag, title=None):
 
 def detect():
     settle()
+    if 'Слеп' in ''.join(b.screen().split('\n')[-3:]):  # the status lines
+        # blind, detected monsters stay where they were: #chat would hit an empty square
+        P = W('blessed potion of healing')
+        if P:
+            K('q'); K(P); M()
+        K('\x1b'); M(); settle('cure blindness')
     P = W('blessed potion of monster detection')
     if P:
         K('q'); K(P); M()
@@ -212,10 +223,12 @@ def cycle(key, keys, log=False, tries=100):
     return None
 
 
-def land(key, keys, title='land', dist=(1,), log=False):
+def land(key, keys, title='land', dist=(1,), log=False, xy=None):
     """^T: put the cursor on the nearest target described with one of keys and
     teleport the hero to a free square at one of the distances `dist` (straight
     lines in 8 directions, nearest first).
+
+    xy: the target is the screen square (column, row) instead.
 
     Return the direction from the hero to the target (distance 1), else None."""
     settle()
@@ -228,6 +241,8 @@ def land(key, keys, title='land', dist=(1,), log=False):
     for attempt in range(4):
         n0 = len(msgs)
         K('\x14', quiet=0.6)
+        if 'Переопределить?' in b.screen().split('\n')[0]:
+            K('y', quiet=0.6)  # disoriented by the Amulet: wizard-mode override
         if 'материализуетесь' in b.screen().split('\n')[0]:
             # no choice of place (fainted or unconscious): already teleported at random
             msgs.append('RANDOM TELEPORT ' + b.screen().split('\n')[0])
@@ -235,7 +250,13 @@ def land(key, keys, title='land', dist=(1,), log=False):
             if hungry():
                 eat(title + ' (fainted)')
             continue
-        found = cycle(key, keys, log)
+        if xy:  # the getpos cursor starts on the hero
+            dx, dy = xy[0] - b.scr.cursor.x, xy[1] - b.scr.cursor.y
+            K(('l' if dx > 0 else 'h') * abs(dx) + ('j' if dy > 0 else 'k') * abs(dy),
+              quiet=0.6)
+            found = 'XY %d,%d %s' % (xy[0], xy[1], b.screen().split('\n')[0])
+        else:
+            found = cycle(key, keys, log)
         refused = False
         if found:
             msgs.append('TARGET ' + found)
@@ -373,17 +394,27 @@ def chat(d, title):
     return s
 
 
-def talk(keys, title, tries=3):
+def talk(keys, title, tries=3, window=False):
     """Teleport next to the monster and #chat; a monster that walks about
-    (the leader after the assignment) may step away during the teleport
-    turn, so try again until it says something."""
+    (the leader after the assignment) steps away during the teleport turn,
+    so #chat the other directions too (an empty square costs no turn), then
+    teleport again.  window: only a text window counts as the answer (the
+    leader's), not a guard's quoted line."""
     for i in range(tries):
         d = land('m', keys, '%s near %d' % (title, i + 1))
-        n0 = len(msgs)
-        chat(d, title)
-        if any(m.startswith('  | ') or m.startswith('"') for m in msgs[n0:]):
-            return d
+        if not d:
+            continue
+        for dd in [d] + [x for x in 'hjklyubn' if x != d]:
+            n0 = len(msgs)
+            chat(dd, title)
+            if any(m.startswith('  | ') or (not window and m.startswith('"'))
+                   for m in msgs[n0:]):
+                return dd
+    S('NO MONSTER ' + title)
     return None
+
+
+SLAIN = []  # screen squares of the monsters #wizkill'ed
 
 
 def slay(keys, title='slay'):
@@ -398,6 +429,7 @@ def slay(keys, title='slay'):
             K('\x1b', quiet=0.4)
             break
         msgs.append('SLAY ' + found)
+        SLAIN.append((b.scr.cursor.x, b.scr.cursor.y))  # it dies on this square
         K('.', quiet=1.0)
         killed += 1
         pagemsg(title); S(title)
@@ -472,7 +504,11 @@ d = land('m', NEMESIS, 'nemesis adjacent')
 slay(NEMESIS, 'slay nemesis')
 settle('after slay')
 n0 = len(msgs)
-if d:  # what the nemesis carried lies where it died (maybe under a boulder)
+# what the nemesis carried lies where it died (maybe under a boulder); it may
+# have been knocked about since `d` was taken, so go to the square of the kill
+if SLAIN:
+    d = land('m', None, 'artifact at the body', xy=SLAIN[-1])
+if d:
     take(d, ART[ROLE], 'pick artifact at the body')
 if not got_artifact(n0):  # the hero was knocked away before the kill
     P = W('blessed potion of object detection')  # shows it wherever it lies
@@ -498,10 +534,10 @@ if not got_artifact(n0):  # the hero was knocked away before the kill
 eat()
 goto(ROLE + '-strt', 'strt 4')
 detect()
-talk(LEADER, 'leader (after)')  # offeredit, quest_complete...
+talk(LEADER, 'leader (after)', window=True)  # offeredit, quest_complete...
 fixalign('y', 'align fix 4')
 talk(GUARD, 'guard (after)')
-talk(LEADER, 'leader (thanked)')  # posthanks
+talk(LEADER, 'leader (thanked)', window=True)  # posthanks
 
 # 10. the real Amulet (it grants a wish when it is created)
 settle()
@@ -510,7 +546,7 @@ unstick(); unstick(); settle('amulet wish')
 if A:
     K('P'); S('wear amulet prompt'); K(A, 'wear amulet', quiet=0.8); pagemsg('wear amulet')
 settle('amulet')
-talk(LEADER, 'leader (amulet)')  # hasamulet
+talk(LEADER, 'leader (amulet)', window=True)  # hasamulet
 
 # 11. overview and chronicle
 ext('overview'); pagemsg('overview')
