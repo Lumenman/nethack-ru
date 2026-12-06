@@ -71,6 +71,11 @@ const char *const hu_stat[] = {
     "Сыт    ", "        ", "Голоден ", "Слаб    ",
     "Падает ", "Лежит  ", "Умер   "
 };
+/* RU: the same for a heroine */
+const char *const hu_stat_f[] = {
+    "Сыта   ", "        ", "Голодна ", "Слаба   ",
+    "Падает ", "Лежит  ", "Умерла "
+};
 
 static const struct victual_info zero_victual = { 0 };
 

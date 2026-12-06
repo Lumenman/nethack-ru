@@ -6,6 +6,28 @@
 #include "hack.h"
 
 extern const char *const hu_stat[]; /* defined in eat.c */
+extern const char *const hu_stat_f[]; /* the same for a heroine */
+#define hu_text(i) ((flags.female ? hu_stat_f : hu_stat)[i])
+
+/* RU: the hunger state a hilite rule names, in any of its words:
+   "Hungry" (the menu stores it), "Голоден" or "Голодна"; the rule
+   then matches the state whatever gender the status line shows */
+staticfn int
+hunger_state_idx(const char *txt)
+{
+    static const char *const hutxt[] = {
+        "Satiated", "", "Hungry", "Weak", "Fainting", "Fainted", "Starved"
+    };
+    int i;
+
+    for (i = SATIATED; i <= STARVED; i++)
+        if (i != NOT_HUNGRY
+            && (fuzzymatch(txt, hutxt[i], "\" -_", TRUE)
+                || fuzzymatch(txt, hu_stat[i], "\" -_", TRUE)
+                || fuzzymatch(txt, hu_stat_f[i], "\" -_", TRUE)))
+            return i;
+    return -1;
+}
 
 /* also used in insight.c */
 const char *const enc_stat[] = {
@@ -190,7 +212,7 @@ do_statusline2(void)
             Strcpy(nb = eos(nb), " Болезнь");
     }
     if (u.uhs != NOT_HUNGRY)
-        Sprintf(nb = eos(nb), " %s", hu_stat[u.uhs]);
+        Sprintf(nb = eos(nb), " %s", hu_text(u.uhs));
     if ((cap = near_capacity()) > UNENCUMBERED)
         Sprintf(nb = eos(nb), " %s", enc_stat_ru[cap]);
     if (Blind)
@@ -1140,7 +1162,7 @@ bot_via_windowport(void)
        not need ANY_UINT handling at all */
     gb.blstats[idx][BL_HUNGER].a.a_int = (int) u.uhs;
     Strcpy(gb.blstats[idx][BL_HUNGER].val,
-           (u.uhs != NOT_HUNGRY) ? hu_stat[u.uhs] : "");
+           (u.uhs != NOT_HUNGRY) ? hu_text(u.uhs) : "");
     gv.valset[BL_HUNGER] = TRUE;
 
     /* Carrying capacity */
@@ -2581,7 +2603,10 @@ get_hilite(
                     /* "<name> <rank-title>", skip past "<name> " */
                     txtstr += strlen(svp.plname) + sizeof " " - sizeof "";
                 if (hl->rel == TXT_VALUE && hl->textmatch[0]) {
-                    if (fuzzymatch(hl->textmatch, txtstr, "\" -_", TRUE)) {
+                    if ((fldidx == BL_HUNGER)
+                        ? (hunger_state_idx(hl->textmatch)
+                           == gb.blstats[idx][fldidx].a.a_int)
+                        : fuzzymatch(hl->textmatch, txtstr, "\" -_", TRUE)) {
                         rule = hl;
                         exactmatch = TRUE;
                     } else if (exactmatch) {
@@ -2858,11 +2883,6 @@ staticfn boolean
 parse_status_hl2(char (*s)[QBUFSZ], boolean from_configfile)
 {
     static const char *const aligntxt[] = { "chaotic", "neutral", "lawful" };
-    /* hu_stat[] from eat.c has trailing spaces which foul up comparisons;
-       for the "not hungry" case, there's no text hence no way to highlight */
-    static const char *const hutxt[] = {
-        "Satiated", "", "Hungry", "Weak", "Fainting", "Fainted", "Starved"
-    };
     char *tmp, *how;
     int sidx = 0, i = -1, dt = ANY_INVALID;
     int coloridx = -1, successes = 0;
@@ -2957,8 +2977,7 @@ parse_status_hl2(char (*s)[QBUFSZ], boolean from_configfile)
             txt = aligntxt[kidx];
             txtval = TRUE;
         } else if (fld == BL_HUNGER
-                   && is_fld_arrayvalues(s[sidx], hutxt,
-                                         SATIATED, STARVED + 1, &kidx)) {
+                   && (kidx = hunger_state_idx(s[sidx])) >= 0) {
             txt = hu_stat[kidx];   /* store hu_stat[] val, not hutxt[] */
             txtval = TRUE;
         } else if (!strcmpi(s[sidx], "changed")) {

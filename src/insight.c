@@ -38,7 +38,6 @@ staticfn int num_gone(int, int *);
 staticfn char *size_str(int);
 staticfn void item_resistance_message(int, const char *, int);
 
-extern const char *const hu_stat[];  /* hunger status from eat.c */
 extern const char *const enc_stat[]; /* encumbrance status from botl.c */
 
 static const char You_[] = "Вы ", are[] = "", were[] = "",
@@ -1286,18 +1285,17 @@ status_enlightenment(int mode, int final)
             enl_msg(You_, "голодаете", "голодали", " быстро",
                     from_what(HUNGER));
     }
-    Strcpy(buf, hu_stat[u.uhs]); /* hunger status; omitted if "normal" */
-    mungspaces(buf);             /* strip trailing spaces */
-    /* status line doesn't show hunger when state is "not hungry", we do;
-       needed for wizard mode's reveal of u.uhunger but add it for everyone */
-    if (!*buf)
-        Strcpy(buf, "не голодны");
-    if (*buf) { /* (since "not hungry" was added, this will always be True) */
-        *buf = lowc(*buf); /* override capitalization */
-        if (!strcmp(buf, "weak"))
-            Strcat(buf, " из-за сильного голода");
-        else if (!strncmp(buf, "faint", 5)) /* fainting, fainted */
-            Strcat(buf, " из-за голодания");
+    /* RU: "Вы голодны" ("вы" takes the plural for either gender); the
+       status line doesn't show "not hungry", we do (wizard mode shows
+       u.uhunger with it) */
+    {
+        static const char *const hu_you[] = {
+            "сыты", "не голодны", "голодны", "слабы из-за сильного голода",
+            "на грани обморока от голода", "в обмороке от голода",
+            "при смерти от голода"
+        };
+
+        Strcpy(buf, hu_you[u.uhs]);
         if (wizard)
             Sprintf(eos(buf), " <%d>", u.uhunger);
         you_are(buf, "");
