@@ -1865,6 +1865,13 @@ ru_mnam_case(char *nm, struct monst *mtmp, int cse)
                                           "вас" };
         return strcpy(nm, v[cs]);
     }
+    if (!strcmp(nm, "кто-то") || !strcmp(nm, "что-то")) {
+        static const char *const v[2][6] = {
+            { "кто-то", "кого-то", "кому-то", "кого-то", "кем-то", "ком-то" },
+            { "что-то", "чего-то", "чему-то", "что-то", "чем-то", "чём-то" } };
+
+        return strcpy(nm, v[!strcmp(nm, "что-то")][cs]);
+    }
     if (!strcmp(nm, "оно")) {
         static const char *const v[6] = { "оно", "его", "ему", "его", "им",
                                           "нём" };
@@ -1910,6 +1917,13 @@ char *
 y_monnam_case(struct monst *mtmp, int cse)
 {
     return ru_mnam_case(y_monnam(mtmp), mtmp, cse);
+}
+
+/* some_mon_nam() ("кто-то"/"что-то" instead of "оно") in case cse */
+char *
+some_mon_nam_case(struct monst *mtmp, int cse)
+{
+    return ru_mnam_case(some_mon_nam(mtmp), mtmp, cse);
 }
 
 /* mons[]->pmname for a corpse or statue or figurine */

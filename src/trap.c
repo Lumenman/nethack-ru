@@ -295,7 +295,11 @@ erode_obj(
     /* 'visobj' messages insert "the"; probably ought to switch to the() */
     if (visobj && !(uvictim || vismon) && !strncmpi(ostr, "the ", 4))
         ostr += 4;
-    g = (int) (strchr("mfnp", ru_name_gender(ostr)) - "mfnp");
+    {
+        static const char gs[] = "mfnp"; /* named: literals may not be pooled */
+
+        g = (int) (strchr(gs, ru_name_gender(ostr)) - gs);
+    }
 
     if (check_grease && otmp->greased) {
         grease_protect(otmp, ostr, victim);

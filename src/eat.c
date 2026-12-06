@@ -1832,9 +1832,10 @@ rottenfood(struct obj *obj)
         static const char *const adj[2][3] = {
             { "√нилой", "√нила€", "√нилое" },
             { "”жасный", "”жасна€", "”жасное" } };
-        const char *fw = foodword(obj), *gp = strchr("mfn", ru_name_gender(fw));
+        static const char gs[] = "mfn";
+        const char *fw = foodword(obj), *gp = strchr(gs, ru_name_gender(fw));
 
-        pline("‘у!  %s %s!", adj[!is_rottable(obj)][gp ? (int) (gp - "mfn") : 0],
+        pline("‘у!  %s %s!", adj[!is_rottable(obj)][gp ? (int) (gp - gs) : 0],
               fw);
     }
     if (!rn2(4)) {
@@ -3734,11 +3735,12 @@ floorfood(
                 static const char *const pron[2][4] = {
                     { "один", "одну", "одно", "одни" },
                     { "его", "еЄ", "его", "их" } };
-                const char *gp = strchr("mfnp",
+                static const char gs[] = "mfnp";
+                const char *gp = strchr(gs,
                                         ru_name_gender(cxname_singular(otmp)));
 
                 Sprintf(qsfx, "; %s %s?", verb,
-                        pron[one][gp ? (int) (gp - "mfnp") : 0]);
+                        pron[one][gp ? (int) (gp - gs) : 0]);
             }
             (void) safe_qbuf(qbuf, qbuf, qsfx, otmp, doname, ansimpleoname,
                              one ? something : (const char *) "вещи");
