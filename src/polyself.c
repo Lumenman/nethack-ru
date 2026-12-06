@@ -451,7 +451,7 @@ newman(void)
     /* note: newman() bypasses achievements for new ranks attained and
        doesn't log "new <form>" when that isn't accompanied by level change */
     if (newlvl != oldlvl)
-        livelog_printf(LL_MINORAC, "стал %d уровнем опыта в новом облике %s",
+        livelog_printf(LL_MINORAC, "достиг %d уровня опыта в новом облике %s",
                        newlvl, newform);
     else
         livelog_newform(TRUE, oldgend, newgend);
@@ -746,7 +746,7 @@ polymon(int mntmp)
     int mlvl, newMaxStr;
 
     if (svm.mvitals[mntmp].mvflags & G_GENOD) { /* allow G_EXTINCT */
-        You_feel("чувствуете себя довольно %s-образно.",
+        pline("Вы чувствуете себя довольно %s-образно.",
                  pmname(&mons[mntmp], flags.female ? FEMALE : MALE));
         exercise(A_WIS, TRUE);
         return 0;
@@ -1011,7 +1011,7 @@ polymon(int mntmp)
         reset_utrap(TRUE);
     } else if (likes_lava(gy.youmonst.data) && u.utrap
                && u.utraptype == TT_LAVA) {
-        pline("%s Теперь ощущается успокаивающе.", hliquid("lava"));
+        pline("%s теперь ощущается успокаивающе.", The(hliquid("lava")));
         reset_utrap(TRUE);
     }
     if (amorphous(gy.youmonst.data) || is_whirly(gy.youmonst.data)

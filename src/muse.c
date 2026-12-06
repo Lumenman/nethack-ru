@@ -180,11 +180,17 @@ mzapwand(
                                  ? "рядом" : "вдалеке");
         unknow_object(otmp); /* hero loses info when unseen obj is used */
     } else if (self) {
+        char gbuf[BUFSZ]; /* RU: genitive after "с помощью" */
+
         pline("%s с помощью %s!",
               monverbself(mtmp, Monnam(mtmp), "бьёт", (char *) 0),
-              doname(otmp));
+              ru_name_gen(strcpy(gbuf, xname(otmp))));
     } else {
-        pline_mon(mtmp, "%s ударяет %s!", Monnam(mtmp), an(xname(otmp)));
+        char wbuf[BUFSZ]; /* RU: accusative; obj_case() would reveal the type */
+
+        Strcpy(wbuf, xname(otmp));
+        ru_inan_acc(wbuf);
+        pline_mon(mtmp, "%s пускает в ход %s!", Monnam(mtmp), wbuf);
         stop_occupation();
     }
     otmp->spe -= 1;
@@ -935,8 +941,7 @@ use_defensive(struct monst *mtmp)
             if (t_at(mtmp->mx, mtmp->my)
                 || !(t = maketrap(mtmp->mx, mtmp->my, PIT))) {
                 if (vismon) {
-                    pline("%s Здесь слишком твёрдый, чтобы копать.",
-                              surface(mtmp->mx, mtmp->my));
+                    pline("Здесь слишком твёрдо, чтобы копать.");
                 }
                 return 2;
             }

@@ -581,21 +581,21 @@ eating_conducts(struct permonst *pd)
     int ll_conduct = 0;
 
     if (!u.uconduct.food++) {
-        livelog_printf(LL_CONDUCT, "ate for the first time - %s",
+        livelog_printf(LL_CONDUCT, "впервые съел - %s",
                        pd->pmnames[NEUTRAL]);
         ll_conduct++;
     }
     if (!vegan(pd)) {
         if (!u.uconduct.unvegan++ && !ll_conduct) {
             livelog_printf(LL_CONDUCT,
-                           "consumed animal products (%s) for the first time",
+                           "впервые употребил продукты животного происхождения (%s)",
                            pd->pmnames[NEUTRAL]);
             ll_conduct++;
         }
     }
     if (!vegetarian(pd)) {
         if (!u.uconduct.unvegetarian && !ll_conduct)
-            livelog_printf(LL_CONDUCT, "tasted meat (%s) for the first time",
+            livelog_printf(LL_CONDUCT, "впервые попробовал мясо (%s)",
                            pd->pmnames[NEUTRAL]);
         violated_vegetarian();
     }
@@ -1200,7 +1200,7 @@ cpostfx(int pm)
 
             if (!u.uconduct.polyselfs++) /* you're changing form */
                 livelog_printf(LL_CONDUCT,
-                            "changed form for the first time by mimicking %s",
+                            "впервые изменил форму, подражая %s",
                                tempshape);
             You_cant("не выдерживаете соблазна стать %s.", tempshape);
             /* A pile of gold can't ride. */
@@ -1682,7 +1682,7 @@ consume_tin(const char *mesg)
          */
         /* don't need vegetarian checks for spinach */
         if (!u.uconduct.food++)
-            livelog_printf(LL_CONDUCT, "ate for the first time (spinach)");
+            livelog_printf(LL_CONDUCT, "впервые съел (шпинат)");
         if (!tin->cursed)
             pline("Теперь вы чувствуете себя как %s!",
                   /* "Сладкий Горошек" is a character from the Popeye cartoons */
@@ -1827,8 +1827,17 @@ Hear_again(void)
 staticfn int
 rottenfood(struct obj *obj)
 {
-    pline("Фу!  %s %s!",
-          is_rottable(obj) ? "Гнилая" : "Ужасная", foodword(obj));
+    {
+        /* RU: the adjective agrees with the word: m, f, n (plural as m) */
+        static const char *const adj[2][3] = {
+            { "Гнилой", "Гнилая", "Гнилое" },
+            { "Ужасный", "Ужасная", "Ужасное" } };
+        static const char gs[] = "mfn";
+        const char *fw = foodword(obj), *gp = strchr(gs, ru_name_gender(fw));
+
+        pline("Фу!  %s %s!", adj[!is_rottable(obj)][gp ? (int) (gp - gs) : 0],
+              fw);
+    }
     if (!rn2(4)) {
         if (Hallucination)
             You_feel("довольно странно.");
@@ -1848,13 +1857,18 @@ rottenfood(struct obj *obj)
         const char *what, *where;
         int duration = rnd(10);
 
+        char sbuf[BUFSZ]; /* RU: accusative of the surface */
+
         if (!Blind)
-            what = "темнеет", where = "темнота";
+            what = "всё", where = "меркнет";
         else if (Levitation || Is_airlevel(&u.uz) || Is_waterlevel(&u.uz))
             what = "вы теряете контроль над", where = "собой";
-        else
-            what = "вы ударяетесь о",
-            where = (u.usteed) ? "седло" : surface(u.ux, u.uy);
+        else {
+            what = "вы ударяетесь о";
+            Strcpy(sbuf, (u.usteed) ? "седло" : surface(u.ux, u.uy));
+            ru_inan_acc(sbuf);
+            where = sbuf;
+        }
         pline_The("мир вращается, и %s %s.", what, where);
         incr_itimeout(&HDeaf, duration);
         disp.botl = TRUE;
@@ -2086,7 +2100,8 @@ start_eating(struct obj *otmp, boolean already_partly_eaten)
         return;
     }
 
-    Sprintf(msgbuf, "eating %s", food_xname(otmp, TRUE));
+    Sprintf(msgbuf, "есть %s", food_xname(otmp, TRUE));
+    ru_inan_acc(msgbuf + 5); /* RU: "Вы прекращаете есть паёк" */
     set_occupation(eatfood, msgbuf, 0);
 }
 
@@ -2137,7 +2152,7 @@ fprefx(struct obj *otmp)
         /* 200+800 remains below 1000+1, the satiation threshold */
         if (u.uhunger <= 200)
             pline("%s!", Hallucination ? "Ого, вот это да, чувак"
-                                       : "Эта еда прямо в самое сердце");
+                                       : "Эта еда пришлась как нельзя кстати");
 
         /* 700-1+800 remains below 1500, the choking threshold which
            triggers "тебе трудно это проглотить" feedback */
@@ -2321,8 +2336,8 @@ eataccessory(struct obj *otmp)
                 if (!oldprop && !EInvis && !BInvis && !See_invisible
                     && !Blind) {
                     newsym(u.ux, u.uy);
-                    Your("тело становится %s прозрачным...",
-                         Hallucination ? "обычной" : "странной");
+                    Your("тело приобретает %s прозрачность...",
+                         Hallucination ? "обычную" : "странную");
                     makeknown(typ);
                 }
                 break;
@@ -2381,7 +2396,7 @@ eataccessory(struct obj *otmp)
             if (!(HSleep_resistance & FROMOUTSIDE))
                 accessory_has_effect(otmp);
             if (!Sleep_resistance)
-                You_feel("полностью бодрствуете.");
+                pline("Вы чувствуете себя полностью бодр%s.", flags.female ? "рой" : "рым");
             HSleep_resistance |= FROMOUTSIDE;
             break;
         case AMULET_OF_CHANGE:
@@ -2434,7 +2449,7 @@ eatspecial(void)
     struct obj *otmp = svc.context.victual.piece;
 
     /* lesshungry wants an occupation to handle choke messages correctly */
-    set_occupation(eatfood, "eating non-food", 0);
+    set_occupation(eatfood, "есть несъедобное", 0);
     lesshungry(svc.context.victual.nmod);
     go.occupation = 0;
     svc.context.victual = zero_victual; /* victual.piece = 0, .o_id = 0 */
@@ -2516,7 +2531,7 @@ staticfn const char *
 foodword(struct obj *otmp)
 {
     if (otmp->oclass == FOOD_CLASS)
-        return "food";
+        return "еда";
     if (otmp->oclass == GEM_CLASS && objects[otmp->otyp].oc_material == GLASS
         && otmp->dknown)
         makeknown(otmp->otyp);
@@ -2542,7 +2557,7 @@ fpostfx(struct obj *otmp)
         if (!Blind)
             if (!u.uconduct.literate++)
                 livelog_printf(LL_CONDUCT,
-                    "становишься грамотным, прочитав предсказание внутри печенья");
+                    "стал грамотным, прочитав предсказание внутри печенья");
         break;
     case LUMP_OF_ROYAL_JELLY:
         if (gy.youmonst.data == &mons[PM_KILLER_BEE] && !Unchanging
@@ -3715,7 +3730,18 @@ floorfood(
             /* "There is <an object> here; <verb> it?" or
                "Здесь <N предметов>; <verb> одну?" */
             Sprintf(qbuf, "Здесь %s ", otense(otmp, "есть"));
-            Sprintf(qsfx, " здесь; %s %s?", verb, one ? "её" : "одну");
+            {
+                /* RU: "его/её/их" or "один/одну/одно" by the item's gender */
+                static const char *const pron[2][4] = {
+                    { "один", "одну", "одно", "одни" },
+                    { "его", "её", "его", "их" } };
+                static const char gs[] = "mfnp";
+                const char *gp = strchr(gs,
+                                        ru_name_gender(cxname_singular(otmp)));
+
+                Sprintf(qsfx, "; %s %s?", verb,
+                        pron[one][gp ? (int) (gp - gs) : 0]);
+            }
             (void) safe_qbuf(qbuf, qbuf, qsfx, otmp, doname, ansimpleoname,
                              one ? something : (const char *) "вещи");
             if ((c = yn_function(qbuf, ynqchars, 'n', TRUE)) == 'y')

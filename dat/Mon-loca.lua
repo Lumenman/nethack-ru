@@ -64,7 +64,7 @@ local tinplace = selection.negate():filter_mapchar('.')
 local tinloc = tinplace:rndcoord(0)
 des.object({ id="банка", coord=tinloc, quantity=2, buc="blessed",
              montype="spinach" })
-des.engraving({ coord=tinloc, type="burn", text="Elbereth" })
+des.engraving({ coord=tinloc, type="burn", text="Ёльберета" })
 -- Random traps
 des.trap()
 des.trap()

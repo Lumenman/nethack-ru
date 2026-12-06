@@ -350,7 +350,7 @@ drinkfountain(void)
             break;
         case 26: /* See Monsters */
             if (monster_detect((struct obj *) 0, 0))
-                pline("%s На вкус ничего не имеет.", hliquid("Вода"));
+                pline("%s совершенно безвкусна.", The(hliquid("Вода")));
             exercise(A_WIS, TRUE);
             break;
         case 27: /* Find a gem in the sparkling waters. */
@@ -466,7 +466,7 @@ dipfountain(struct obj *obj)
     case 20: /* Uncurse the item */
         if (!is_hands && obj->cursed) {
             if (!Blind)
-                pline("%s Светится мгновение.", hliquid("Вода"));
+                pline("%s на мгновение светится.", The(hliquid("Вода")));
             uncurse(obj);
         } else {
             pline("Чувство утраты охватывает вас.");
@@ -663,7 +663,7 @@ drinksink(void)
         breaksink(u.ux, u.uy);
         break;
     case 7:
-        pline("%s Движется так, будто по своей воле!", hliquid("Вода"));
+        pline("%s движется, будто по своей воле!", The(hliquid("Вода")));
         if ((svm.mvitals[PM_WATER_ELEMENTAL].mvflags & G_GONE)
             || !makemon(&mons[PM_WATER_ELEMENTAL], u.ux, u.uy, MM_NOMSG))
             pline("Но она успокаивается.");

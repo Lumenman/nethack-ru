@@ -428,6 +428,26 @@ found_artifact(int a)
         artiexist[a].found = 1;
 }
 
+/* RU: the artifact's name in the accusative ("—феру —удьбы"), for
+ * "нашЄл %s" and "назвав %s": the quest artifacts have full paradigms in
+ * obj_case(); for the rest only the ending of the head noun changes, and
+ * only when ru_inan_acc() knows the noun (masculine and neuter names stay
+ * as they are) */
+char *
+arti_name_acc(struct obj *obj)
+{
+    static char nambuf[BUFSZ]; /* returned to the caller */
+    char accbuf[BUFSZ];
+
+    Strcpy(accbuf, obj_case(obj, BP_ACC));
+    Strcpy(nambuf, bare_artifactname(obj));
+    if (strcmpi(accbuf, obj_case(obj, BP_PREP))) /* the name gets inflected */
+        Strcpy(nambuf, accbuf);
+    else
+        ru_inan_acc(nambuf);
+    return nambuf;
+}
+
 /* if an artifact hasn't already been designated 'found', do that now
    and generate a livelog event about finding it */
 void
@@ -460,13 +480,13 @@ find_artifact(struct obj *otmp)
                     inside one if it comes from a bones level */
                  : (otmp->where == OBJ_CONTAINED) ? "†в контейнере"
                    /* perhaps probing, or seeing monster wield artifact */
-                   : (otmp->where == OBJ_MINVENT) ? "†несЄм монстром"
+                   : (otmp->where == OBJ_MINVENT) ? " у монстра"
                      /* catchall: probably in inventory, picked up while
                         blind but now seen; there's no previous_where to
                         figure out how it got here */
                      : "");
         livelog_printf(LL_ARTIFACT, "нашЄл %s%s",
-                       bare_artifactname(otmp), where);
+                        arti_name_acc(otmp), where);
     }
 }
 

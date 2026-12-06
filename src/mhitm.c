@@ -7,7 +7,7 @@
 #include "artifact.h"
 
 static const char brief_feeling[] =
-    "имеете %s предчувствие на мгновение, затем оно проходит.";
+    "на мгновение испытываете %s предчувствие, затем оно проходит.";
 
 staticfn void noises(struct monst *, struct attack *);
 staticfn void pre_mm_attack(struct monst *, struct monst *);

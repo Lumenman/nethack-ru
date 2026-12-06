@@ -1890,7 +1890,7 @@ seffect_fire(struct obj **sobjp)
         return;
     }
     if (Underwater) {
-        pline("%s ¬округ вас €ростно испар€етс€!", hliquid("water"));
+        pline("%s вокруг вас €ростно испар€етс€!", The(hliquid("water")));
     } else {
         if (sblessed) {
             if (!already_known)

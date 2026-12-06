@@ -401,7 +401,7 @@ pick_lock(
 
             You("возобновляете попытку %s.", action);
             gx.xlock.magic_key = is_magic_key(&gy.youmonst, pick);
-            set_occupation(picklock, action, 0);
+            set_occupation(picklock, "работать с замком", 0);
             return PICKLOCK_DID_SOMETHING;
         }
     }
@@ -654,7 +654,7 @@ pick_lock(
     gx.xlock.picktyp = picktyp;
     gx.xlock.magic_key = is_magic_key(&gy.youmonst, pick);
     gx.xlock.usedtime = 0;
-    set_occupation(picklock, lock_action(), 0);
+    set_occupation(picklock, "работать с замком", 0);
     return PICKLOCK_DID_SOMETHING;
 }
 
@@ -707,7 +707,7 @@ doforce(void)
     picktyp = is_blade(uwep) && !is_pick(uwep);
     if (gx.xlock.usedtime && gx.xlock.box && picktyp == gx.xlock.picktyp) {
         You("возобновляете попытку взломать замок.");
-        set_occupation(forcelock, "выламывания замка", 0);
+        set_occupation(forcelock, "выламывание замка", 0);
         return ECMD_TIME;
     }
 
@@ -749,7 +749,7 @@ doforce(void)
         }
 
     if (gx.xlock.box)
-        set_occupation(forcelock, "выламывания замка", 0);
+        set_occupation(forcelock, "выламывание замка", 0);
     else
         You("решаете не настаивать.");
     return ECMD_TIME;

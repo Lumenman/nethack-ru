@@ -25,66 +25,66 @@ static const struct innate {
     long *ability;
     const char *gainstr, *losestr;
 } arc_abil[] = { { 1, &(HSearching), "", "" },
-                 { 5, &(HStealth), "stealthy", "" },
-                 { 10, &(HFast), "quick", "slow" },
+                 { 5, &(HStealth), "скрытным|скрытной", "" },
+                 { 10, &(HFast), "быстрым|быстрой", "медленным|медленной" },
                  { 0, 0, 0, 0 } },
 
   bar_abil[] = { { 1, &(HPoison_resistance), "", "" },
-                 { 7, &(HFast), "quick", "slow" },
-                 { 15, &(HStealth), "stealthy", "" },
+                 { 7, &(HFast), "быстрым|быстрой", "медленным|медленной" },
+                 { 15, &(HStealth), "скрытным|скрытной", "" },
                  { 0, 0, 0, 0 } },
 
-  cav_abil[] = { { 7, &(HFast), "quick", "slow" },
-                 { 15, &(HWarning), "sensitive", "" },
+  cav_abil[] = { { 7, &(HFast), "быстрым|быстрой", "медленным|медленной" },
+                 { 15, &(HWarning), "чутким|чуткой", "" },
                  { 0, 0, 0, 0 } },
 
   hea_abil[] = { { 1, &(HPoison_resistance), "", "" },
-                 { 15, &(HWarning), "sensitive", "" },
+                 { 15, &(HWarning), "чутким|чуткой", "" },
                  { 0, 0, 0, 0 } },
 
-  kni_abil[] = { { 7, &(HFast), "quick", "slow" }, { 0, 0, 0, 0 } },
+  kni_abil[] = { { 7, &(HFast), "быстрым|быстрой", "медленным|медленной" }, { 0, 0, 0, 0 } },
 
   mon_abil[] = { { 1, &(HFast), "", "" },
                  { 1, &(HSleep_resistance), "", "" },
                  { 1, &(HSee_invisible), "", "" },
-                 { 3, &(HPoison_resistance), "healthy", "" },
-                 { 5, &(HStealth), "stealthy", "" },
-                 { 7, &(HWarning), "sensitive", "" },
-                 { 9, &(HSearching), "perceptive", "unaware" },
-                 { 11, &(HFire_resistance), "cool", "warmer" },
-                 { 13, &(HCold_resistance), "warm", "cooler" },
-                 { 15, &(HShock_resistance), "insulated", "conductive" },
-                 { 17, &(HTeleport_control), "controlled", "uncontrolled" },
+                 { 3, &(HPoison_resistance), "здоровым|здоровой", "" },
+                 { 5, &(HStealth), "скрытным|скрытной", "" },
+                 { 7, &(HWarning), "чутким|чуткой", "" },
+                 { 9, &(HSearching), "проницательным|проницательной", "невнимательным|невнимательной" },
+                 { 11, &(HFire_resistance), "прохладным|прохладной", "более тёплым|более тёплой" },
+                 { 13, &(HCold_resistance), "тёплым|тёплой", "более прохладным|более прохладной" },
+                 { 15, &(HShock_resistance), "изолированным|изолированной", "проводящим ток|проводящей ток" },
+                 { 17, &(HTeleport_control), "собранным|собранной", "растерянным|растерянной" },
                  { 0, 0, 0, 0 } },
 
-  pri_abil[] = { { 15, &(HWarning), "sensitive", "" },
-                 { 20, &(HFire_resistance), "cool", "warmer" },
+  pri_abil[] = { { 15, &(HWarning), "чутким|чуткой", "" },
+                 { 20, &(HFire_resistance), "прохладным|прохладной", "более тёплым|более тёплой" },
                  { 0, 0, 0, 0 } },
 
   ran_abil[] = { { 1, &(HSearching), "", "" },
-                 { 7, &(HStealth), "stealthy", "" },
+                 { 7, &(HStealth), "скрытным|скрытной", "" },
                  { 15, &(HSee_invisible), "", "" },
                  { 0, 0, 0, 0 } },
 
   rog_abil[] = { { 1, &(HStealth), "", "" },
-                 { 10, &(HSearching), "perceptive", "" },
+                 { 10, &(HSearching), "проницательным|проницательной", "" },
                  { 0, 0, 0, 0 } },
 
   sam_abil[] = { { 1, &(HFast), "", "" },
-                 { 15, &(HStealth), "stealthy", "" },
+                 { 15, &(HStealth), "скрытным|скрытной", "" },
                  { 0, 0, 0, 0 } },
 
-  tou_abil[] = { { 10, &(HSearching), "perceptive", "" },
-                 { 20, &(HPoison_resistance), "hardy", "" },
+  tou_abil[] = { { 10, &(HSearching), "проницательным|проницательной", "" },
+                 { 20, &(HPoison_resistance), "выносливым|выносливой", "" },
                  { 0, 0, 0, 0 } },
 
   val_abil[] = { { 1, &(HCold_resistance), "", "" },
-                 { 3, &(HStealth), "stealthy", "" },
-                 { 7, &(HFast), "quick", "slow" },
+                 { 3, &(HStealth), "скрытным|скрытной", "" },
+                 { 7, &(HFast), "быстрым|быстрой", "медленным|медленной" },
                  { 0, 0, 0, 0 } },
 
-  wiz_abil[] = { { 15, &(HWarning), "sensitive", "" },
-                 { 17, &(HTeleport_control), "controlled", "uncontrolled" },
+  wiz_abil[] = { { 15, &(HWarning), "чутким|чуткой", "" },
+                 { 17, &(HTeleport_control), "собранным|собранной", "растерянным|растерянной" },
                  { 0, 0, 0, 0 } },
 
   /* Intrinsics conferred by race */
@@ -92,7 +92,7 @@ static const struct innate {
                  { 0, 0, 0, 0 } },
 
   elf_abil[] = { { 1, &HInfravision, "", "" },
-                 { 4, &HSleep_resistance, "awake", "tired" },
+                 { 4, &HSleep_resistance, "бодрым|бодрой", "усталым|усталой" },
                  { 0, 0, 0, 0 } },
 
   gno_abil[] = { { 1, &HInfravision, "", "" },
@@ -1014,6 +1014,22 @@ from_what(
 
 RESTORE_WARNING_FORMAT_NONLITERAL
 
+/* RU: pick the form of "мужской|женский" agreeing with the hero's gender */
+staticfn const char *
+ru_gform(const char *forms)
+{
+    static char buf[BUFSZ];
+    const char *bar = strchr(forms, '|');
+
+    if (!bar)
+        return forms;
+    if (flags.female)
+        Strcpy(buf, bar + 1);
+    else
+        Strcpy(buf, forms), buf[bar - forms] = '\0';
+    return buf;
+}
+
 void
 adjabil(int oldlevel, int newlevel)
 {
@@ -1061,15 +1077,15 @@ adjabil(int oldlevel, int newlevel)
                 *(abil->ability) |= mask;
             if (!(*(abil->ability) & INTRINSIC & ~mask)) {
                 if (*(abil->gainstr))
-                    You_feel("%s!", abil->gainstr);
+                    You_feel("себя %s!", ru_gform(abil->gainstr));
             }
         } else if (oldlevel >= abil->ulevel && newlevel < abil->ulevel) {
             *(abil->ability) &= ~mask;
             if (!(*(abil->ability) & INTRINSIC)) {
                 if (*(abil->losestr))
-                    You_feel("%s!", abil->losestr);
+                    You_feel("себя %s!", ru_gform(abil->losestr));
                 else if (*(abil->gainstr))
-                    You_feel("less %s!", abil->gainstr);
+                    You_feel("себя менее %s!", ru_gform(abil->gainstr));
             }
         }
         if (prevabil != *(abil->ability)) /* it changed */

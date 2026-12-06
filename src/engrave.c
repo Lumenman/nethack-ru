@@ -240,6 +240,15 @@ engr_at(coordxy x, coordxy y)
     return (struct engr *) 0;
 }
 
+/* RU: the word that scares off monsters, in the Russian spelling used by the
+ * level descriptions or in the original Latin one (saved games, players who
+ * know the game in English) */
+boolean
+is_elbereth(const char *s)
+{
+    return (boolean) (!strcmp(s, "Elbereth") || !strcmp(s, "Ёльберета"));
+}
+
 /* Decide whether a particular string is engraved at a specified
  * location; a case-insensitive substring match is used.
  * Ignore headstones, in case the player names herself "Elbereth".
@@ -253,8 +262,12 @@ sengr_at(const char *s, coordxy x, coordxy y, boolean strict)
     struct engr *ep = engr_at(x, y);
 
     if (ep && ep->engr_type != HEADSTONE && ep->engr_time <= svm.moves) {
-        if (strict ? !strcmpi(ep->engr_txt[actual_text], s)
-                   : (strstri(ep->engr_txt[actual_text], s) != 0))
+        const char *etxt = ep->engr_txt[actual_text];
+        /* RU: the word also matches in its other spelling */
+        boolean same = (boolean) (!strcmpi(etxt, s)
+                                  || (is_elbereth(s) && is_elbereth(etxt)));
+
+        if (strict ? same : (strstri(etxt, s) != 0 || same))
             return ep;
     }
     return (struct engr *) NULL;
@@ -439,7 +452,7 @@ make_engr_at(
         Strcpy(ep->engr_txt[i], s);
     if (havepristine)
         Strcpy(ep->engr_txt[pristine_text], pristine_s);
-    if (!strcmp(s, "Elbereth")) {
+    if (is_elbereth(s)) {
         /* engraving "Elbereth":  if done when making a level, it creates
            an old-style Elbereth that deters monsters when any objects are
            present; otherwise (done by the player), exercises wisdom */

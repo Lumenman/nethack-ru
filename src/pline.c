@@ -524,15 +524,68 @@ gamelog_add(long glflags, long gltime, const char *str)
         lst->next = tmp;
 }
 
+/* RU: livelog lines are written with masculine past-tense verbs; for a
+   heroine swap whole words for feminine forms (the hero is the subject of
+   every line these words occur in; cf. topten.c fem_verbs) */
+static const char *const ll_fem[][2] = {
+    { "вошёл", "вошла" }, { "нашёл", "нашла" }, { "порвал", "порвала" },
+    { "использовал", "использовала" }, { "отрёкся", "отреклась" },
+    { "обзавелся", "обзавелась" }, { "стал", "стала" },
+    { "грамотным", "грамотной" }, { "выбрал", "выбрала" },
+    { "съел", "съела" }, { "употребил", "употребила" },
+    { "попробовал", "попробовала" }, { "изменил", "изменила" },
+    { "потерял", "потеряла" }, { "получил", "получила" }, { "поел", "поела" },
+    { "совершил", "совершила" }, { "достиг", "достигла" },
+    { "подкупил", "подкупила" }, { "убил", "убила" },
+    { "взорвал", "взорвала" }, { "превратился", "превратилась" },
+    { "перевоплотился", "перевоплотилась" }, { "превратил", "превратила" },
+    { "коронован", "коронована" }, { "избран", "избрана" },
+    { "награждён", "награждена" }, { "отказался", "отказалась" },
+    { "отверг", "отвергла" }, { "уничтожил", "уничтожила" },
+    { "украл", "украла" }, { "прошёл", "прошла" }, { "ударил", "ударила" },
+    { "загадал", "загадала" }, { "пожелал", "пожелала" },
+    { "вознёсся", "вознеслась" }, { "выучил", "выучила" },
+    { "недостойным", "недостойной" },
+};
+
+staticfn void
+ru_livelog_fem(char *buf)
+{
+    char *p;
+    int i;
+#define RU_CYR(c) (((unsigned char) (c)) >= 0xC0 || (c) == (char) 0xA8 \
+                   || (c) == (char) 0xB8) /* А-я, Ё, ё in CP1251 */
+
+    for (p = buf; *p; p++) {
+        if (p > buf && RU_CYR(p[-1]))
+            continue;
+        for (i = 0; i < SIZE(ll_fem); i++) {
+            int l = (int) strlen(ll_fem[i][0]),
+                fl = (int) strlen(ll_fem[i][1]);
+
+            if (!strncmp(p, ll_fem[i][0], l) && !RU_CYR(p[l])) {
+                if (fl != l)
+                    memmove(p + fl, p + l, strlen(p + l) + 1);
+                memcpy(p, ll_fem[i][1], fl);
+                p += fl - 1;
+                break;
+            }
+        }
+    }
+#undef RU_CYR
+}
+
 void
 livelog_printf(long ll_type, const char *line, ...)
 {
-    char gamelogbuf[BUFSZ * 2];
+    char gamelogbuf[BUFSZ * 2 + 32]; /* RU: room for longer feminine forms */
     va_list the_args;
 
     va_start(the_args, line);
-    (void) vsnprintf(gamelogbuf, sizeof gamelogbuf, line, the_args);
+    (void) vsnprintf(gamelogbuf, sizeof gamelogbuf - 32, line, the_args);
     va_end(the_args);
+    if (flags.female)
+        ru_livelog_fem(gamelogbuf);
 
     gamelog_add(ll_type, svm.moves, gamelogbuf);
     strNsubst(gamelogbuf, "\t", "_", 0);

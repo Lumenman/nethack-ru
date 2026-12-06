@@ -541,10 +541,10 @@ dosit(void)
         You(sit_message, hliquid("лава"));
         burn_away_slime();
         if (likes_lava(gy.youmonst.data)) {
-            pline("%s Тёплая.", hliquid("lava"));
+            pline("%s тёплая.", The(hliquid("lava")));
             return ECMD_TIME;
         }
-        pline("%s Обжигает вас!", hliquid("lava"));
+        pline("%s обжигает вас!", The(hliquid("lava")));
         losehp(d((Fire_resistance ? 2 : 10), 10), /* lava damage */
                "сиденья на лаве", KILLED_BY);
     } else if (is_ice(u.ux, u.uy)) {

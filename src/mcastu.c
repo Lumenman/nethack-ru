@@ -489,9 +489,11 @@ staticfn void
 mcast_disappear(struct monst *mtmp)
 {
     if (!mtmp->minvis && !mtmp->invis_blkd) {
-        if (canseemon(mtmp))
-            pline_mon(mtmp, "%s suddenly %s!", Monnam(mtmp),
-                      !See_invisible ? "disappears" : "becomes transparent");
+        if (canseemon(mtmp) && !See_invisible)
+            pline_mon(mtmp, "%s внезапно исчезает!", Monnam(mtmp));
+        else if (canseemon(mtmp)) /* RU: "тело" avoids the monster's gender */
+            pline_mon(mtmp, "Тело %s внезапно становится прозрачным!",
+                      mon_nam_case(mtmp, BP_GEN));
         mon_set_minvis(mtmp, FALSE);
         if (cansee(mtmp->mx, mtmp->my) && !canspotmon(mtmp))
             map_invisible(mtmp->mx, mtmp->my);

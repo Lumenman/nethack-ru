@@ -13,11 +13,22 @@ def wait_top(pred, timeout=4.0):
 
 def W(text):
     """Wish; return inventory letter or None."""
+    M()  # a pending --More-- would swallow ^W and the wish text
     K('\x17')
-    wait_top(lambda t: 'желаете' in t)
+    if 'желаете' not in wait_top(lambda t: 'желаете' in t):
+        M(); K('\x17')
+        if 'желаете' not in wait_top(lambda t: 'желаете' in t):
+            msgs.append('WISH[' + text + '] -> no prompt')
+            return None
     K(text + CR, quiet=0.6)
     top = wait_top(lambda t: re.match(r'\s*[a-zA-Z$] - ', t) or 'желаете' in t
                    or 'Ничего' in t or 'Дальше' in t or 'More' in t)
+    for _ in range(3):  # other messages may come before "x - item."
+        if re.match(r'\s*[a-zA-Z$] - ', top) or not ('Дальше' in top or 'More' in top):
+            break
+        msgs.append(top)
+        K(CR, quiet=0.6)
+        top = b.screen().split('\n')[0]
     msgs.append('WISH[' + text + '] -> ' + top)
     if 'желаете' in top and 'Ничего' not in top:
         K('\x1b', quiet=0.6)

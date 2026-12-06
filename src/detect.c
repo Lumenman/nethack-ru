@@ -462,7 +462,8 @@ gold_detect(struct obj *sobj)
         newsym(u.ux, u.uy);
         ter_typ |= TER_MON; /* so autodescribe will recognize hero */
     }
-    You_feel("очень жадным и ощущаете золото!");
+    pline("¬ы чувствуете себ€ очень жадн%s и ощущаете золото!",
+          flags.female ? "ой" : "ым");
     exercise(A_WIS, TRUE);
 
     browse_map(ter_typ, "золото");
@@ -779,7 +780,8 @@ object_detect(struct obj *detector, /* object doing the detecting */
         newsym(u.ux, u.uy);
         ter_typ |= TER_MON;
     }
-    You("обнаруживаете %s %s.", ct ? "присутствие" : "отсутствие", stuff);
+    You("обнаруживаете %s %s.", ct ? "присутствие" : "отсутствие",
+        !strcmp(stuff, "предметы") ? "предметов" : stuff); /* RU: gen. */
 
     if (!ct)
         display_nhwindow(WIN_MAP, TRUE);

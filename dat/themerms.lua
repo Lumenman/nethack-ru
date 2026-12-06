@@ -787,8 +787,8 @@ xx|.....|xx
             -- "pick-axe", "dwarvish mattock" could be included in the list of
             -- escape items but don't normally generate in containers.
             local escape_items = {
-               "scroll of teleportation", "ring of teleportation",
-               "wand of teleportation", "wand of digging"
+               "свиток телепортация", "кольцо телепортация",
+               "волшебная палочка телепортация", "волшебная палочка копание"
             };
             local itm = obj.new(escape_items[math.random(#escape_items)]);
             local itmcls = itm:class()
@@ -1056,16 +1056,16 @@ function make_dig_engraving(data)
    local ty = data.y - pos.y;
    local dig = "";
    if (tx == 0 and ty == 0) then
-      dig = " here";
+      dig = " здесь";
    else
       if (tx < 0 or tx > 0) then
-         dig = string.format(" %i %s", math.abs(tx), (tx > 0) and "east" or "west");
+         dig = string.format(" %i %s", math.abs(tx), (tx > 0) and "восточнее" or "западнее");
       end
       if (ty < 0 or ty > 0) then
-         dig = dig .. string.format(" %i %s", math.abs(ty), (ty > 0) and "south" or "north");
+         dig = dig .. string.format(" %i %s", math.abs(ty), (ty > 0) and "южнее" or "севернее");
       end
    end
-   des.engraving({ coord = pos, type = "burn", text = "Dig" .. dig });
+   des.engraving({ coord = pos, type = "burn", text = "Копать" .. dig });
 end
 
 -- postprocess callback: turn room walls into trees

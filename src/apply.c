@@ -370,7 +370,7 @@ use_stethoscope(struct obj *obj)
             Soundeffect(se_crackling_of_hellfire, 35);
             You_hear("треск адского пламени.");
         } else {
-            pline("%s Выглядит достаточно здоровым.", surface(u.ux, u.uy));
+            pline("%s, похоже, в полном порядке.", The(surface(u.ux, u.uy)));
         }
         return res;
     } else if (obj->cursed && !rn2(2)) {
@@ -1031,7 +1031,7 @@ use_mirror(struct obj *obj)
     mirror = simpleonames(obj); /* "mirror" or "looking glass" */
     if (obj->cursed && !rn2(2)) {
         if (!Blind)
-            pline("%s Запотевает и не отражает!", mirror);
+            pline("%s запотевает и не отражает!", The(mirror));
         else
             pline("%s", nothing_seems_to_happen);
         return ECMD_TIME;
@@ -2822,7 +2822,7 @@ use_trap(struct obj *otmp)
     const char *what = (char *) 0;
     char buf[BUFSZ];
     int levtyp = levl[u.ux][u.uy].typ;
-    const char *occutext = "устанавливая ловушку";
+    const char *occutext = "устанавливать ловушку";
 
     if (nohands(gy.youmonst.data))
         what = "без рук";

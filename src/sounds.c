@@ -1397,14 +1397,10 @@ dochat(void)
         return ECMD_OK;
     }
     if (Deaf) {
-        const char *xresponse = humanoid(gy.youmonst.data)
-                    ? "остаётся без ответа"
-                    : "не слышен";
-
-        pline("Any response%s%s %s.",
-              canspotmon(mtmp) ? " from " : "",
-              canspotmon(mtmp) ? mon_nam(mtmp) : "",
-              xresponse);
+        /* "Ответа послушника вы не слышите." */
+        pline("Ответа%s%s вы не слышите.",
+              canspotmon(mtmp) ? " " : "",
+              canspotmon(mtmp) ? mon_nam_case(mtmp, BP_GEN) : "");
         return ECMD_OK;
     }
     return domonnoise(mtmp);

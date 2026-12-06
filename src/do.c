@@ -529,7 +529,7 @@ dosinkring(struct obj *obj)
         You_hear("громкие звуки из слива.");
         break;
     case RIN_SUSTAIN_ABILITY: /* KMH */
-        pline("%s Поток кажется установившимся.", hliquid("water"));
+        pline("Поток кажется установившимся.");
         break;
     case RIN_GAIN_STRENGTH:
         pline("Поток %s теперь кажется %s.",
@@ -1952,8 +1952,12 @@ goto_level(
         boolean major = ((In_endgame(&u.uz) && !Is_astralevel(&u.uz))
                          || In_quest(&u.uz));
 
-        (void) describe_level(dloc, 2);
-        livelog_printf(major ? LL_ACHIEVE : LL_DEBUG, "вошёл на уровень %s", dloc);
+        (void) describe_level(dloc, In_quest(&u.uz) ? 0 : 2);
+        livelog_printf(major ? LL_ACHIEVE : LL_DEBUG,
+                       Is_knox(&u.uz) ? "вошёл в %s"
+                       : In_quest(&u.uz) ? "вошёл в Квест (%s)"
+                       : "вошёл на %s",
+                       dloc);
 
         if (Role_if(PM_TOURIST)) {
             more_experienced(level_difficulty(), 0);
@@ -2150,7 +2154,7 @@ revive_corpse(struct obj *corpse)
         switch (where) {
         case OBJ_INVENT:
             if (is_uwep)
-                pline("%s Вырывается из вашей хватки!", cname);
+                pline("%s вырывается из вашей хватки!", The(cname));
             else
                 You_feel("что-то извивается в вашем рюкзаке!");
             break;
@@ -2389,7 +2393,7 @@ dowipe(void)
     if (u.ucreamed) {
         static NEARDATA char buf[39];
 
-        Sprintf(buf, "вытираете ваше %s", body_part_case(FACE, BP_ACC));
+        Sprintf(buf, "вытирать ваше %s", body_part_case(FACE, BP_ACC));
         set_occupation(wipeoff, buf, 0);
         /* Not totally correct; what if they change back after now
          * but before they're finished wiping?

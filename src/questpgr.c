@@ -21,6 +21,7 @@ staticfn const char *guardname(void);
 staticfn const char *homebase(void);
 staticfn void qtext_pronoun(char, char);
 staticfn void convert_arg(char);
+staticfn void convert_line_big(char *, char *);
 staticfn void convert_line(char *,char *);
 staticfn void deliver_by_pline(const char *);
 staticfn void deliver_by_window(const char *, int);
@@ -338,8 +339,11 @@ convert_arg(char c)
     Strcpy(gc.cvt_buf, str);
 }
 
+/* out_line: 2 * BUFSZ; substitutions may make a line of BUFSZ - 1
+   longer (Russian names are long, and a synopsis made from the text
+   is cut at BUFSZ - 1 before them) */
 staticfn void
-convert_line(char *in_line, char *out_line)
+convert_line_big(char *in_line, char *out_line)
 {
     char *c, *cc;
 
@@ -434,11 +438,22 @@ convert_line(char *in_line, char *out_line)
             *cc++ = *c;
             break;
         }
-        if (cc > &out_line[BUFSZ - 1])
+        if (cc > &out_line[2 * BUFSZ - 1])
             panic("convert_line: overflow");
     }
     *cc = 0;
     return;
+}
+
+/* convert into a BUFSZ buffer, cutting what does not fit */
+staticfn void
+convert_line(char *in_line, char *out_line)
+{
+    char buf[2 * BUFSZ];
+
+    convert_line_big(in_line, buf);
+    (void) strncpy(out_line, buf, BUFSZ - 1);
+    out_line[BUFSZ - 1] = '\0';
 }
 
 staticfn void

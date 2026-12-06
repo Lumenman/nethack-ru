@@ -113,15 +113,17 @@ make_stunned(long xtime, boolean talk)
 
     if (!xtime && old) {
         if (talk)
-            You_feel("%s сейчас.",
-                     Hallucination ? "менее шатко" : "чуть устойчивее");
+            You_feel("себ€ %s.",
+                     Hallucination
+                     ? (flags.female ? "менее оглушЄнной" : "менее оглушЄнным")
+                     : "чуть устойчивее");
     }
     if (xtime && !old) {
         if (talk) {
             if (u.usteed)
                 You("покачиваетесь в седле.");
             else
-                You("%s...", stagger(gy.youmonst.data, "пошатыватьс€"));
+                You("%s...", stagger(gy.youmonst.data, "пошатываетесь"));
         }
     }
     if ((!xtime && old) || (xtime && !old))
@@ -151,11 +153,11 @@ make_sick(long xtime,
             return;
         if (!old) {
             /* newly sick */
-            You_feel("смертельно больны.");
+            You("чувствуете, что смертельно больны.");
         } else {
             /* already sick */
             if (talk)
-                You_feel("%s хуже.", xtime <= Sick / 2L ? "намного " : "ещЄ ");
+                You_feel("себ€ %sхуже.", xtime <= Sick / 2L ? "намного " : "ещЄ ");
         }
         set_itimeout(&Sick, xtime);
         u.usick_type |= type;
@@ -626,7 +628,7 @@ dopotion(struct obj *otmp)
 
     if (gp.potion_nothing) {
         gp.potion_unkn++;
-        You("на мгновение возникает %s чувство, затем оно проходит.",
+        pline("” вас на мгновение возникает %s чувство, затем оно проходит.",
             Hallucination ? "обычное" : "странное");
     }
     if (otmp->dknown && !objects[otmp->otyp].oc_name_known) {
@@ -1463,7 +1465,7 @@ void
 strange_feeling(struct obj *obj, const char *txt)
 {
     if (flags.beginner || !txt)
-        You("на мгновение возникает %s чувство, затем оно проходит.",
+        pline("” вас на мгновение возникает %s чувство, затем оно проходит.",
             Hallucination ? "нормальное" : "странное");
     else
         pline1(txt);
@@ -1627,6 +1629,7 @@ void
 potionhit(struct monst *mon, struct obj *obj, int how)
 {
     const char *botlnam = bottlename();
+    char bnamebuf[BUFSZ]; /* RU: capitalized copy of bottlename() */
     boolean isyou = (mon == &gy.youmonst);
     int distance, tx, ty;
     struct obj *saddle = (struct obj *) 0;
@@ -1635,8 +1638,9 @@ potionhit(struct monst *mon, struct obj *obj, int how)
     if (isyou) {
         tx = u.ux, ty = u.uy;
         distance = 0;
-        pline("%s –азбиваетс€ о вашей %s и рассыпаетс€ на осколки.", botlnam,
-                  body_part_case(HEAD, BP_PREP));
+        pline("%s разбиваетс€ о вашу %s и рассыпаетс€ на осколки.",
+              upstart(strcpy(bnamebuf, botlnam)),
+              body_part_case(HEAD, BP_ACC));
         losehp(Maybe_Half_Phys(rnd(2)),
                (how == POTHIT_OTHER_THROW) ? "брошенного зель€" /* scatter */
                                            : "швырнутого зель€",
@@ -1656,7 +1660,7 @@ potionhit(struct monst *mon, struct obj *obj, int how)
             Soundeffect(se_potion_crash_and_break, 60);
             pline("“реск!");
         } else {
-            char *mnam = mon_nam(mon);
+            char *mnam = mon_nam_case(mon, BP_ACC);
             char buf[BUFSZ];
 
             if (hit_saddle && saddle) {
@@ -1668,8 +1672,9 @@ potionhit(struct monst *mon, struct obj *obj, int how)
                 Strcpy(buf, mnam);
             }
             Soundeffect(se_potion_crash_and_break, 60);
-            pline("%s –азбиваетс€ о %s и рассыпаетс€ на осколки.", botlnam,
-                      buf);
+            pline("%s разбиваетс€ о %s и рассыпаетс€ на осколки.",
+                  upstart(strcpy(bnamebuf, botlnam)),
+                  buf);
         }
         if (rn2(5) && mon->mhp > 1 && !hit_saddle)
             mon->mhp--;

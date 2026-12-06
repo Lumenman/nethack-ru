@@ -854,12 +854,9 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
         int glyph = glyph_at(x, y);
 
         mon->mundetected = 0; /* wakeup() will handle mimic */
-        /* after unhiding; combination of a_monnam() and some_mon_nam();
-           yields "someone" or "something" instead of "it" for unseen mon */
-        mnam = x_monnam(mon, ARTICLE_A, (char *) 0,
-                        ((has_mgivenname(mon) ? SUPPRESS_SADDLE : 0)
-                         | AUGMENT_IT),
-                        FALSE);
+        /* after unhiding; "кто-то"/"что-то" instead of "оно" for an
+           unseen mon; accusative for both messages below */
+        mnam = some_mon_nam_case(mon, BP_ACC);
         if (!glyph_is_monster(glyph) && !glyph_is_invisible(glyph))
             You("находите %s, ударяясь о %s.", mnam, noit_mhim(mon));
         else
@@ -929,10 +926,10 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
             (void) drown();
             return FALSE;
         } else if (!Is_waterlevel(&u.uz) && !stopping_short) {
-            Norep("Вы перемещаетесь через %s.", an(is_moat(x, y) ? "ров" : "лужа"));
+            Norep("Вы пересекаете %s.", is_moat(x, y) ? "ров" : "лужу");
         }
     } else if (is_lava(x, y) && !stopping_short) {
-        Norep("Вы перемещаетесь через лаву.");
+        Norep("Вы пересекаете лаву.");
     }
 
     /* FIXME:

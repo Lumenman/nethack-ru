@@ -162,7 +162,7 @@ is_pure(boolean talk)
         } else if (u.ualignbase[A_CURRENT] != original_alignment) {
             You("сменили веру.");
         } else if (u.ualign.record < MIN_QUEST_ALIGN) {
-            You("¬аш показатель сейчас %d, а требуетс€ %d.", u.ualign.record,
+            pline("¬аш показатель сейчас %d, а требуетс€ %d.", u.ualign.record,
                 MIN_QUEST_ALIGN);
             if (yn_function("ѕодправить?", (char *) 0, 'y', TRUE) == 'y')
                 u.ualign.record = MIN_QUEST_ALIGN;
@@ -343,8 +343,9 @@ chat_with_leader(struct monst *mtmp)
                 /* being expelled is hardly an achievement but none of the
                    other livelog classifications fit */
                 livelog_printf(LL_ACHIEVE,
-                               "%s изгнал вас из задани€",
-                               noit_mon_nam(mtmp));
+                                "%s изгна%s вас из квеста",
+                                noit_mon_nam(mtmp),
+                                is_female(mtmp->data) ? "а" : "");
             }
         } else if (purity == 0) {
             qt_pager("badalign");
@@ -361,8 +362,9 @@ chat_with_leader(struct monst *mtmp)
                matters most for Home 1 that has stairs down which aren't
                easily found */
             livelog_printf(LL_ACHIEVE,
-                     "%s даровал доступ дл€ продвижени€ глубже в задании",
-                           noit_mon_nam(mtmp));
+                            "%s даровал%s доступ дальше в квест",
+                            noit_mon_nam(mtmp),
+                            is_female(mtmp->data) ? "а" : "");
         }
     }
 }

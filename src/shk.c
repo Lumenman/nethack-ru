@@ -2081,7 +2081,7 @@ pay_billed_items(
                         we can deduce that it is ibill[0] */
                      || ibill[0].usedup == UndisclosedContainer);
     if ((umoney + eshkp->credit) < cheapest_item(ibillct, ibill)) {
-        You("” вас недостаточно золота, чтобы купить%s%s%s.",
+        pline("” вас недостаточно золота, чтобы купить%s%s%s.",
             more_than_one ? " хоть что-нибудь" : " это",
             (ebillct > 1) ? " из того, что вы выбрали" : " из того, что в счЄте");
         if (stashed_gold)
@@ -2481,7 +2481,7 @@ insufficient_funds(
     }
     if (cost && umoney + ecredit < cost) {
         stashed_gold = hidden_gold(TRUE);
-        You("” вас%s недостаточно золота%s, чтобы заплатить за %s.",
+        pline("” вас%s недостаточно золота%s, чтобы заплатить за %s.",
             (stashed_gold > 0L) ? ", по-видимому," : "",
             (ecredit > 0L) ? " или кредита" : "",
             paydoname(item));
@@ -6156,15 +6156,15 @@ globby_bill_fixup(struct obj *obj_absorber, struct obj *obj_absorbed)
                     Your("долг погашен.");
                 }
                 if (eshkp->credit == delta)
-                    pline("%s ”станавливает кредит в %ld %s.",
-                              obj_typename(obj_absorbed->otyp),
-                              delta, currency(delta));
+                    pline("%s: вам открыт кредит в %ld %s.",
+                          The(obj_typename(obj_absorbed->otyp)),
+                          delta, currency(delta));
                 else
-                    pline("%s ƒобавил %ld %s %s %ld %s.",
-                              obj_typename(obj_absorbed->otyp),
-                              delta, currency(delta),
-                              "  вашему кредиту; теперь итого ",
-                              eshkp->credit, currency(eshkp->credit));
+                    pline("%s: к вашему кредиту добавлено %ld %s,"
+                          " теперь всего %ld %s.",
+                          The(obj_typename(obj_absorbed->otyp)),
+                          delta, currency(delta),
+                          eshkp->credit, currency(eshkp->credit));
             }
         }
         return;

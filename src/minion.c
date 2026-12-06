@@ -351,7 +351,7 @@ demon_talk(struct monst *mtmp)
     /* if 'mtmp' is unrecognizable due to hero's hallucination,
        #chronicle will reveal its true identity -- just live with that;
        also, avoid random hallucinatory currency() units */
-    livelog_printf(LL_UMONST, "подкупили %s на %ld %s за беспрепятственный проход",
+    livelog_printf(LL_UMONST, "подкупил %s на %ld %s за беспрепятственный проход",
                    x_monnam(mtmp, ARTICLE_A, (char *) 0, EXACT_NAME, FALSE),
                    offer, (offer == 1L) ? "зоркмид" : "зоркмиды");
     mongone(mtmp);

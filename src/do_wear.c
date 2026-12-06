@@ -1709,7 +1709,7 @@ stop_donning(
     ga.afternmv = (int (*)(void)) 0;
     if (putting_on || otmp != stolenobj) {
         Sprintf(buf, "Вы прекращаете %s %s.",
-                putting_on ? "надевание" : "снимая",
+                putting_on ? "надевание" : "снятие",
                 thesimpleoname(otmp));
     } else {
         buf[0] = '\0';   /* silently stop doffing stolenobj */
@@ -1838,7 +1838,7 @@ dotakeoff(void)
     if (!Narmorpieces && !Naccessories) {
         /* assert( GRAY_DRAGON_SCALES > YELLOW_DRAGON_SCALE_MAIL ); */
         if (uskin)
-            pline("%s Срослись с вашей кожей!",
+            pline("%s срослась с вашей кожей!",
                       uskin->otyp >= GRAY_DRAGON_SCALES
                           ? "Чешуя дракона"
                           : "Кольчуга из чешуи дракона");
@@ -2052,7 +2052,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
                 : !WrappingAllowed(gy.youmonst.data)))
         && (racial_exception(&gy.youmonst, otmp) < 1)) {
         if (noisy)
-            pline("%s Не подойдёт вашему телу.", which);
+            pline("%s не подойдёт вашему телу.", The(which));
         return 0;
     } else if (otmp->owornmask & W_ARMOR) {
         if (noisy)
@@ -2075,9 +2075,10 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
         } else if (Upolyd && has_horns(gy.youmonst.data) && !is_flimsy(otmp)) {
             /* (flimsy exception matches polyself handling) */
             if (noisy)
-                pline("%s Не наденется поверх ваших рог%s.",
-                          helm_simple_name(otmp),
-                          plur(num_horns(gy.youmonst.data)));
+                pline("%s не наденется поверх %s.",
+                      The(helm_simple_name(otmp)),
+                      (num_horns(gy.youmonst.data) == 1)
+                          ? "вашего рога" : "ваших рогов");
             err++;
         } else
             *mask = W_ARMH;

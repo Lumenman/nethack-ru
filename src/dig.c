@@ -2209,7 +2209,7 @@ bury_you(void)
     debugpline0("bury_you");
     if (!Levitation && !Flying) {
         if (u.uswallow)
-            You_feel("ощущение, будто падаете в ловушку!");
+            pline("¬ы чувствуете, будто проваливаетесь в ловушку!");
         else
             pline_The("%s opens beneath you and you fall in!",
                       surface(u.ux, u.uy));
