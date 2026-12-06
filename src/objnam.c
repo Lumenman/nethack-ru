@@ -107,19 +107,19 @@ struct Jitem {
              && typ != OPAL)))
 
 static const struct Jitem Japanese_items[] = {
-    { SHORT_SWORD, "wakizashi" },
-    { BROADSWORD, "ninja-to" },
-    { FLAIL, "nunchaku" },
-    { GLAIVE, "naginata" },
-    { LOCK_PICK, "osaku" },
-    { WOODEN_HARP, "koto" },
-    { MAGIC_HARP, "magic koto" },
-    { KNIFE, "shito" },
-    { PLATE_MAIL, "tanko" },
-    { HELMET, "kabuto" },
-    { LEATHER_GLOVES, "yugake" },
-    { FOOD_RATION, "gunyoki" },
-    { POT_BOOZE, "sake" },
+    { SHORT_SWORD, "вакидзаси" },
+    { BROADSWORD, "ниндзя-то" },
+    { FLAIL, "нунчаку" },
+    { GLAIVE, "нагината" },
+    { LOCK_PICK, "осаку" },
+    { WOODEN_HARP, "кото" },
+    { MAGIC_HARP, "волшебное кото" },
+    { KNIFE, "сито" },
+    { PLATE_MAIL, "танко" },
+    { HELMET, "кабуто" },
+    { LEATHER_GLOVES, "югакэ" },
+    { FOOD_RATION, "гунъёки" },
+    { POT_BOOZE, "сакэ" },
     { 0, "" }
 };
 
