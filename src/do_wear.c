@@ -88,13 +88,14 @@ on_msg(struct obj *otmp)
         char how[BUFSZ];
         /* call xname() before obj_is_pname(); formatting obj's name
            might set obj->dknown and that affects the pname test */
-        const char *otmp_name = xname(otmp);
+        char *otmp_name = xname(otmp);
 
         how[0] = '\0';
         if (otmp->otyp == TOWEL)
             Sprintf(how, " вокруг вашей %s", body_part_case(HEAD, BP_GEN));
-        You("теперь носите %s%s.",
-            obj_is_pname(otmp) ? the(otmp_name) : an(otmp_name), how);
+        if (!obj_is_pname(otmp))
+            ru_inan_acc(otmp_name); /* "носите выцветшую мантию" */
+        You("теперь носите %s%s.", otmp_name, how);
     }
 }
 
@@ -1909,7 +1910,7 @@ cursed(struct obj *otmp)
             pline("Несмотря на ваши скользкие %s, вы не можете.",
                   fingers_or_gloves(TRUE, BP_NOM));
         else
-            You("не можете.  %s проклято.", use_plural ? "Они" : "Оно");
+            You("не можете.  %s.", use_plural ? "Они прокляты" : "Оно проклято");
         set_bknown(otmp, 1);
         return 1;
     }
@@ -1919,7 +1920,7 @@ cursed(struct obj *otmp)
 int
 armoroff(struct obj *otmp)
 {
-    static char offdelaybuf[60];
+    static char offdelaybuf[BUFSZ];
     int delay = -objects[otmp->otyp].oc_delay;
     const char *what = 0;
 
@@ -1965,9 +1966,16 @@ armoroff(struct obj *otmp)
             break;
         }
         if (what) {
-            /* sizeof offdelaybuf == 60; increase it if this becomes longer */
+            /* RU: "свою кольчугу", "свои перчатки", "свой плащ" */
+            char wbuf[BUFSZ], g;
+
+            Strcpy(wbuf, what);
+            g = ru_name_gender(wbuf);
+            ru_inan_acc(wbuf);
             Snprintf(offdelaybuf, sizeof offdelaybuf,
-                     "Вы заканчиваете снимать свой %s.", what);
+                     "Вы заканчиваете снимать %s %s.",
+                     (g == 'f') ? "свою" : (g == 'n') ? "своё"
+                     : (g == 'p') ? "свои" : "свой", wbuf);
             gn.nomovemsg = offdelaybuf;
         }
     } else {

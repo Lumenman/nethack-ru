@@ -498,7 +498,12 @@ dosinkring(struct obj *obj)
     boolean ideed = TRUE;
     boolean nosink = FALSE;
 
-    You("бросаете %s в слив.", doname(obj));
+    {
+        char *nm = doname(obj);
+
+        ru_inan_acc(nm); /* "Вы бросаете кольцо в слив" */
+        You("бросаете %s в слив.", nm);
+    }
     obj->in_use = TRUE;  /* block free identification via interrupt */
     switch (obj->otyp) { /* effects that can be noticed without eyes */
     case RIN_SEARCHING:
@@ -663,7 +668,7 @@ canletgo(struct obj *obj, const char *word)
 {
     if (obj->owornmask & (W_ARMOR | W_ACCESSORY)) {
         if (*word)
-            Norep("Вы не можете %s %s, которое носите.", word, something);
+            Norep("Вы не можете %s то, что носите.", word);
         return FALSE;
     }
     if (obj == uwep && welded(uwep)) {
@@ -673,8 +678,8 @@ canletgo(struct obj *obj, const char *word)
             const char *hand =
                 body_part_case(HAND, bimanual(uwep) ? BP_DAT | BP_PLURAL
                                                     : BP_DAT);
-            Norep("Вы не можете %s %s, намертво приваренный к вашей %s.", word, something,
-                  hand);
+            Norep("Вы не можете %s оружие, намертво приваренное к %s %s.",
+                  word, bimanual(uwep) ? "вашим" : "вашей", hand);
         }
         return FALSE;
     }
@@ -684,10 +689,11 @@ canletgo(struct obj *obj, const char *word)
         if (*word) {
             /* getobj() ignores a count for throwing since that is
                implicitly forced to be 1; replicate its kludge... */
-            if (!strcmp(word, "throw") && obj->quan > 1L)
+            if (!strcmp(word, "бросить") && obj->quan > 1L)
                 obj->corpsenm = 1;
-            pline("По какой-то причине вы не можете %s%s камень%s!", word,
-                  obj->corpsenm ? " ни один из" : "", plur(obj->quan));
+            pline("По какой-то причине вы не можете %s %s!", word,
+                  obj->corpsenm ? "ни одного из камней"
+                  : (obj->quan > 1L) ? "камни" : "камень");
         }
         obj->corpsenm = 0; /* reset */
         set_bknown(obj, 1);
@@ -695,13 +701,13 @@ canletgo(struct obj *obj, const char *word)
     }
     if (obj->otyp == LEASH && obj->leashmon != 0) {
         if (*word)
-            pline("Поводок обмотан вокруг вашего %s.",
+            pline("Поводок обмотан вокруг вашей %s.",
                   body_part_case(HAND, BP_GEN));
         return FALSE;
     }
     if (obj->owornmask & W_SADDLE) {
         if (*word)
-            You("не можете %s %s, на котором сидите.", word, something);
+            You("не можете %s то, на чём сидите.", word);
         return FALSE;
     }
     return TRUE;
@@ -712,7 +718,7 @@ drop(struct obj *obj)
 {
     if (!obj)
         return ECMD_FAIL;
-    if (!canletgo(obj, "drop"))
+    if (!canletgo(obj, "выбросить"))
         return ECMD_FAIL;
     if (obj->otyp == CORPSE && better_not_try_to_drop_that(obj))
         return ECMD_FAIL;
@@ -735,7 +741,7 @@ drop(struct obj *obj)
         if (flags.verbose) {
             char *onam_p, *mnam_p, monbuf[BUFSZ];
 
-            mnam_p = mon_nam(u.ustuck);
+            mnam_p = mon_nam_case(u.ustuck, BP_ACC);
             /* doname can call s_suffix, reusing its buffer */
             if (digests(u.ustuck->data)) {
                 Sprintf(monbuf, "%s %s", mhis(u.ustuck),
@@ -743,6 +749,7 @@ drop(struct obj *obj)
                 mnam_p = monbuf;
             }
             onam_p = is_unpaid(obj) ? yobjnam(obj, (char *) 0) : doname(obj);
+            ru_inan_acc((char *) onam_p);
 
             You("бросаете %s в %s.", onam_p, mnam_p);
         }
@@ -760,16 +767,24 @@ drop(struct obj *obj)
 
             if (levhack)
                 ELevitation = W_ART; /* other than W_ARTI */
-            if (flags.verbose)
-                You("бросаете %s.", doname(obj));
+            if (flags.verbose) {
+                char *nm = doname(obj);
+
+                ru_inan_acc(nm);
+                You("бросаете %s.", nm);
+            }
             freeinv(obj);
             hitfloor(obj, TRUE);
             if (levhack)
                 float_down(I_SPECIAL | TIMEOUT, W_ARTI | W_ART);
             return ECMD_TIME;
         }
-        if (!IS_ALTAR(levl[u.ux][u.uy].typ) && flags.verbose)
-            You("бросаете %s.", doname(obj));
+        if (!IS_ALTAR(levl[u.ux][u.uy].typ) && flags.verbose) {
+            char *nm = doname(obj);
+
+            ru_inan_acc(nm); /* "Вы бросаете кольчугу" */
+            You("бросаете %s.", nm);
+        }
     }
     obj->how_lost = LOST_DROPPED;
     dropx(obj);
@@ -2331,7 +2346,7 @@ cmd_safety_prevention(const char *ucverb, const char *cmddesc,
 
         buf[0] = '\0';
         if (iflags.cmdassist || !(*flagcounter)++)
-            Sprintf(buf, "  Используйте префикс '%s', чтобы принудительно %s.",
+            Sprintf(buf, "  Используйте префикс '%s', чтобы всё же %s.",
                     visctrl(cmd_from_func(do_reqmenu)), cmddesc);
 
         if (monster_nearby()) {

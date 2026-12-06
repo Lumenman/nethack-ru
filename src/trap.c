@@ -4677,7 +4677,9 @@ lava_damage(struct obj *obj, coordxy x, coordxy y)
             if (obj == gt.thrownobj || obj == gk.kickedobj)
                 pline("%s сгорает!", is_plural(obj) ? "Они" : "Оно");
             else
-                You_see("%s: %s ударяется о лаву и сгорает!", doname(obj));
+                You_see("как %s %s о лаву и %s!", doname(obj),
+                        is_plural(obj) ? "ударяются" : "ударяется",
+                        is_plural(obj) ? "сгорают" : "сгорает");
         }
         if (carried(obj)) { /* shouldn't happen */
             remove_worn_item(obj, TRUE);
@@ -5895,9 +5897,9 @@ untrap_box(
         || box->tknown
         || (!force && confused && !rn2(3))) {
         if (!(box->tknown && box->dknown))
-            You("находите ловушку на %s!", the(xname(box)));
+            You("находите ловушку на крышке %s!", ru_name_gen(xname(box)));
         else
-            pline("На %s есть ловушка.", the(xname(box)));
+            pline("На крышке %s есть ловушка.", ru_name_gen(xname(box)));
         box->tknown = 1;
         observe_object(box);
         if (!confused)
@@ -5906,7 +5908,7 @@ untrap_box(
         if (ynq("Обезвредить?") == 'y')
             disarm_box(box, force, confused);
     } else {
-        You("не находите ловушек на %s.", the(xname(box)));
+        You("не находите ловушек на крышке %s.", ru_name_gen(xname(box)));
     }
 }
 

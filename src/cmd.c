@@ -5070,9 +5070,9 @@ get_count(
         if (cnt > 9 || backspaced || echoalways) {
             clear_nhwindow(WIN_MESSAGE);
             if (backspaced && !cnt && !showzero) {
-                Sprintf(qbuf, "—чЄт: ");
+                Sprintf(qbuf, "—колько: ");
             } else {
-                Sprintf(qbuf, "—чЄт: %ld", cnt);
+                Sprintf(qbuf, "—колько: %ld", cnt);
                 backspaced = FALSE;
             }
             custompline(SUPPRESS_HISTORY, "%s", qbuf);
@@ -5081,7 +5081,7 @@ get_count(
     }
 
     if (historicmsg || (conditionalmsg && *count != first)) {
-        Sprintf(qbuf, "—чЄт: %ld ", *count);
+        Sprintf(qbuf, "—колько: %ld ", *count);
         (void) key2txt((uchar) key, eos(qbuf));
         putmsghistory(qbuf, FALSE);
     }

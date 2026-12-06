@@ -1315,8 +1315,8 @@ slip_or_trip(void)
         if (on_foot) {
             switch (rn2(4)) {
             case 1:
-                You("спотыкаетесь о собственн%s %s.",
-                    Hallucination ? "ый локоть" : "ые ноги");
+                You("спотыкаетесь о %s.",
+                    Hallucination ? "собственный локоть" : "собственные ноги");
                 break;
             case 2:
                 You("поскальзываетесь %s.",
