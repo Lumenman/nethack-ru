@@ -2077,7 +2077,7 @@ getobj(
            that's been moved above so that otmp can be checked earlier] */
         /* verify the chosen object */
         if (!otmp) {
-            You("не имеете этого предмета.");
+            pline("У вас нет этого предмета.");
             if (gi.in_doagain)
                 return (struct obj *) 0;
             continue;
@@ -4832,7 +4832,7 @@ useupf(struct obj *obj, long numused)
  * This must match the object class order.
  */
 static NEARDATA const char *names[] = {
-    0, "Загрязненные объекты", "Оружие", "Доспехи", "Кольца", "Амулеты", "Инструменты",
+    0, "Странные предметы", "Оружие", "Доспехи", "Кольца", "Амулеты", "Инструменты",
     "Пища", "Зелья", "Свитки", "Книги заклинаний", "Жезлы", "Монеты",
     "Драгоценности/камни", "Булыжники/статуи", "Железные ядра", "Цепи", "Яды"
 };

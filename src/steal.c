@@ -151,7 +151,11 @@ unstolenarm(void)
             break;
     gs.stealoid = 0;
     if (obj) {
-        You("заканчиваете снимать %s.", armor_simple_name(obj));
+        char wbuf[BUFSZ];
+
+        Strcpy(wbuf, armor_simple_name(obj));
+        ru_inan_acc(wbuf);
+        You("заканчиваете снимать %s.", wbuf);
     }
     return 0;
 }

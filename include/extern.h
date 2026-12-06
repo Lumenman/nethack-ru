@@ -3025,6 +3025,7 @@ extern char *Shknam(struct monst *) NONNULLARG1;
 extern char *shkname(struct monst *) NONNULLARG1;
 extern boolean shkname_is_pname(struct monst *) NONNULLARG1;
 extern boolean is_izchak(struct monst *, boolean) NONNULLARG1;
+extern const char *ru_shop_case(int, char);
 
 /* ### sit.c ### */
 

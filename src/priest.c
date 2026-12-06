@@ -610,7 +610,8 @@ priest_talk(struct monst *priest)
                 pline("%s проповедует добродетель бедности.", Monnam(priest));
             exercise(A_WIS, TRUE);
         } else
-            pline("%s не заинтересован.", Monnam(priest));
+            pline("%s не заинтересован%s.", Monnam(priest),
+                  priest->female ? "а" : "");
         return;
     } else {
         /* there's now some randomization in how much you need to donate, but

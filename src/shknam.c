@@ -838,6 +838,57 @@ get_shop_item(int type)
     return shp->iprobs[i].itype;
 }
 
+/* RU: a shop type name (shtypes[].name) in case cas: 'a' accusative
+   ("антикварную оружейную", "лавку подержанной брони"), 'g' genitive
+   ("универсального магазина"), 'p' prepositional ("в винной лавке");
+   the adjectives in front and the head noun change, the rest stays */
+const char *
+ru_shop_case(int rtype, char cas)
+{
+    static char buf[BUFSZ];
+    char *w = buf, *p;
+    int n;
+
+    Strcpy(buf, (rtype >= SHOPBASE) ? shtypes[rtype - SHOPBASE].name
+                                    : "лавка");
+    for (;;) {
+        for (p = w; *p && *p != ' '; p++)
+            ;
+        n = (int) (p - w);
+        if (n >= 4 && (!strncmp(p - 2, "ая", 2) || !strncmp(p - 2, "яя", 2))) {
+            /* feminine adjective: -ую / -ой */
+            memcpy(p - 2, (cas == 'a') ? "ую" : "ой", 2);
+        } else if (n >= 4 && (!strncmp(p - 2, "ый", 2)
+                              || !strncmp(p - 2, "ий", 2)
+                              || !strncmp(p - 2, "ой", 2))) {
+            /* masculine adjective: unchanged (inanimate) / -ого / -ом */
+            if (cas != 'a') {
+                char rest[BUFSZ];
+
+                Strcpy(rest, p);
+                Strcpy(p - 2, (cas == 'g') ? "ого" : "ом");
+                p = eos(p - 2);
+                Strcpy(p, rest);
+            }
+        } else { /* the head noun: "лавка", "магазин" */
+            if (p[-1] == 'а')
+                p[-1] = (cas == 'a') ? 'у' : (cas == 'g') ? 'и' : 'е';
+            else if (cas != 'a') {
+                char rest[BUFSZ];
+
+                Strcpy(rest, p);
+                *p++ = (cas == 'g') ? 'а' : 'е';
+                Strcpy(p, rest);
+            }
+            break;
+        }
+        if (!*p)
+            break; /* "антикварная оружейная": adjectives only */
+        w = p + 1;
+    }
+    return buf;
+}
+
 /* version of shkname() for beginning of sentence */
 char *
 Shknam(struct monst *mtmp)

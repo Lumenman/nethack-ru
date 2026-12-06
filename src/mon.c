@@ -3024,10 +3024,10 @@ logdeadmon(struct monst *mtmp, int mndx)
             /* ", the <shoptype> proprietor" needs a trailing comma for
                the alternate phrasing "<shk>, shkdetails, has been killed"
                when hero isn't directly responsible */
-            Snprintf(shkdetail, sizeof shkdetail, ", the %s %s%s",
-                     shtypes[ESHK(mtmp)->shoptype - SHOPBASE].name,
+            Snprintf(shkdetail, sizeof shkdetail, ", %s %s%s",
                      /* in case shk name doesn't include Mr or Ms honorific */
-                     mtmp->female ? "proprietrix" : "proprietor",
+                     mtmp->female ? "хоз€йка" : "хоз€ин",
+                     ru_shop_case(ESHK(mtmp)->shoptype, 'g'),
                      herodidit ? "" : ",");
         } else if (mndx == PM_HIGH_CLERIC) {
             /* the high priest[ess] monster is not unique; we know that
@@ -3053,7 +3053,7 @@ logdeadmon(struct monst *mtmp, int mndx)
                 llevent_type |= LL_ACHIEVE;
             xtra[0] = '\0';
             if (howmany > 1) /* "(2nd time)" or "(50th time)" */
-                Sprintf(xtra, " (%d%s time)", howmany, ordin(howmany));
+                Sprintf(xtra, " (в %d-й раз)", howmany);
 
             mkilled = nonliving(mtmp->data) ? "уничтожен" : "убит";
             /* hero is responsible: "killed <monst>" */

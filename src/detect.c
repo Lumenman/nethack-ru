@@ -1959,7 +1959,13 @@ find_trap(struct trap *trap)
     }
 
     set_msg_xy(trap->tx, trap->ty);
-    You("находите %s.", an(trapname(trap->ttyp, FALSE)));
+    {
+        char tbuf[BUFSZ]; /* RU: "Вы находите яму-ловушку" */
+
+        Strcpy(tbuf, trapname(trap->ttyp, FALSE));
+        ru_inan_acc(tbuf);
+        You("находите %s.", tbuf);
+    }
 
     if (cleared) {
         display_nhwindow(WIN_MAP, TRUE); /* wait */
@@ -2011,7 +2017,8 @@ mfind0(struct monst *mtmp, boolean via_warning)
             You_feel("невидимого монстра!");
         } else if (!sensemon(mtmp)) {
             set_msg_xy(x, y);
-            You("находите %s.", mtmp->mtame ? y_monnam(mtmp) : a_monnam(mtmp));
+            You("находите %s.", mtmp->mtame ? y_monnam_case(mtmp, BP_ACC)
+                                              : mon_nam_case(mtmp, BP_ACC));
         }
         return 1;
     }
@@ -2102,7 +2109,7 @@ dosearch0(int aflag) /* intrinsic autosearch vs explicit searching */
 int
 dosearch(void)
 {
-    if (cmd_safety_prevention("Поиск", "ещё один поиск",
+    if (cmd_safety_prevention("Поиск", "искать дальше",
                           "Вы уже нашли монстра.",
                           &ga.already_found_flag))
         return ECMD_OK;

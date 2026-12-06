@@ -64,7 +64,6 @@ static const char the_contents_of[] = "содержимое ";
 
 staticfn char *ru_xname_acc(struct obj *);
 staticfn char *ru_simpleonames_acc(struct obj *);
-staticfn const char *ru_shop_acc(int);
 staticfn void append_honorific(char *);
 staticfn long addupbill(struct monst *);
 staticfn void pacify_shk(struct monst *, boolean);
@@ -545,14 +544,14 @@ call_kops(struct monst *shkp, boolean nearshop)
         if (nearshop) {
             /* Create swarm around you, if you merely "stepped out" */
             if (flags.verbose)
-                pline(" »стоун-копы объ€вились!");
+                pline("ќбъ€вились полицейские  истоун!");
             mm.x = u.ux;
             mm.y = u.uy;
             makekops(&mm);
             return;
         }
         if (flags.verbose)
-            pline(" »стоун-копы охот€тс€ за вами!");
+            pline("ѕолицейские  истоун охот€тс€ за вами!");
         /* Create swarm near down staircase (hinders return to level) */
         if (isok(sx, sy)) {
             mm.x = sx;
@@ -744,7 +743,7 @@ deserted_shop(/*const*/ char *enterstring)
     if (Blind && !(Blind_telepat || Detect_monsters))
         ++n; /* force feedback to be less specific */
 
-    pline("Ёта лавка%s%s.", (m < n) ? ", по-видимому, " : "",
+    pline("Ёта лавка%s %s.", (m < n) ? ", по-видимому," : "",
           !n ? "заброшена" : "без присмотра");
 }
 
@@ -816,11 +815,11 @@ u_entered_shop(char *enterstring)
         if (!Deaf && !muteshk(shkp)) {
             SetVoice(shkp, 0, 80, 0);
             verbalize("»так, %s, вы посмели вернутьс€ в %s %s?!", svp.plname,
-                      ru_shop_acc(rt), shkname(shkp));
+                      ru_shop_case(rt, 'a'), shkname(shkp));
         } else {
             pline("%s, похоже, %s из-за вашего возвращени€ в %s %s!",
                   Shknam(shkp), ROLL_FROM(angrytexts),
-                  noit_mhis(shkp), shtypes[rt - SHOPBASE].name);
+                  noit_mhis(shkp), ru_shop_case(rt, 'a'));
         }
     } else if (eshkp->surcharge) {
         if (!Deaf && !muteshk(shkp)) {
@@ -845,10 +844,10 @@ u_entered_shop(char *enterstring)
             set_voice(shkp, 0, 80, 0);
             verbalize("%s, %s!  ƒобро пожаловать%s в %s %s!", Hello(shkp), svp.plname,
                       eshkp->visitct++ ? " снова" : "",
-                      ru_shop_acc(rt), shkname(shkp));
+                      ru_shop_case(rt, 'a'), shkname(shkp));
         } else {
             You("вошли в %s %s%s!",
-                ru_shop_acc(rt), shkname(shkp),
+                ru_shop_case(rt, 'a'), shkname(shkp),
                 eshkp->visitct++ ? " снова" : "");
         }
     }
@@ -1019,7 +1018,7 @@ shopper_financial_report(void)
 
     eshkp = this_shkp ? ESHK(this_shkp) : 0;
     if (eshkp && !(eshkp->credit || shop_debt(eshkp))) {
-        You("не имеете здесь ни кредита, ни долга.");
+        pline("” вас здесь нет ни кредита, ни долга.");
         this_shkp = 0; /* skip first pass */
     }
 
@@ -1035,11 +1034,11 @@ shopper_financial_report(void)
                 pline("” вас кредит в %ld %s у %s.", amt, currency(amt),
                       shkname(shkp));
             else if (shkp == this_shkp)
-                You("не имеете здесь кредита.");
+                pline("” вас здесь нет кредита.");
             if ((amt = shop_debt(eshkp)) != 0)
                 You("должны %s %ld %s.", shkname(shkp), amt, currency(amt));
             else if (shkp == this_shkp)
-                You("не должны здесь ничего.");
+                You("здесь ничего не должны.");
         }
 }
 
@@ -1419,8 +1418,7 @@ make_happy_shk(struct monst *shkp, boolean silentkops)
         if (on_level(&eshkp->shoplevel, &u.uz)) {
             home_shk(shkp, FALSE);
             if (canspotmon(shkp)) {
-                pline("%s возвращаетс€ в %s лавку.", Shknam(shkp),
-                      noit_mhis(shkp));
+                pline("%s возвращаетс€ в свою лавку.", Shknam(shkp));
                 vanished = FALSE; /* don't give 'Shk disappears' message */
             }
         } else {
@@ -1725,7 +1723,7 @@ menu_pick_pay_items(
         amt = ibill[i].cost;
         /* this doesn't support hallucinatory currency because shopkeeper
            isn't hallucinating; also, that would mess up the alignment */
-        Snprintf(buf, sizeof buf, "%*ld Zm, %s", amt_width, amt, p);
+        Snprintf(buf, sizeof buf, "%*ld зм, %s", amt_width, amt, p);
         any.a_int = i + 1; /* +1: avoid 0 */
         add_menu(win, &nul_glyphinfo, &any, 0, 0, ATR_NONE, NO_COLOR, buf,
                  MENU_ITEMFLAGS_NONE);
@@ -1880,7 +1878,7 @@ dopay(void)
     if (shkp != resident && NOTANGRY(shkp)) {
         umoney = money_cnt(gi.invent);
         if (!ltmp) {
-            You("не должны %s ничего.", shkname(shkp));
+            You("ничего не должны %s.", shkname(shkp));
         } else if (!umoney) {
             You("%sне имеете золота.", stashed_gold ? ", по-видимому, " : "");
             if (stashed_gold)
@@ -1911,7 +1909,7 @@ dopay(void)
     if (!eshkp->billct && !eshkp->debit) {
         umoney = money_cnt(gi.invent);
         if (!ltmp && NOTANGRY(shkp)) {
-            You("не должны %s ничего.", shkname(shkp));
+            You("ничего не должны %s.", shkname(shkp));
             if (!umoney)
                 pline(no_money, stashed_gold ? ", по-видимому," : "");
         } else if (ltmp) {
@@ -2028,7 +2026,7 @@ dopay(void)
         } else {
             pline("%s кивает%s вам за покупки в %s %s%s",
                   Shknam(shkp), !eshkp->surcharge ? " одобрительно" : "",
-                  noit_mhis(shkp), shtypes[eshkp->shoptype - SHOPBASE].name,
+                  noit_mhis(shkp), ru_shop_case(eshkp->shoptype, 'p'),
                   !eshkp->surcharge ? "!" : ".");
         }
     }
@@ -2081,9 +2079,10 @@ pay_billed_items(
                         we can deduce that it is ibill[0] */
                      || ibill[0].usedup == UndisclosedContainer);
     if ((umoney + eshkp->credit) < cheapest_item(ibillct, ibill)) {
-        pline("” вас недостаточно золота, чтобы купить%s%s%s.",
-            more_than_one ? " хоть что-нибудь" : " это",
-            (ebillct > 1) ? " из того, что вы выбрали" : " из того, что в счЄте");
+        pline("” вас недостаточно золота, чтобы купить %s.",
+              !more_than_one ? "это"
+              : (ebillct > 1) ? "хоть что-нибудь из выбранного"
+                : "хоть что-нибудь из счЄта");
         if (stashed_gold)
             pline("ћожет, у вас где-то спр€тано золото?");
         return TRUE;
@@ -3599,9 +3598,9 @@ addtobill(
                   (contentscount && !obj->unpaid) ? "за содержимое:"
                   : (save_quan > 1L)
                       ? ((g == 'f') ? "за каждую" : (g == 'n') ? "за каждое"
-                                                              : "за каждый")
+                         : (g == 'p') ? "за каждые" : "за каждый")
                       : ((g == 'f') ? "за эту" : (g == 'n') ? "за это"
-                                                           : "за этот"),
+                         : (g == 'p') ? "за эти" : "за этот"),
                   nmbuf,
                   (contentscount && obj->unpaid) ? and_its_contents : "");
             obj->quan = save_quan;
@@ -3624,7 +3623,6 @@ addtobill(
     }
 }
 
-/* RU: a shop type in the accusative: "магазин освещени€", "лавку" */
 /* RU: xname() and simpleonames() in the accusative ("за вашу лампу"),
    for safe_qbuf() */
 staticfn char *
@@ -3645,16 +3643,6 @@ ru_simpleonames_acc(struct obj *obj)
     return s;
 }
 
-
-staticfn const char *
-ru_shop_acc(int rt)
-{
-    static char buf[BUFSZ];
-
-    Strcpy(buf, shtypes[rt - SHOPBASE].name);
-    ru_inan_acc(buf);
-    return buf;
-}
 
 staticfn void
 append_honorific(char *buf)
@@ -3898,11 +3886,11 @@ stolen_value(
 
             if (credit_use) {
                 if (ESHK(shkp)->credit) {
-                    You("имеете остаток кредита в %ld %s.", ESHK(shkp)->credit,
+                    pline("” вас остаЄтс€ кредит в %ld %s.", ESHK(shkp)->credit,
                         currency(ESHK(shkp)->credit));
                     return value;
                 } else if (!value) {
-                    You("не имеете остатка кредита.");
+                    pline(" редита у вас больше нет.");
                     return 0;
                 }
                 still = "всЄ ещЄ ";
@@ -3965,10 +3953,10 @@ donate_gold(
             Your("долг погашен.");
         }
         if (eshkp->credit == delta)
-            You("кредит в %ld %s установлен%s.",
-                !selling ? " заново" : "", delta, currency(delta));
+            pline("” вас %sоткрыт кредит в %ld %s.",
+                  !selling ? "снова " : "", delta, currency(delta));
         else
-            pline("к кредиту добавлено %ld %s%s; теперь итого %ld %s.",
+            pline("  вашему кредиту добавлено %ld %s%s; теперь всего %ld %s.",
                   delta, currency(delta), !selling ? " обратно" : "",
                   eshkp->credit, currency(eshkp->credit));
     }
@@ -4057,7 +4045,8 @@ sellobj(
 
         if (!unpaid && (gs.sell_how != SELL_DONTSELL)
             && !special_stock(obj, shkp, FALSE))
-            pline("%s, похоже, не заинтересован.", Shknam(shkp));
+            pline("%s, похоже, не заинтересован%s.", Shknam(shkp),
+                  shkp->female ? "а" : "");
         return;
     }
 
@@ -4100,8 +4089,8 @@ sellobj(
         || offer == 0L || (obj->oclass == FOOD_CLASS && obj->oeaten)
         || (Is_candle(obj)
             && obj->age < 20L * (long) objects[obj->otyp].oc_cost)) {
-        pline("%s, похоже, не заинтересован%s.", Shknam(shkp),
-              cgold ? " в остальном" : "");
+        pline("%s, похоже, не заинтересован%s%s.", Shknam(shkp),
+              shkp->female ? "а" : "", cgold ? " в остальном" : "");
         if (container)
             dropped_container(obj, shkp, FALSE);
         obj->no_charge = 1;
@@ -5400,8 +5389,7 @@ pay_for_damage(const char *dmgstr, boolean cant_mollify)
         /* home_shk() suppresses rloc()'s vanish/appear messages */
         if (shkp->mx != sx || shkp->my != sy) {
             if (was_outside && canspotmon(shkp))
-                pline("%s возвращаетс€ в %s лавку.", Shknam(shkp),
-                      noit_mhis(shkp));
+                pline("%s возвращаетс€ в свою лавку.", Shknam(shkp));
             else if ((is_seen = canseemon(shkp)) == TRUE || was_seen)
                 pline("%s %s.", Shknam(shkp), !was_seen ? "по€вл€етс€"
                                               : is_seen ? "перемещаетс€"
