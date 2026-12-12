@@ -289,7 +289,7 @@ static const struct poison_effect_message {
     { Your, "мозг горит огнём" },       /* A_INT */
     { Your, "рассудок помрачён" },  /* A_WIS */
     { Your, "мышцы не слушаются вас" }, /* A_DEX */
-    { You_feel, "себя очень больным" },          /* A_CON */
+    { You_feel, "себя очень плохо" },          /* A_CON */
     { You, "покрываетесь сыпью" }       /* A_CHA */
 };
 
@@ -311,7 +311,7 @@ poisontell(int typ,         /* which attribute */
     if (typ == A_STR && ACURR(A_STR) == STR19(25))
         msg_txt = "слабее от природы";
     else if (typ == A_CON && ACURR(A_CON) == 25)
-        msg_txt = "больны изнутри";
+        msg_txt = "недомогание внутри";
 
     (*func)("%s%c", msg_txt, exclaim ? '!' : '.');
 }
@@ -596,13 +596,17 @@ exerper(void)
 }
 
 /* exercise/abuse text (must be in attribute order, not botl order);
-   phrased as "You must have been [][0]." or "You haven't been [][1]." */
+   RU: phrased as "Вы[][0]." or "Вы[][1]." */
 static NEARDATA const char *const exertext[A_MAX][2] = {
-    { "exercising diligently", "exercising properly" },           /* Str */
+    { ", должно быть, усердно упражнялись",
+      " упражнялись не как следует" },                            /* Str */
     { 0, 0 },                                                     /* Int */
-    { "very observant", "paying attention" },                     /* Wis */
-    { "working on your reflexes", "working on reflexes lately" }, /* Dex */
-    { "leading a healthy life-style", "watching your health" },   /* Con */
+    { ", должно быть, были очень наблюдательны",
+      " были невнимательны" },                                    /* Wis */
+    { ", должно быть, тренировали рефлексы",
+      " давно не тренировали рефлексы" },                         /* Dex */
+    { ", должно быть, вели здоровый образ жизни",
+      " не следили за здоровьем" },                               /* Con */
     { 0, 0 },                                                     /* Cha */
 };
 
@@ -673,9 +677,7 @@ exerchk(void)
                 /* if you actually changed an attrib - zero accumulation */
                 AEXE(i) = ax = 0;
                 /* then print an explanation */
-                You("%s %s.",
-                    (mod_val > 0) ? "must have been" : "haven't been",
-                    exertext[i][(mod_val > 0) ? 0 : 1]);
+                pline("Вы%s.", exertext[i][(mod_val > 0) ? 0 : 1]);
             }
  nextattrib:
             /* this used to be ``AEXE(i) /= 2'' but that would produce

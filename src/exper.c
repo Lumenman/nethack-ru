@@ -221,7 +221,7 @@ losexp(
        without reducing level and that isn't fatal so suppress the message
        in that situation */
     if (u.ulevel > 1 || drainer)
-        pline("%s level %d.", Goodbye(), u.ulevel);
+        pline("%s, уровень %d.", Goodbye(), u.ulevel);
 
     if (u.ulevel > 1) {
         u.ulevel -= 1;
@@ -347,8 +347,8 @@ pluslvl(
             u.uexp = newuexp(u.ulevel);
         }
         ++u.ulevel;
-        pline("Добро пожаловать %sна уровень опыта %d.",
-              (u.ulevelmax < u.ulevel) ? "" : "back ",
+        pline("%s на уровень опыта %d.",
+              (u.ulevelmax < u.ulevel) ? "Добро пожаловать" : "С возвращением",
               u.ulevel);
         if (u.ulevelmax < u.ulevel)
             u.ulevelmax = u.ulevel;

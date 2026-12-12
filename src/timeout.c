@@ -188,16 +188,15 @@ stoned_dialogue(void)
 static NEARDATA const char *const vomiting_texts[] = {
     "Вы ощущаете лёгкую тошноту.", /* 14 */
     "Вы слегка сбиты с толку.",       /* 11 */
-    "Вы не можете думать прямо.", /* 8 */
-    "Вы чувствуете себя ужасно больным.", /* 5 */
-    "Вот-вот вырвет."            /* 2 */
+    "Вы не можете ясно мыслить.", /* 8 */
+    "Вы чувствуете себя ужасно плохо.", /* 5 */
+    "Вас вот-вот вырвет."            /* 2 */
 };
 
 staticfn void
 vomiting_dialogue(void)
 {
     const char *txt = 0;
-    char buf[BUFSZ];
     long v = (Vomiting & TIMEOUT);
 
     /* note: nhtimeout() hasn't decremented timed properties for the
@@ -208,8 +207,8 @@ vomiting_dialogue(void)
         break;
     case 11:
         txt = vomiting_texts[1];
-        if (strstri(txt, " confused") && Confusion)
-            txt = strsubst(strcpy(buf, txt), " confused", " more confused");
+        if (Confusion)
+            txt = "Вы ещё сильнее сбиты с толку.";
         break;
     case 6:
         make_stunned((HStun & TIMEOUT) + (long) d(2, 4), FALSE);
@@ -224,8 +223,6 @@ vomiting_dialogue(void)
         break;
     case 8:
         txt = vomiting_texts[2];
-        if (strstri(txt, " think") && Stunned)
-            txt = strsubst(strcpy(buf, txt), "can't seem to ", "can't ");
         break;
     case 5:
         txt = vomiting_texts[3];
@@ -237,7 +234,7 @@ vomiting_dialogue(void)
         else if (Hallucination)
             /* "hurl" is short for "hurl chunks" which is slang for
                relatively violent vomiting... */
-            txt = "Вот-вот выблюетесь!";
+            txt = "Вы вот-вот выблюетесь!";
         break;
     case 0:
         stop_occupation();
@@ -252,15 +249,15 @@ vomiting_dialogue(void)
                [vomit() issues its own message for the cantvomit() case
                and for the FAINTING-or-worse case where stomach is empty] */
             if (u.uhs < FAINTING)
-                You("%s!", !Hallucination ? "Вырвало" : "выблевало куски");
+                pline("%s!", !Hallucination ? "Вас вырвало" : "Вы выблёвываете куски");
         }
         vomit();
         break;
     default:
         break;
     }
-    if (txt)
-        You1(txt);
+    if (txt) /* RU: the texts are whole sentences */
+        pline1(txt);
     exercise(A_CON, FALSE);
 }
 
