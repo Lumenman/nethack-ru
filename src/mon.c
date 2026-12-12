@@ -3384,9 +3384,11 @@ monkilled(
 
     if (fltxt && (mdef->wormno ? worm_known(mdef)
                                : cansee(mdef->mx, mdef->my))) {
-        char g = mon_name_gender(mon_pmname(mdef));
+        /* RU: the gender of the name shown, a hallucinatory one too */
+        char *nm = mon_nam(mdef);
+        char g = mon_name_gender(Hallucination ? nm : mon_pmname(mdef));
 
-        pline_mon(mdef, "%s %s%s%s%s!", Monnam(mdef),
+        pline_mon(mdef, "%s %s%s%s%s!", upstart(nm),
               nonliving(mptr) ? "уничтожен" : "убит",
               (g == 'f') ? "а" : (g == 'n') ? "о" : "",
               *fltxt ? " от " : "", fltxt);

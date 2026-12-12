@@ -69,20 +69,6 @@ do('E', 'lev engrave'); K('\x1b'); settle('esc')
 do('R', 'lev off')  # the only accessory: no question
 do('j', 'off the stairs')
 
-# 3. traps made by wishing in wizard mode, stepped on again
-# English trap names are not wishable in this build (found 2026-12-12)
-for trap in ('скрипучая половица', 'ловушка ржавчины', 'огненная ловушка',
-             'ловушка с усыпляющим газом', 'магическая ловушка',
-             'поле антимагии', 'паутина', 'медвежий капкан'):
-    msgs.append('=== TRAP ' + trap)
-    W(trap)
-    settle('trap ' + trap)
-    do('^', 'id ' + trap); do('.', 'id. ' + trap)
-    do('l', 'off ' + trap)
-    do('h', 'on ' + trap)
-    for _ in range(4):  # stuck in a web or bear trap: struggle free
-        do('l', 'free ' + trap)
-
 # 4. riding a pony
 K('\x07'); K('tame пони' + CR, quiet=0.8); settle('pony')
 S('pony')
@@ -96,6 +82,20 @@ if d:
         do('#ride' + CR, 'ride'); do(d, 'ride dir')
         do('l', 'ride move'); do('h', 'ride move2')
         do('#ride' + CR, 'dismount')
+
+# 3. traps made by wishing in wizard mode, stepped on again
+# English trap names are not wishable in this build (found 2026-12-12)
+for trap in ('скрипучая половица', 'ловушка ржавчины', 'огненная ловушка',
+             'ловушка с усыпляющим газом', 'магическая ловушка',
+             'поле антимагии', 'паутина', 'медвежий капкан'):
+    msgs.append('=== TRAP ' + trap)
+    W(trap)
+    settle('trap ' + trap)
+    do('^', 'id ' + trap); do('.', 'id. ' + trap)
+    do('l', 'off ' + trap)
+    do('h', 'on ' + trap)
+    for _ in range(4):  # stuck in a web or bear trap: struggle free
+        do('l', 'free ' + trap)
 
 # 5. polymorphing objects: a pile on the floor, zapped down
 for w in ('long sword', 'leather armor', 'scroll of light', 'potion of water',
