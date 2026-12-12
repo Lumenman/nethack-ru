@@ -1563,14 +1563,14 @@ trapeffect_bear_trap(
         }
         set_utrap((unsigned) rn1(4, 4), TT_BEARTRAP);
         if (u.usteed) {
-            pline("%s захлопнулс€ на %s %s!", A_beartrap[trap->madeby_u],
-                  mon_gen(u.usteed, BP_GEN),
-                  mbodypart_case(u.usteed, FOOT, BP_ACC));
+            pline("%s захлопываетс€ на %s %s!", A_beartrap[trap->madeby_u],
+                  mbodypart_case(u.usteed, FOOT, BP_PREP),
+                  mon_gen(u.usteed, BP_GEN));
             if (thitm(0, u.usteed, (struct obj *) 0, dmg, FALSE))
                 reset_utrap(TRUE); /* steed died, hero not trapped */
         } else {
-            pline("%s захлопнулс€ на вашу %s!", A_beartrap[trap->madeby_u],
-                  body_part_case(FOOT, BP_ACC));
+            pline("%s захлопываетс€ на вашей %s!", A_beartrap[trap->madeby_u],
+                  body_part_case(FOOT, BP_PREP));
             if (u.umonnum == PM_OWLBEAR || u.umonnum == PM_BUGBEAR)
                 You("воете от €рости!");
             if (wearing_iron_shoes(mtmp))
@@ -2550,13 +2550,13 @@ trapeffect_poly_trap(
                 prinv(NULL, uarmf, 0);
         } else if (Antimagic || Unchanging) {
             shieldeff(u.ux, u.uy);
-            You_feel("на мгновение иным.");
+            You_feel("себ€ на мгновение иначе.");
             /* Trap did nothing; don't remove it --KAA */
         } else {
             (void) steedintrap(trap, (struct obj *) 0);
             deltrap(trap);      /* delete trap before polymorph */
             newsym(u.ux, u.uy); /* get rid of trap symbol */
-            You_feel("перемену, наход€щую на вас.");
+            You_feel("как на вас находит перемена.");
             polyself(POLY_NOFLAGS);
         }
     } else {
@@ -4182,7 +4182,7 @@ float_down(
         if (Is_airlevel(&u.uz)) {
             You("начинаете кувыркатьс€ на месте.");
         } else if (Is_waterlevel(&u.uz) && !no_msg) {
-            You_feel("становитесь т€желее.");
+            You_feel("что становитесь т€желее.");
         /* u.uinwater msgs already in spoteffects()/drown() */
         } else if (!u.uinwater && !no_msg) {
             if (!(emask & W_SADDLE)) {
@@ -4446,8 +4446,8 @@ domagictrap(void)
                 }
             } else {
                 /* If we're invisible from another source */
-                You_feel("сейчас немного более %s.",
-                         HInvis ? "заметным" : "скрытым");
+                You_feel("что вас теперь немного %s видно.",
+                         HInvis ? "лучше" : "хуже");
             }
             HInvis = HInvis ? 0 : HInvis | FROMOUTSIDE;
             newsym(u.ux, u.uy);
@@ -4468,10 +4468,10 @@ domagictrap(void)
         case 15:
             if (on_level(&u.uz, &qstart_level))
                 You_feel(
-                    "%sсловно блудный сын.",
+                    "себ€ %s.",
                     (flags.female || (Upolyd && is_neuter(gy.youmonst.data)))
-                        ? "чудесно "
-                        : "");
+                        ? "блудной дочерью"
+                        : "блудным сыном");
             else
                 You("внезапно тоскуете по %s.",
                     Hallucination
@@ -5282,13 +5282,13 @@ drain_en(int n, boolean max_already_drained)
             u.uen = u.uenmax = 0;
             disp.botl = TRUE;
         }
-        mesg = "на мгновение в€лым";
+        mesg = "себ€ на мгновение в€ло";
     } else {
         /* throttle further loss a bit when there's not much left to lose */
         if (n > (u.uen + u.uenmax) / 3)
             n = rnd(n);
 
-        mesg = "ваша магическа€ энерги€ уходит";
+        mesg = "как уходит ваша магическа€ энерги€";
         if (n > u.uen)
             punct = '!';
 

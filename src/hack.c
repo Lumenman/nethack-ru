@@ -2602,7 +2602,7 @@ avoid_trap_andor_region(coordxy x, coordxy y)
            region also hinders hero's vision even if/when no damage is done */
     ) {
         Snprintf(qbuf, sizeof qbuf,
-                 "Перед вами облако %s действительно войдёте в него?",
+                 "Перед вами облако %s.  Действительно войти в него?",
                  (reg_damg(newreg) > 0) ? "ядовитого газа" : "пара");
         if (!paranoid_query(ParanoidConfirm, upstart(qbuf))) {
             nomul(0);
@@ -2628,10 +2628,11 @@ avoid_trap_andor_region(coordxy x, coordxy y)
         boolean into = into_vs_onto(traptype);
 
         Snprintf(qbuf, sizeof qbuf,
-                 "Перед вами %s действительно %s %s?",
+                 "Перед вами %s.  Действительно %s %s?",
                  defsyms[trap_to_defsym(traptype)].explanation,
-                 into ? "шагнёте" : "наступите",
-                 into ? "в неё" : "на неё");
+                 into ? "шагнуть в" : "наступить на",
+                 (ru_name_gender(defsyms[trap_to_defsym(traptype)]
+                                     .explanation) == 'f') ? "неё" : "него");
         /* handled like paranoid_confirm:pray; when paranoid_confirm:trap
            isn't set, don't ask at all but if it is set (checked above),
            ask via y/n if parnoid_confirm:confirm isn't also set or via

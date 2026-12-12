@@ -104,7 +104,7 @@ throne_sit_effect(void)
             break;
         case 6:
             if (u.uluck + rn2(5) < 0) {
-                You_feel("ваша удача меняется.");
+                You_feel("как меняется ваша удача.");
                 change_luck(1);
             } else
                 makewish();
@@ -209,7 +209,7 @@ throne_sit_effect(void)
         }
     } else {
         if (is_prince(gy.youmonst.data) || u.uevent.uhand_of_elbereth)
-            You_feel("очень уютно здесь.");
+            You_feel("себя здесь очень уютно.");
         else
             You_feel("как-то не на месте...");
     }
@@ -290,7 +290,7 @@ special_throne_effect(int effect) {
         find_hell(&vs_level);
         vs_level.dlevel = svd.dungeons[vs_level.dnum].num_dunlevs - 1;
         if (u.uhave.amulet)
-            You_feel("крайне дезориентированы на мгновение.");
+            You_feel("что на мгновение крайне дезориентированы.");
         else
             schedule_goto(
                 &vs_level, UTOTYPE_NONE, (char *) 0,
@@ -326,10 +326,10 @@ special_throne_effect(int effect) {
         /* polymorph effect (not blocked by magic resistance, but other things
            that protect from polymorphs work) */
         if (is_vampire(gy.youmonst.data)) {
-            You_feel("недостойным.");
+            You_feel(flags.female ? "себя недостойной." : "себя недостойным.");
         } else {
             pline("Этот трон не предназначен для таких, как вы!");
-            You_feel("перемены наступают в вас.");
+            You_feel("как в вас наступают перемены.");
             polyself(POLY_NOFLAGS);
         }
         break;
@@ -649,7 +649,7 @@ attrcurse(void)
     case 1:
         if (HFire_resistance & INTRINSIC) {
             HFire_resistance &= ~INTRINSIC;
-            You_feel("теплее.");
+            You_feel("что вам стало теплее.");
             ret = FIRE_RES;
             break;
         }
@@ -658,7 +658,7 @@ attrcurse(void)
     case 2:
         if (HTeleportation & INTRINSIC) {
             HTeleportation &= ~INTRINSIC;
-            You_feel("менее нервозно.");
+            You_feel("себя менее нервозно.");
             ret = TELEPORT;
             break;
         }
@@ -667,7 +667,7 @@ attrcurse(void)
     case 3:
         if (HPoison_resistance & INTRINSIC) {
             HPoison_resistance &= ~INTRINSIC;
-            You_feel("немного дурно!");
+            You_feel("себя немного дурно!");
             ret = POISON_RES;
             break;
         }
@@ -687,7 +687,7 @@ attrcurse(void)
     case 5:
         if (HCold_resistance & INTRINSIC) {
             HCold_resistance &= ~INTRINSIC;
-            You_feel("прохладнее.");
+            You_feel("что вам стало прохладнее.");
             ret = COLD_RES;
             break;
         }
@@ -721,7 +721,7 @@ attrcurse(void)
     case 8:
         if (HFast & INTRINSIC) {
             HFast &= ~INTRINSIC;
-            You_feel("медленнее.");
+            You_feel("что стали медленнее.");
             ret = FAST;
             break;
         }
@@ -730,7 +730,7 @@ attrcurse(void)
     case 9:
         if (HStealth & INTRINSIC) {
             HStealth &= ~INTRINSIC;
-            You_feel("неуклюже.");
+            You_feel("себя неуклюже.");
             ret = STEALTH;
             break;
         }
@@ -740,7 +740,7 @@ attrcurse(void)
         /* intrinsic protection is just disabled, not set back to 0 */
         if (HProtection & INTRINSIC) {
             HProtection &= ~INTRINSIC;
-            You_feel("уязвимо.");
+            You_feel("себя уязвимо.");
             ret = PROTECTION;
             break;
         }
@@ -749,7 +749,7 @@ attrcurse(void)
     case 11:
         if (HAggravate_monster & INTRINSIC) {
             HAggravate_monster &= ~INTRINSIC;
-            You_feel("менее привлекательно.");
+            You_feel("себя менее привлекательно.");
             ret = AGGRAVATE_MONSTER;
             break;
         }

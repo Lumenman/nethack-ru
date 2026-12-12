@@ -480,7 +480,7 @@ fix_worst_trouble(int trouble)
             set_itimeout(&HPasses_walls, (long) (d(4, 4) + 4)); /* 8..20 */
             /* how else could you move between packed rocks or among
                lattice forming "solid" rock? */
-            You_feel("гораздо стройнее.");
+            You_feel("себя гораздо стройнее.");
         }
         break;
     case TROUBLE_CURSED_LEVITATION:
@@ -550,7 +550,7 @@ fix_worst_trouble(int trouble)
         if (Hallucination)
             pline("У вас в баке тигр.");
         else
-            You_feel("снова в добром здравии.");
+            You_feel("себя снова в добром здравии.");
         for (i = 0; i < A_MAX; i++) {
             if (ABASE(i) < AMAX(i)) {
                 ABASE(i) = AMAX(i);
@@ -1007,7 +1007,7 @@ gcrownu(void)
         unrestrict_weapon_skill(weapon_type(obj));
     } else if (class_gift == STRANGE_OBJECT) {
         /* opportunity knocked, but there was nobody home... */
-        You_feel("недостойны.");
+        You_feel("что недостойны.");
     }
     update_inventory();
 
@@ -2112,7 +2112,7 @@ offer_corpse(struct obj *otmp, boolean highaltar, aligntyp altaralign)
         if (value > -u.ualign.record)
             value = -u.ualign.record;
         adjalign(value);
-        You_feel("частично оправданы.");
+        You_feel("что частично оправданы.");
     } else if (u.ublesscnt > 0) {
         int saved_cnt = u.ublesscnt;
         u.ublesscnt -= ((value * (u.ualign.type == A_CHAOTIC ? 500 : 300))

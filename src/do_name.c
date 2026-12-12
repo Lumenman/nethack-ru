@@ -1873,15 +1873,28 @@ ru_mnam_case(char *nm, struct monst *mtmp, int cse)
         return strcpy(nm, v[!strcmp(nm, "что-то")][cs]);
     }
     if (!strcmp(nm, "оно")) {
-        static const char *const v[6] = { "оно", "его", "ему", "его", "им",
+        /* dative and instrumental mostly follow a preposition:
+           "промахивается по нему", "сражается с ним" */
+        static const char *const v[6] = { "оно", "его", "нему", "его", "ним",
                                           "нём" };
         return strcpy(nm, v[cs]);
     }
-    if (!(p = strstri(nm, sp)) || (p > nm && p[-1] != ' '))
-        return nm;
+    /* whole words only: "гном" is not in "мумия гнома", "гном-лорд" */
+    if (!(p = strstri(nm, sp)) || (p > nm && p[-1] != ' ')
+        || (p[strlen(sp)] && p[strlen(sp)] != ' ')) {
+        /* hallucination: another monster's name; the first word from
+           which on the rest is a name in the paradigm table */
+        for (p = nm; p; p = (p = strchr(p, ' ')) != 0 ? p + 1 : 0)
+            if (mon_gen_nom(p, BP_GEN) != p)
+                break;
+        if (!p)
+            return nm;
+        sp = p;
+    }
     form = mon_gen_nom(sp, cs);
     acc = mon_gen_nom(sp, BP_ACC), gen = mon_gen_nom(sp, BP_GEN);
-    anim = !strcmp(acc, gen) && strcmp(acc, sp);
+    /* indeclinable "пони" too: "в осёдланного пони" */
+    anim = !strcmp(acc, gen);
     out = nextmbuf();
     *out = '\0';
     for (w = nm; w < p; w += l) {

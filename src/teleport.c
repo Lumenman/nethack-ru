@@ -1189,7 +1189,7 @@ level_tele(void)
     }
     if ((u.uhave.amulet || In_endgame(&u.uz) || In_sokoban(&u.uz))
         && !wizard) {
-        You_feel("сильно сбились на миг.");
+        You_feel("что на миг совсем сбились с толку.");
         return;
     }
     if ((Teleport_control && !Stunned) || wizard) {
@@ -1473,7 +1473,7 @@ domagicportal(struct trap *ttmp)
      * next level, and thus losing the game
      */
     if (In_endgame(&u.uz) && !u.uhave.amulet) {
-        You_feel("голова кружится на миг, но ничего не происходит...");
+        You_feel("как на миг кружится голова, но ничего не происходит...");
         return;
     }
 

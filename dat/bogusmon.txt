@@ -43,7 +43,7 @@
 гарпия
 лев-пёс
 крыса-муравей
-Y2K bug
+жучок-2000
 сердитый мариачи
 архипедант
 синяя птица счастья
@@ -71,13 +71,13 @@ Y2K bug
 сухопутный осьминог
 лягушачий принц
 свинокрыл
-_Semigorgon
+_Семигоргон
 участник конвента
 большая микролетучая мышь
 малая мегалетучая мышь
 уберхалк
 тофуиндейка
-+Dudley
++Дадли
 съёживающаяся фиалка
 мелкий
 сферическая корова
@@ -115,7 +115,7 @@ _Semigorgon
 росток квеста
 
 # Quendor (Zork, &c.)
-grue
+грю
 рождественская ёлка-монстр
 пиявка удачи
 паскальд
@@ -124,7 +124,7 @@ grue
 
 # Moria
 Древний Многоцветный Дракон
-+Evil Iggy
++Злой Игги
 
 # Rogue V5 http://rogue.rogueforge.net/vade-mecum/
 гремучая змея
@@ -155,14 +155,14 @@ grue
 оборотень-кролик
 
 # "Only you can prevent forest fires!
-+Smokey Bear
++Медведь Смоки
 
 # Discworld
-Luggage
+Сундук
 вампирский арбуз
 
 # Lord of the Rings
-Ent
+энт
 
 # Xanth
 запутанное дерево
@@ -177,46 +177,46 @@ Ent
 пушми-пуллю
 
 # The Smurfs
-smurf
+смурф
 
 # Star Trek
-tribble
-Klingon
-Borg
+триббл
+клингон
+борг
 
 # Star Wars
-Ewok
+эвок
 
 # Tonari no Totoro
-Totoro
+тоторо
 
 # Nausicaa
-ohmu
+ому
 
 # Sailor Moon
-youma
+ёма
 
 # Pokemon (Meowth)
-nyaasu
+ньяасу
 
 # monster movies
--Godzilla
-+King Kong
+-Годзилла
++Кинг-Конг
 
 # old L of SH
 зверь землетрясения
 
 # Robotech
-Invid
+инвид
 
 # The Terminator
-Terminator
+терминатор
 
 # Bubblegum Crisis
 бумер
 
 # Dr. Who ("Exterminate!")
-Dalek
+далек
 
 # HGttG
 микроскопический космический флот
@@ -235,26 +235,26 @@ Dalek
 трубкозуб
 
 # Little Shop of Horrors
-=Audrey II
+=Одри II
 
 # 50's rock 'n' roll
 колдун-доктор
 одноглазый однорогий летающий пурпурный пожиратель людей
 
 # saccharine kiddy TV
-+Barney the dinosaur
++динозавр Барни
 
 # Angband
-+Morgoth
++Моргот
 
 # Babylon 5
-Vorlon
+ворлон
 
 # King Arthur
 ищущий зверь
 
 # Movie
-Predator
+хищник
 
 # Harry Potter
 дементор
@@ -267,7 +267,7 @@ Predator
 белуха
 курица
 латимерия
-звездоносая крот
+звездоносый крот
 двоякодышащая рыба
 толстый лори
 морской огурец
@@ -281,15 +281,15 @@ Predator
 дхоле
 
 # european cryptids
-wolpertinger
-elwedritsche
-skvader
-+Nessie
+вольпертингер
+эльведрич
+сквадер
++Несси
 татцельвурм
 даху
 
 # fictitious beasts
-dropbear
+медведь-падун
 дикий хаггис
 джекалоп
 летающая обезьяна
@@ -314,8 +314,8 @@ dropbear
 движок регулярок
 расщепление сети
 вики
-peer
-COBOL
+пир
+КОБОЛ
 проволочная акула
 блуждающий таб
 
@@ -330,7 +330,7 @@ COBOL
 скрэг
 
 # MST3K
-+Crow T. Robot
++Ворон Т. Робот
 
 # Items and stuff
 шахматная пешка
@@ -352,7 +352,7 @@ COBOL
 большой тупой объект
 
 # Ultima
-+Lord British
++Лорд Бритиш
 
 # They Might Be Giants
 человек-частица
@@ -376,9 +376,9 @@ COBOL
 роскошный амперсанд
 
 # Web comics and animation
-+Bob the angry flower
-+Strong Bad
-+Magical Trevor
++Боб — злой цветок
++Стронг Бэд
++Волшебный Тревор
 
 # Girl Genius
 смаккен
@@ -394,7 +394,7 @@ COBOL
 
 # Monkey Island
 трёхголовая обезьяна
-+El Pollo Diablo
++Эль Пойо Дьябло
 
 # modern folklore
 маленький зелёный человечек
@@ -408,7 +408,7 @@ COBOL
 # internet memes
 бонсай-котёнок
 галстулху
-+Domo-kun
++Домо-кун
 оооооооооооооочень длинный кот
 нян-кот
 
@@ -424,31 +424,31 @@ COBOL
 оркус космический
 
 # Angband
-yeek
+йик
 квилтулг
 Великий Зверь Ада
 
 # Souljazz
-+Vendor of Yizard
++Продавец Йизарда
 
 # Dungeon Crawl Stone Soup
-+Sigmund
++Зигмунд
 лернейская гидра
--Ijyb
-=Gloorx Vloq
-+Blork the orc
+-Иджиб
+=Глоркс Влок
++орк Блорк
 
 # Wil Wheaton, John Scalzi
 единорог-пегас-котёнок
 
 # Minecraft
-enderman
+эндермен
 
 # Pun
 вайт-супремацист
 
 # Starcraft 2
-zergling
+зерглинг
 
 # Feelings
 экзистенциальная тоска
@@ -456,19 +456,19 @@ zergling
 вспышка озарения
 
 # Fish
-ghoti
+гоути
 
 # Roald Dahl
 червивый кнайд
 
 # Carcassonne
-meeple
+мипл
 
 # The Wombles
-womble
+вомбл
 
 # Fraggle Rock
-fraggle
+фрэггл
 
 # Harry Harrison
 нержавеющая стальная крыса

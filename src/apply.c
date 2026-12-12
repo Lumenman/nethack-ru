@@ -906,7 +906,7 @@ mleashed_next2u(struct monst *mtmp)
             mtmp->mleashed = 0;
             otmp->leashmon = 0;
             update_inventory();
-            You_feel("%sповодок ослаб.",
+            You_feel("что %sповодок ослаб.",
                      (number_leashed() > 1) ? "" : "");
         }
     }
@@ -1173,7 +1173,7 @@ use_mirror(struct obj *obj)
                 You("не замечаете очевидной реакции от %s.", mon_nam_case(mtmp, BP_GEN));
             else
                 You_feel(
-                       "немного глупо указывать зеркалом в ту сторону.");
+                       "себя немного глупо, указывая зеркалом в ту сторону.");
             do_react = FALSE;
         }
         if (do_react) {
@@ -2446,7 +2446,7 @@ fig_transform(anything *arg, long timeout)
         switch (figurine->where) {
         case OBJ_INVENT:
             if (Blind || suppress_see)
-                You_feel("%s %s из вашей сумки!", something,
+                You_feel("как %s %s из вашей сумки!", something,
                          locomotion(mtmp->data, "выпадает"));
             else
                 You_see("%s %s из вашей сумки%s!", monnambuf,
@@ -4488,7 +4488,7 @@ flip_through_book(struct obj *obj)
         } else if (!Blind) {
             You_see("страницы слабо светятся %s.", ru_color(hcolor(NH_RED), 'n', BP_INS));
         } else {
-            You_feel("страницы дрожат.");
+            You_feel("как дрожат страницы.");
         }
     } else if (Blind) {
         pline("Страницы на ощупь %s.",

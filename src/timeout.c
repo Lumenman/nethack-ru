@@ -730,7 +730,7 @@ nh_timeout(void)
                 break;
             case FAST:
                 if (!Very_fast)
-                    You_feel("вы замедл€етесь%s.",
+                    You_feel("что замедл€етесь%s.",
                              Fast ? " немного" : "");
                 break;
             case CONFUSION:
@@ -880,7 +880,7 @@ nh_timeout(void)
             case PASSES_WALLS:
                 if (!Passes_walls) {
                     if (stuck_in_wall())
-                        You_feel("снова в тисках.");
+                        You_feel("себ€ снова в тисках.");
                     else
                         pline("¬ы снова стали %s.",
                               !Upolyd ? "обычным" : "необычным");
@@ -1116,7 +1116,7 @@ hatch_egg(anything *arg, long timeout)
         case OBJ_INVENT:
             knows_egg = TRUE; /* true even if you are blind */
             if (!cansee_hatchspot)
-                You_feel("%s %s из вашей сумки!", something,
+                You_feel("как %s %s из вашей сумки!", something,
                          locomotion(mon->data, "выпадает"));
             else
                 You_see("%s %s из вашей сумки!", monnambuf,

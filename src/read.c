@@ -2775,7 +2775,7 @@ do_class_genocide(void)
                         u.uhp = -1;
                         if (Upolyd) {
                             if (!feel_dead++)
-                                You_feel("%s внутри.", udeadinside());
+                                You_feel("себ€ %s внутри.", udeadinside());
                         } else {
                             if (!feel_dead++)
                                 urgent_pline("¬ы погибли.");
@@ -2987,7 +2987,7 @@ do_genocide(
                KMH -- Unchanging prevents rehumanization. */
             if (Upolyd && ptr != gy.youmonst.data) {
                 delayed_killer(POLYMORPH, svk.killer.format, svk.killer.name);
-                You_feel("%s внутри.", udeadinside());
+                You_feel("себ€ %s внутри.", udeadinside());
             } else {
                 done(GENOCIDED);
             }

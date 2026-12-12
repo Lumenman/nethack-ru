@@ -20,15 +20,38 @@ DISABLE_WARNING_FORMAT_NONLITERAL
 void
 floating_above(const char *what)
 {
-    const char *umsg = "парите высоко над %s.";
+    /* RU: callers give the nominative; "над" takes the instrumental */
+    static const char *const ins[][2] = {
+        { "лестница", "лестницей" }, { "фонтан", "фонтаном" },
+        { "раковина", "раковиной" }, { "пол", "полом" },
+        { "земля", "землёй" }, { "лёд", "льдом" }, { "вода", "водой" },
+        { "лава", "лавой" }, { "мост", "мостом" }, { "алтарь", "алтарём" },
+        { "надгробие", "надгробием" }, { "дно", "дном" },
+        { "воздух", "воздухом" }, { "облако", "облаком" },
+        { "дверной проём", "дверным проёмом" }, { "стена", "стеной" },
+        { "воздушный пузырь", "воздушным пузырём" },
+        { "расплавленная лава", "расплавленной лавой" },
+        { "безбрежная вода", "безбрежной водой" },
+        { "замёрзшая вода", "замёрзшей водой" },
+        { "глубокая вода", "глубокой водой" },
+        { "стена воды", "стеной воды" }, { "стена лавы", "стеной лавы" },
+        { "лужа воды", "лужей воды" }, { "мелкое море", "мелким морем" },
+        { "болото", "болотом" }, { "пруд", "прудом" }, { "ров", "рвом" },
+    };
+    int i;
 
     if (u.utrap && (u.utraptype == TT_INFLOOR || u.utraptype == TT_LAVA)) {
         /* when stuck in floor (not possible at fountain or sink location,
            so must be attempting to move down), override the usual message */
-        umsg = "застряли в %s.";
-        what = surface(u.ux, u.uy); /* probably redundant */
+        You("застряли в %s.", surface_ru(u.ux, u.uy));
+        return;
     }
-    You(umsg, what);
+    for (i = 0; i < SIZE(ins); i++)
+        if (!strcmp(what, ins[i][0])) {
+            what = ins[i][1];
+            break;
+        }
+    You("парите высоко над %s.", what); /* hallucinatory liquid as is */
 }
 
 RESTORE_WARNING_FORMAT_NONLITERAL
@@ -284,7 +307,7 @@ drinkfountain(void)
     } else {
         switch (fate) {
         case 19: /* Self-knowledge */
-            You_feel("самопознанием...");
+            You_feel("что познали себя...");
             display_nhwindow(WIN_MESSAGE, FALSE);
             enlightenment(MAGICENLIGHTENMENT, ENL_GAMEINPROGRESS);
             exercise(A_WIS, TRUE);

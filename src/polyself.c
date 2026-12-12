@@ -3615,10 +3615,10 @@ udeadinside(void)
        monkilled() distinguishes between living (killed) and non (destroyed)
        for monster death message; we refine the nonliving aspect a bit */
     return !nonliving(gy.youmonst.data)
-             ? "мёртвым"          /* living, including demons */
+             ? (flags.female ? "мёртвой" : "мёртвым") /* living, demons */
              : !weirdnonliving(gy.youmonst.data)
-                 ? "проклятым" /* undead plus manes */
-                 : "пустым";    /* golems plus vortices */
+                 ? (flags.female ? "проклятой" : "проклятым") /* undead */
+                 : (flags.female ? "пустой" : "пустым"); /* golems, vortices */
 }
 
 /*polyself.c*/

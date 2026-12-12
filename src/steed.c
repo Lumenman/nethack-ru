@@ -642,7 +642,7 @@ dismount_steed(
         }
         if (!has_mgivenname(mtmp)) {
             pline("Вы прошли подземелье верхом на %s без имени.",
-                  an(pmname(mtmp->data, Mgender(mtmp))));
+                  mon_gen(mtmp, BP_PREP));
             if (Hallucination)
                 pline("Было приятно укрыться от дождя.");
         } else
