@@ -5947,7 +5947,15 @@ shk_your(char *buf, struct obj *obj)
             { "ваш", "ваша", "ваше", "ваши" }, { "этот", "эта", "это", "эти" }
         };
         static const char gends[] = "mfnp";
-        char *nm = is_plural(obj) ? (char *) 0 : cxname(obj);
+        /* "ваша 21 стрела": with a count ending in 1 (not 11) the name
+           is singular and the gender comes from it */
+        long quan = obj->quan;
+        boolean one = (quan % 10L == 1L && quan % 100L != 11L);
+        char *nm;
+
+        obj->quan = one ? 1L : quan; /* the singular name: "стрела" */
+        nm = (is_plural(obj) && !one) ? (char *) 0 : cxname(obj);
+        obj->quan = quan;
         const char *g = strchr(gends, nm ? ru_name_gender(nm) : 'p');
 
         if (nm)
