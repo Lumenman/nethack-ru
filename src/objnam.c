@@ -4135,7 +4135,7 @@ wizterrainwish(struct _readobjnam_data *d)
             pline("%s%s.", An(tname),
                   (trap != MAGIC_PORTAL) ? "" : " в никуда");
         } else {
-            pline("Создание %s не удалось.", an(tname));
+            pline("Не удалось создать: %s.", tname);
         }
         return &hands_obj;
     }

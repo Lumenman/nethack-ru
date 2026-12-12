@@ -2343,7 +2343,7 @@ dodip(void)
             /* "Dip <the object> into the {pool, moat, &c}?" */
             if (y_n(qbuf) == 'y') {
                 if (Levitation) {
-                    floating_above(pooltype);
+                    floating_above(waterbody_name(u.ux, u.uy));
                 } else if (u.usteed && !is_swimmer(u.usteed->data)
                            && P_SKILL(P_RIDING) < P_BASIC) {
                     rider_cant_reach(); /* not skilled enough to reach */

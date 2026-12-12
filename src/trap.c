@@ -1563,14 +1563,14 @@ trapeffect_bear_trap(
         }
         set_utrap((unsigned) rn1(4, 4), TT_BEARTRAP);
         if (u.usteed) {
-            pline("%s захлопнулс€ на %s %s!", A_beartrap[trap->madeby_u],
-                  mon_gen(u.usteed, BP_GEN),
-                  mbodypart_case(u.usteed, FOOT, BP_ACC));
+            pline("%s захлопываетс€ на %s %s!", A_beartrap[trap->madeby_u],
+                  mbodypart_case(u.usteed, FOOT, BP_PREP),
+                  mon_gen(u.usteed, BP_GEN));
             if (thitm(0, u.usteed, (struct obj *) 0, dmg, FALSE))
                 reset_utrap(TRUE); /* steed died, hero not trapped */
         } else {
-            pline("%s захлопнулс€ на вашу %s!", A_beartrap[trap->madeby_u],
-                  body_part_case(FOOT, BP_ACC));
+            pline("%s захлопываетс€ на вашей %s!", A_beartrap[trap->madeby_u],
+                  body_part_case(FOOT, BP_PREP));
             if (u.umonnum == PM_OWLBEAR || u.umonnum == PM_BUGBEAR)
                 You("воете от €рости!");
             if (wearing_iron_shoes(mtmp))
@@ -2556,7 +2556,7 @@ trapeffect_poly_trap(
             (void) steedintrap(trap, (struct obj *) 0);
             deltrap(trap);      /* delete trap before polymorph */
             newsym(u.ux, u.uy); /* get rid of trap symbol */
-            You_feel("перемену, наход€щую на вас.");
+            You_feel("как на вас находит перемена.");
             polyself(POLY_NOFLAGS);
         }
     } else {

@@ -68,7 +68,7 @@ void
 off_msg(struct obj *otmp)
 {
     if (flags.verbose)
-        You("были одеты в %s.", doname(otmp));
+        pline("Снято: %s.", doname(otmp));
 }
 
 /* for items that involve no delay */

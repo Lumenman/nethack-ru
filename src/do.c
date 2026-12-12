@@ -1207,8 +1207,8 @@ dodown(void)
             You("плывёте в %s.",
                 is_pool(u.ux, u.uy) ? "воде" : "пузыре воздуха");
         else
-            floating_above(stairs_down ? "лестнице"
-                           : ladder_down ? "лестнице"
+            floating_above(stairs_down ? "лестница"
+                           : ladder_down ? "лестница"
                              : surface(u.ux, u.uy));
         return ECMD_OK; /* didn't move */
     }
@@ -2431,9 +2431,9 @@ legs_in_no_shape(const char *for_what, /* jumping, kicking, riding */
         const char *bp = body_part_case(LEG, wl == BOTH_SIDES
                                                   ? BP_NOM | BP_PLURAL
                                                   : BP_NOM);
-        Your("%s%s %s не в форме для %s.",
+        Your("%s%s не в форме для %s.",
              (wl == LEFT_SIDE) ? "левая " : (wl == RIGHT_SIDE) ? "правая " : "",
-             bp, (wl == BOTH_SIDES) ? "are" : "", for_what);
+             bp, for_what);
     }
 }
 
