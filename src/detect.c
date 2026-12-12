@@ -999,7 +999,8 @@ display_trap_map(int cursed_src)
         newsym(u.ux, u.uy);
         ter_typ |= TER_MON; /* for autodescribe at <u.ux,u.uy> */
     }
-    You_feel("%s.", cursed_src ? "очень жадным" : "пойманным");
+    You_feel("себя %s.", cursed_src ? (flags.female ? "очень жадной" : "очень жадным")
+                               : (flags.female ? "пойманной" : "пойманным"));
 
     browse_map(ter_typ, cursed_src ? "золото" : "интересующая ловушка");
 
@@ -1884,7 +1885,8 @@ findit(void)
     if (found.num_cleared_invis) {
         /* at least 1 "remembered, unseen monster" marker has been removed */
         if (!num)
-            You_feel("%s менее параноидальным.",
+            You_feel(flags.female ? "себя %sменее параноидальной."
+                                   : "себя %sменее параноидальным.",
                      found.num_kept_invis ? "чуть-чуть " : "");
         num += found.num_cleared_invis;
     }

@@ -399,16 +399,20 @@ void
 You_feel(const char *line, ...)
 {
     va_list the_args;
-    char *tmp;
+    char buf[BUFSZ];
 
     va_start(the_args, line);
-    YouPrefix(tmp, "Вы во сне чувствуете, ", line); /* the longest prefix */
-    /* RU: a clause takes a comma: "Вы чувствуете, что ускоряетесь" */
-    Sprintf(tmp, "Вы %sчувствуете%s ", Unaware ? "во сне " : "",
-            (!strncmp(line, "что ", 4) || !strncmp(line, "будто ", 6)
-             || !strncmp(line, "как будто ", 10)) ? "," : "");
-    vpline(strcat(tmp, line), the_args);
+    (void) vsnprintf(buf, sizeof buf, line, the_args);
     va_end(the_args);
+    /* RU: a clause takes a comma: "Вы чувствуете, что ускоряетесь",
+       "…, как что-то выпадает из вашей сумки"; other texts begin with
+       "себя …" or a noun */
+    pline("Вы %sчувствуете%s %s", Unaware ? "во сне " : "",
+          (!strncmp(buf, "что ", 4) || !strncmp(buf, "как ", 4)
+           || !strncmp(buf, "будто ", 6) || !strncmp(buf, "словно ", 7))
+              ? ","
+              : "",
+          buf);
 }
 
 void

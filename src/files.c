@@ -3503,7 +3503,7 @@ read_tribute(const char *tribsection, const char *tribtitle,
     if (!fp) {
         /* this is actually an error - cannot open tribute file! */
         if (!nowin_buf)
-            You_feel("слишком подавлены, чтобы продолжать!");
+            You_feel("что слишком подавлены, чтобы продолжать!");
         return grasped;
     }
 

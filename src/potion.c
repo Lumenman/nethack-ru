@@ -95,7 +95,7 @@ make_confused(long xtime, boolean talk)
 
     if (!xtime && old) {
         if (talk)
-            You_feel("меньше %s сейчас.", Hallucination ? "в отрыве" : "в замешательстве");
+            You_feel("что %s проходит.", Hallucination ? "отрыв" : "замешательство");
     }
     if ((xtime && !old) || (!xtime && old))
         disp.botl = TRUE;
@@ -171,7 +171,7 @@ make_sick(long xtime,
             set_itimeout(&Sick, Sick * 2); /* approximation */
         } else {
             if (talk)
-                You_feel("вылечены.  Какое облегчение!");
+                You_feel("что вылечены.  Какое облегчение!");
             Sick = 0L; /* set_itimeout(&Sick, 0L) */
         }
         disp.botl = TRUE;
@@ -253,7 +253,7 @@ make_vomiting(long xtime, boolean talk)
     disp.botl = TRUE;
     if (!xtime && old)
         if (talk)
-            You_feel("теперь не так тошно.");
+            You_feel("что теперь не так тошно.");
 }
 
 static const char vismsg[] = "на миг словно %s, но сейчас оно %s.";
@@ -740,7 +740,7 @@ peffect_water(struct obj *otmp)
             losehp(Maybe_Half_Phys(d(2, 6)), "зелья святой воды",
                    KILLED_BY_AN);
         } else if (otmp->cursed) {
-            You_feel("весьма гордитесь собой.");
+            You_feel("что весьма гордитесь собой.");
             healup(d(2, 6), 0, 0, 0);
             if (ismnum(u.ulycn) && !Upolyd)
                 you_were();
@@ -748,7 +748,7 @@ peffect_water(struct obj *otmp)
         }
     } else {
         if (otmp->blessed) {
-            You_feel("полны благоговения.");
+            You_feel("что полны благоговения.");
             make_sick(0L, (char *) 0, TRUE, SICK_ALL);
             exercise(A_WIS, TRUE);
             exercise(A_CON, TRUE);
@@ -761,7 +761,7 @@ peffect_water(struct obj *otmp)
                 losehp(Maybe_Half_Phys(d(2, 6)), "зелья нечестивой воды",
                        KILLED_BY_AN);
             } else
-                You_feel("полны ужаса.");
+                You_feel("что полны ужаса.");
             if (ismnum(u.ulycn) && !Upolyd)
                 you_were();
             exercise(A_CON, FALSE);
@@ -1146,7 +1146,7 @@ peffect_extra_healing(struct obj *otmp)
 staticfn void
 peffect_full_healing(struct obj *otmp)
 {
-    You_feel("полностью исцелены.");
+    You_feel("что полностью исцелены.");
     healup(400, 4 + 4 * bcsign(otmp), !otmp->cursed, TRUE);
     /* Restore one lost level if blessed */
     if (otmp->blessed && u.ulevel < u.ulevelmax) {
@@ -1321,7 +1321,7 @@ peffect_acid(struct obj *otmp)
 staticfn void
 peffect_polymorph(struct obj *otmp)
 {
-    You_feel("немного %s.", Hallucination ? "нормально" : "странно");
+    You_feel("себя немного %s.", Hallucination ? "нормально" : "странно");
     if (!Unchanging) {
         if (!otmp->blessed || (u.umonnum != u.umonster))
             polyself(POLY_NOFLAGS);
@@ -1691,7 +1691,7 @@ potionhit(struct monst *mon, struct obj *obj, int how)
                 explode_oil(obj, u.ux, u.uy);
             break;
         case POT_POLYMORPH:
-            You_feel("немного %s.", Hallucination ? "нормально" : "странно");
+            You_feel("себя немного %s.", Hallucination ? "нормально" : "странно");
             if (!Unchanging && !Antimagic)
                 polyself(POLY_NOFLAGS);
             break;
@@ -2054,7 +2054,7 @@ potionbreathe(struct obj *obj)
     case POT_SLEEPING:
         kn++;
         if (!Free_action && !Sleep_resistance) {
-            You_feel("довольно усталым.");
+            You_feel(flags.female ? "себя довольно усталой." : "себя довольно усталым.");
             nomul(-rnd(5));
             gm.multi_reason = "отсыпаясь после волшебного зелья";
             gn.nomovemsg = You_can_move_again;

@@ -3668,7 +3668,7 @@ xkilled(
         change_luck(-1);
     if (is_unicorn(mdat) && sgn(u.ualign.type) == sgn(mdat->maligntyp)) {
         change_luck(-5);
-        You_feel("виноват...");
+        You_feel(flags.female ? "себя виноватой..." : "себя виноватым...");
     }
 
     /* give experience points */
@@ -3888,7 +3888,7 @@ elemental_clog(struct monst *mon)
         m1 = m2 = m3 = m4 = m5 = zm = (struct monst *) 0;
         if (!msgmv || (svm.moves - msgmv) > 200L) {
             if (!msgmv || rn2(2))
-                You_feel("осаждённым.");
+                You_feel(flags.female ? "себя осаждённой." : "себя осаждённым.");
             msgmv = svm.moves;
         }
         /*
@@ -4271,7 +4271,7 @@ setmangry(struct monst *mtmp, boolean via_attack)
         /* only hypocritical if monster is vulnerable to Elbereth (or
            peaceful--not vulnerable but attacking it is hypocritical) */
         && (onscary(u.ux, u.uy, mtmp) || mtmp->mpeaceful)) {
-        You_feel("как лицемер.");
+        You_feel(flags.female ? "себя лицемеркой." : "себя лицемером.");
         /* AIS: Yes, I know alignment penalties and bonuses aren't balanced
            at the moment. This is about correct relative to other "small"
            penalties; it should be fairly large, as attacking while standing

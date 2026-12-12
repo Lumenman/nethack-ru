@@ -244,7 +244,7 @@ summon_minion(aligntyp alignment, boolean talk)
                 pline("√олос %s гремит:",
                   ru_god_case(align_gname(alignment), BP_GEN));
             else
-                You_feel("%s громовой голос:",
+                You_feel("громовой голос %s:",
                          god_gen(align_gname(alignment)));
             SetVoice(mon, 0, 80, 0);
             verbalize("“ы ответишь за свою дерзость!");
@@ -269,7 +269,7 @@ demon_talk(struct monst *mtmp)
         if (canspotmon(mtmp))
             pline("%s выгл€дит очень сердитым.", Amonnam(mtmp));
         else
-            You_feel("нарастающим напр€жением.");
+            You_feel("нарастающее напр€жение.");
         mtmp->mpeaceful = mtmp->mtame = 0;
         set_malign(mtmp);
         newsym(mtmp->mx, mtmp->my);

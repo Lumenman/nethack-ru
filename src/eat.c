@@ -255,7 +255,7 @@ choke(struct obj *food)
             return;
     } else if (Role_if(PM_KNIGHT) && u.ualign.type == A_LAWFUL) {
         adjalign(-1); /* gluttony is unchivalrous */
-        You_feel("как обжора!");
+        You_feel("себ€ обжорой!");
     }
 
     exercise(A_CON, FALSE);
@@ -724,7 +724,7 @@ eat_brains(
             /* can only get here when in wizard or explore mode and user has
                explicitly chosen not to die; arbitrarily boost intelligence */
             ABASE(A_INT) = ATTRMIN(A_INT) + 2;
-            You_feel("как пугало.");
+            You_feel("себ€ пугалом.");
         }
         give_nutrit = TRUE; /* in case a conflicted pet is doing this */
         exercise(A_WIS, FALSE);
@@ -1025,14 +1025,14 @@ givit(int type, struct permonst *ptr)
     case SLEEP_RES:
         debugpline0("Trying to give sleep resistance");
         if (!(HSleep_resistance & FROMOUTSIDE)) {
-            You_feel("полностью бодрым.");
+            You_feel(flags.female ? "себ€ полностью бодрой." : "себ€ полностью бодрым.");
             HSleep_resistance |= FROMOUTSIDE;
         }
         break;
     case COLD_RES:
         debugpline0("Trying to give cold resistance");
         if (!(HCold_resistance & FROMOUTSIDE)) {
-            You_feel("наполненный гор€чим воздухом.");
+            You_feel(flags.female ? "себ€ наполненной гор€чим воздухом." : "себ€ наполненным гор€чим воздухом.");
             HCold_resistance |= FROMOUTSIDE;
         }
         break;
@@ -1173,7 +1173,7 @@ cpostfx(int pm)
                 self_invis_message();
         } else {
             if (!(HInvis & INTRINSIC))
-                You_feel("невидимы!");
+                You_feel("что стали невидимы!");
             HInvis |= FROMOUTSIDE;
             HSee_invisible |= FROMOUTSIDE;
         }
@@ -1253,7 +1253,7 @@ cpostfx(int pm)
     case PM_SANDESTIN: /* moot--they don't leave corpses */
     case PM_GENETIC_ENGINEER:
         if (Unchanging) {
-            You_feel("на мгновение другими."); /* same as poly trap */
+            You_feel("себ€ на мгновение иначе."); /* same as poly trap */
         } else {
             /* polyself() is potentially fatal; if food is a tin, use it up
                early to keep it out of bones */
@@ -1384,7 +1384,7 @@ violated_vegetarian(void)
 {
     u.uconduct.unvegetarian++;
     if (Role_if(PM_MONK)) {
-        You_feel("виноватым.");
+        You_feel(flags.female ? "себ€ виноватой." : "себ€ виноватым.");
         adjalign(-1);
     }
     return;
@@ -1845,11 +1845,11 @@ rottenfood(struct obj *obj)
     }
     if (!rn2(4)) {
         if (Hallucination)
-            You_feel("довольно странно.");
+            You_feel("себ€ довольно странно.");
         else
             /* Russian needs an instrumental; body_part() yields the
                unmodified adjective, so the case can't come from there */
-            You_feel("довольно легкоголовым.");
+            You_feel("лЄгкое головокружение.");
         make_confused(HConfusion + d(2, 4), FALSE);
     } else if (!rn2(4) && !Blind) {
         pline("¬незапно всЄ темнеет.");
@@ -1974,7 +1974,7 @@ eatcorpse(struct obj *otmp)
     /* now any corpse left too long will make you mildly ill */
     } else if ((rotted > 5L || (rotted > 3L && rn2(5))) && !Sick_resistance) {
         tp++;
-        You_feel("%sбольным.", (Sick) ? "очень " : "");
+        You_feel("себ€ %sплохо.", (Sick) ? "очень " : "");
         losehp(rnd(8), !glob ? "трупа" : "гнилой глобы", KILLED_BY_AN);
     }
 

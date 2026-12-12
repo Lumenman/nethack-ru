@@ -1521,7 +1521,8 @@ hmon_hitmon_poison(
         You("бесчестно используете отравленное оружие!");
         adjalign(-sgn(u.ualign.type));
     } else if (u.ualign.type == A_LAWFUL && u.ualign.record > -10) {
-        You_feel("себя злым трусом за использование отравленного оружия.");
+        You_feel("себя %s за использование отравленного оружия.",
+                 flags.female ? "злой трусихой" : "злым трусом");
         adjalign(-1);
     }
     if (!permapoisoned(obj) && !rn2(nopoison)) {
@@ -5807,7 +5808,7 @@ hmonas(struct monst *mon)
                         && (mon->data->mlet == S_ZOMBIE
                             || mon->data->mlet == S_MUMMY)
                         && rn2(5) && !Sick_resistance) {
-                        You_feel("%sбольным.", (Sick) ? "очень " : "");
+                        You_feel("себя %sплохо.", (Sick) ? "очень " : "");
                         mdamageu(mon, rnd(8));
                     }
                 }

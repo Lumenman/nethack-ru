@@ -2550,7 +2550,7 @@ trapeffect_poly_trap(
                 prinv(NULL, uarmf, 0);
         } else if (Antimagic || Unchanging) {
             shieldeff(u.ux, u.uy);
-            You_feel("на мгновение иным.");
+            You_feel("себя на мгновение иначе.");
             /* Trap did nothing; don't remove it --KAA */
         } else {
             (void) steedintrap(trap, (struct obj *) 0);
@@ -4182,7 +4182,7 @@ float_down(
         if (Is_airlevel(&u.uz)) {
             You("начинаете кувыркаться на месте.");
         } else if (Is_waterlevel(&u.uz) && !no_msg) {
-            You_feel("становитесь тяжелее.");
+            You_feel("что становитесь тяжелее.");
         /* u.uinwater msgs already in spoteffects()/drown() */
         } else if (!u.uinwater && !no_msg) {
             if (!(emask & W_SADDLE)) {
@@ -4446,8 +4446,8 @@ domagictrap(void)
                 }
             } else {
                 /* If we're invisible from another source */
-                You_feel("сейчас немного более %s.",
-                         HInvis ? "заметным" : "скрытым");
+                You_feel("что вас теперь немного %s видно.",
+                         HInvis ? "лучше" : "хуже");
             }
             HInvis = HInvis ? 0 : HInvis | FROMOUTSIDE;
             newsym(u.ux, u.uy);
@@ -4468,10 +4468,10 @@ domagictrap(void)
         case 15:
             if (on_level(&u.uz, &qstart_level))
                 You_feel(
-                    "%sсловно блудный сын.",
+                    "себя %s.",
                     (flags.female || (Upolyd && is_neuter(gy.youmonst.data)))
-                        ? "чудесно "
-                        : "");
+                        ? "блудной дочерью"
+                        : "блудным сыном");
             else
                 You("внезапно тоскуете по %s.",
                     Hallucination
@@ -5282,13 +5282,13 @@ drain_en(int n, boolean max_already_drained)
             u.uen = u.uenmax = 0;
             disp.botl = TRUE;
         }
-        mesg = "на мгновение вялым";
+        mesg = "себя на мгновение вяло";
     } else {
         /* throttle further loss a bit when there's not much left to lose */
         if (n > (u.uen + u.uenmax) / 3)
             n = rnd(n);
 
-        mesg = "ваша магическая энергия уходит";
+        mesg = "как уходит ваша магическая энергия";
         if (n > u.uen)
             punct = '!';
 

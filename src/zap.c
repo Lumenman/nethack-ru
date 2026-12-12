@@ -1227,7 +1227,7 @@ unturn_you(void)
     (void) unturn_dead(&gy.youmonst); /* hit carried corpses and eggs */
 
     if (is_undead(gy.youmonst.data)) {
-        You_feel("èñïóãàíû è %sîøåëîìëåíû.", Stunned ? "åù¸ áîëüøå " : "");
+        You_feel("÷òî èñïóãàíû è %sîøåëîìëåíû.", Stunned ? "åù¸ áîëüøå " : "");
         make_stunned((HStun & TIMEOUT) + (long) rnd(30), FALSE);
     } else {
         You("ñîäğîãàåòåñü îò óæàñà.");
@@ -2524,7 +2524,7 @@ zappable(struct obj *wand)
 void
 do_enlightenment_effect(void)
 {
-    You_feel("ïîçíàâøèì ñåáÿ...");
+    You_feel("÷òî ïîçíàëè ñåáÿ...");
     display_nhwindow(WIN_MESSAGE, FALSE);
     enlightenment(MAGICENLIGHTENMENT, ENL_GAMEINPROGRESS);
     pline("Îùóùåíèå óòèõàåò.");
@@ -2755,7 +2755,7 @@ zapyourself(struct obj *obj, boolean ordinary)
         orig_dmg = d(12, 6);
         if (Fire_resistance) {
             shieldeff(u.ux, u.uy);
-            You_feel("äîâîëüíî òåïëî.");
+            You_feel("÷òî âàì äîâîëüíî òåïëî.");
             monstseesu(M_SEEN_FIRE);
             ugolemeffects(AD_FIRE, orig_dmg);
         } else {
@@ -3188,7 +3188,7 @@ cancel_monst(struct monst *mdef, struct obj *obj, boolean youattack,
                 if (!Blind)
                     pline(writing_vanishes, your);
                 else /* note: "dark" rather than "heavy" is intentional... */
-                    You_feel("%s ãîëîâîé.", Hallucination ? "òÿæ¸ëîé" : "ë¸ãêîé");
+                    You_feel("÷òî ãîëîâà ñòàëà %s.", Hallucination ? "òÿæ¸ëîé" : "ë¸ãêîé");
                 u.mh = 0; /* fatal; death handled by rehumanize() */
             }
             if (Unchanging && u.mh > 0)
@@ -5605,7 +5605,8 @@ break_statue(struct obj *obj)
     }
     if (by_you && Role_if(PM_ARCHEOLOGIST)
         && (obj->spe & CORPSTAT_HISTORIC)) {
-        You_feel("âèíîâíûì â ïîâğåæäåíèè òàêîé èñòîğè÷åñêîé ñòàòóè.");
+        You_feel("ñåáÿ %s â ïîâğåæäåíèè òàêîé èñòîğè÷åñêîé ñòàòóè.",
+                 flags.female ? "âèíîâíîé" : "âèíîâíûì");
         adjalign(-1);
     }
     obj->spe = 0;

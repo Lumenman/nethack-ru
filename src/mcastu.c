@@ -328,7 +328,7 @@ touch_of_death(struct monst *mtmp)
 
     /* if we get here, we know that hero isn't magic resistant and isn't
        poly'd into an undead or demon */
-    You_feel("истощённым...");
+    You_feel("истощение...");
     (void) death_inflicted_by(kbuf, "прикосновения смерти", mtmp);
 
     if (Upolyd) {
@@ -467,7 +467,7 @@ mcast_weaken_you(struct monst *mtmp, int dmg)
     if (Antimagic) {
         shieldeff(u.ux, u.uy);
         monstseesu(M_SEEN_MAGR);
-        You_feel("ненадолго ослабленным.");
+        You_feel("кратковременную слабость.");
     } else {
         char kbuf[BUFSZ];
 
@@ -508,7 +508,7 @@ mcast_stun_you(int dmg)
         shieldeff(u.ux, u.uy);
         monstseesu(M_SEEN_MAGR);
         if (!Stunned)
-            You_feel("ненадолго дезориентированным.");
+            You_feel("кратковременную дезориентацию.");
         make_stunned(1L, FALSE);
     } else {
         You(Stunned ? "пытаетесь удержать равновесие." : "пошатываетесь...");
@@ -774,7 +774,7 @@ mcast_confuse_you(struct monst *mtmp)
     if (Antimagic) {
         shieldeff(u.ux, u.uy);
         monstseesu(M_SEEN_MAGR);
-        You_feel("ненадолго в замешательстве.");
+        You_feel("себя ненадолго в замешательстве.");
     } else {
         boolean oldprop = !!Confusion;
         int dmg = (int) mtmp->m_lev;
@@ -783,9 +783,9 @@ mcast_confuse_you(struct monst *mtmp)
             dmg = (dmg + 1) / 2;
         make_confused(HConfusion + dmg, TRUE);
         if (Hallucination)
-            You_feel("%s!", oldprop ? "ещё более одурманенным" : "одурманенным");
+            You_feel("%s!", oldprop ? "что вас накрыло ещё сильнее" : "что вас накрыло");
         else
-            You_feel("%sв замешательстве!", oldprop ? "более " : "");
+            You_feel("%sзамешательство!", oldprop ? "ещё большее " : "");
         monstunseesu(M_SEEN_MAGR);
     }
 }
