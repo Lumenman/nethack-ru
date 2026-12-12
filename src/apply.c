@@ -851,8 +851,8 @@ use_leash_core(struct obj *obj, struct monst *mtmp, coord *cc, int spotmon)
                       l_monnam(mtmp));
             }
         } else {
-            You("накидываете поводок на %s%s.", spotmon ? "вашу " : "",
-                l_monnam(mtmp));
+            You("накидываете поводок на %s.",
+                l_monnam_case(mtmp, spotmon, BP_ACC));
             mtmp->mleashed = 1;
             obj->leashmon = (int) mtmp->m_id;
             mtmp->msleeping = 0;
@@ -869,8 +869,8 @@ use_leash_core(struct obj *obj, struct monst *mtmp, coord *cc, int spotmon)
             mtmp->mleashed = 0;
             obj->leashmon = 0;
             update_inventory();
-            You("снимаете поводок с %s%s.",
-                spotmon ? "your " : "", l_monnam(mtmp));
+            You("снимаете поводок с %s.",
+                l_monnam_case(mtmp, spotmon, BP_GEN));
         }
     }
 }

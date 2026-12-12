@@ -491,7 +491,7 @@ monflee(
                receive the same alternate message */
             if (!mtmp->mcanmove || !mtmp->data->mmove) {
                 pline_mon(mtmp, "%s вздрагивает.",
-                          Adjmonnam(mtmp, "immobile"));
+                          Adjmonnam(mtmp, "неподвижный"));
             } else if (flees_light(mtmp)) {
                 if (Unaware) {
                     /* tell the player even if the hero is unconscious */

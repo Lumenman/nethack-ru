@@ -8,6 +8,7 @@
 staticfn char *nextmbuf(void);
 staticfn char *name_from_player(char *, const char *, const char *);
 staticfn void do_mgivenname(void);
+staticfn char *ru_mnam_case(char *, struct monst *, int);
 staticfn boolean alreadynamed(struct monst *, char *, char *) NONNULLPTRS;
 staticfn void do_oname(struct obj *) NONNULLARG1;
 staticfn char *docall_xname(struct obj *) NONNULLARG1;
@@ -259,7 +260,8 @@ do_mgivenname(void)
     }
     /* special case similar to the one in lookat() */
     Sprintf(qbuf, "Как вы хотите назвать %s?",
-            distant_monnam(mtmp, ARTICLE_THE, monnambuf));
+            ru_mnam_case(distant_monnam(mtmp, ARTICLE_THE, monnambuf), mtmp,
+                         BP_ACC));
     /* use getlin() to get a name string from the player */
     if (!name_from_player(buf, qbuf,
                           has_mgivenname(mtmp) ? MGIVENNAME(mtmp) : NULL))
@@ -1159,7 +1161,10 @@ YMonnam(struct monst *mtmp)
 char *
 Adjmonnam(struct monst *mtmp, const char *adj)
 {
-    char *bp = x_monnam(mtmp, ARTICLE_THE, adj,
+    /* RU: callers give the masculine; "искусанная летучая мышь" */
+    char g = mon_name_gender(mon_pmname(mtmp));
+    char *bp = x_monnam(mtmp, ARTICLE_THE,
+                        (g == 'm') ? adj : ru_color(adj, g, BP_NOM),
                         has_mgivenname(mtmp) ? SUPPRESS_SADDLE : 0, FALSE);
 
     *bp = highc(*bp);
@@ -1684,30 +1689,23 @@ ru_god_female(const char *name)
     return FALSE;
 }
 
-/* RU: a god's name in case cse: "молиться Одину", "власть Кецалькоатля",
-   "между Митрой и Сетом".  Names ending in a vowel ("Локи", "Ану",
-   "Хуан-ди"), feminine names ending in a consonant ("Иштар") and Chinese
-   names stay as they are; of a hyphenated or two-word name the last word
-   declines, an adjective in front agrees ("Слепому Ио") */
-const char *
-ru_god_case(const char *name, int cse)
+/* RU: a personal name in case cse: "Одину", "Шарика", "Мурку", "Митрой".
+   Names ending in a vowel ("Локи", "Фидо"), feminine names ending in a
+   consonant ("Иштар") and names in Latin letters stay as they are; of a
+   hyphenated or two-word name the last word declines, an adjective in
+   front agrees ("Слепому Ио").  fem: the name of a woman or a female */
+staticfn const char *
+ru_pname_case(const char *name, boolean fem, int cse)
 {
-    static const char *const keep[] = { "Шан Лай Чин", "Чхи Сун-цзу",
-                                        "Аматэрасу Омиками" };
-    int cs = cse & BP_CASE_MASK, i;
+    int cs = cse & BP_CASE_MASK;
     char *out = nextmbuf(), *w;
     const char *e;
     size_t l;
-    boolean fem = ru_god_female(name);
 
     Strcpy(out, name);
-    if (cs <= BP_NOM || cs > BP_PREP)
+    if (cs <= BP_NOM || cs > BP_PREP || !*name
+        || !(name[strlen(name) - 1] & 0x80)) /* "Fido" in Latin letters */
         return out;
-    if (cs == BP_GEN) /* the hand-made table in pray.c */
-        return strcpy(out, god_gen(name));
-    for (i = 0; i < SIZE(keep); i++)
-        if (!strcmp(name, keep[i]))
-            return out;
     /* "Слепой Ио": the adjective declines, the name does not */
     if ((e = strchr(name, ' ')) != 0 && e - name > 3
         && (!strncmp(e - 2, "ой", 2) || !strncmp(e - 2, "ый", 2))) {
@@ -1750,6 +1748,23 @@ ru_god_case(const char *name, int cse)
         Strcat(out, c[cs]); /* "Одину", "Тюра", "Сетом" */
     }
     return out;
+}
+
+/* RU: a god's name in case cse: "молиться Одину", "власть Кецалькоатля",
+   "между Митрой и Сетом"; Chinese names stay as they are */
+const char *
+ru_god_case(const char *name, int cse)
+{
+    static const char *const keep[] = { "Шан Лай Чин", "Чхи Сун-цзу",
+                                        "Аматэрасу Омиками" };
+    int cs = cse & BP_CASE_MASK, i;
+
+    if (cs == BP_GEN) /* the hand-made table in pray.c */
+        return strcpy(nextmbuf(), god_gen(name));
+    for (i = 0; i < SIZE(keep); i++)
+        if (!strcmp(name, keep[i]))
+            return strcpy(nextmbuf(), name);
+    return ru_pname_case(name, ru_god_female(name), cse);
 }
 
 /* RU: grammatical gender of a monster name, 'm', 'f' or 'n', for
@@ -1848,7 +1863,8 @@ ru_adj_case(char *out, const char *w, size_t l, int cse, boolean anim)
    котёнка", "промахиваетесь по пчеле-убийце", "вашей маленькой собаке".
    The species name is taken from the paradigm table, the words in front
    of it ("ваш", "невидимый") are declined by their endings, the rest
-   ("по имени Фидо") is kept.  Given names alone stay nominative. */
+   ("по имени Фидо") is kept.  A given name alone declines as a personal
+   name: "бьёте Шарика", "невидимую Мурку". */
 staticfn char *
 ru_mnam_case(char *nm, struct monst *mtmp, int cse)
 {
@@ -1879,6 +1895,14 @@ ru_mnam_case(char *nm, struct monst *mtmp, int cse)
                                           "нём" };
         return strcpy(nm, v[cs]);
     }
+    if (has_mgivenname(mtmp) && !strstri(nm, " по имени ")
+        && (p = strstri(nm, MGIVENNAME(mtmp))) != 0
+        && (p == nm || p[-1] == ' ') && !p[strlen(MGIVENNAME(mtmp))]) {
+        sp = MGIVENNAME(mtmp);
+        form = ru_pname_case(sp, (boolean) mtmp->female, cs);
+        anim = TRUE;
+        goto words;
+    }
     /* whole words only: "гном" is not in "мумия гнома", "гном-лорд" */
     if (!(p = strstri(nm, sp)) || (p > nm && p[-1] != ' ')
         || (p[strlen(sp)] && p[strlen(sp)] != ' ')) {
@@ -1895,6 +1919,7 @@ ru_mnam_case(char *nm, struct monst *mtmp, int cse)
     acc = mon_gen_nom(sp, BP_ACC), gen = mon_gen_nom(sp, BP_GEN);
     /* indeclinable "пони" too: "в осёдланного пони" */
     anim = !strcmp(acc, gen);
+ words:
     out = nextmbuf();
     *out = '\0';
     for (w = nm; w < p; w += l) {
@@ -1930,6 +1955,18 @@ char *
 y_monnam_case(struct monst *mtmp, int cse)
 {
     return ru_mnam_case(y_monnam(mtmp), mtmp, cse);
+}
+
+/* l_monnam() ("котёнок по имени Шарик"), with "ваш" in front if yours,
+   in case cse: "на вашего котёнка по имени Шарик" */
+char *
+l_monnam_case(struct monst *mtmp, boolean yours, int cse)
+{
+    char *nm = nextmbuf();
+
+    Snprintf(nm, BUFSZ, "%s%s",
+             yours ? ru_gender_adj(mtmp, "ваш ", "ваша ") : "", l_monnam(mtmp));
+    return ru_mnam_case(nm, mtmp, cse);
 }
 
 /* some_mon_nam() ("кто-то"/"что-то" instead of "оно") in case cse */

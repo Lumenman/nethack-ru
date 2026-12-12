@@ -735,7 +735,7 @@ gazemm(struct monst *magr, struct monst *mdef, struct attack *mattk)
 
     if (gv.vis) {
         Sprintf(buf, "%s пристально смотрит %s",
-                altmesg ? Adjmonnam(magr, "ослеплён") : Monnam(magr),
+                altmesg ? Adjmonnam(magr, "ослеплённый") : Monnam(magr),
                 altmesg ? "по направлению к" : "в");
         pline("%s %s...", buf,
               canspotmon(mdef) ? mon_nam_case(mdef, altmesg ? BP_DAT : BP_ACC)
