@@ -671,6 +671,10 @@ leader_last, offeredit2 (и все квесты, кроме валькирии).
    переводов: `python -X utf8 tools/fmtcheck.py`. Остаются известные
    безвредные срабатывания (лишние аргументы: apply.c:1190/1193,
    trap.c:2638/3086, options.c %u ← longest_option_name()).
+4. tools/cpatch.py, tools/mpatch.py — побайтовые правки исходников CP1251
+   (сохраняют CRLF/LF; каждое «старое» должно встретиться ровно 1 или n
+   раз, иначе ничего не пишется): `python -X utf8 tools/mpatch.py src
+   правки.py`, где правки.py задаёт F = {"pray": [("старый", "новый")]}.
 
 ### Бот (tools/bot)
 - Запуск: python -X utf8 tools/bot/run.py tools/bot/sc/<имя>.py; лог в
