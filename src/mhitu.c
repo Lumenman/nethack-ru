@@ -747,7 +747,7 @@ mattacku(struct monst *mtmp)
                 pline("%s начинает атаковать вас, но отступает.",
                       Monnam(mtmp));
             else
-                You_feel("рядом %s движется.", something);
+                You_feel("что рядом %s движется.", something);
         }
         return 0;
     }
@@ -1710,7 +1710,7 @@ gazemu(struct monst *mtmp, struct attack *mattk)
             boolean useeit = canseemon(mtmp);
 
             if (useeit)
-                (void) ureflects("взгляд %s отражается вашим %s.",
+                (void) ureflects("Взгляд %s отражается %s.",
                                  mon_gen(mtmp, BP_GEN));
             if (mon_reflects(mtmp, !useeit ? (char *) 0
                                   : "Взгляд отражается %s %s!", BP_INS))

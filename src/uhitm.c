@@ -6047,7 +6047,7 @@ passive(
                     break;
                 }
                 if (mon->mcansee) {
-                    if (ureflects("%s взгляд отражается вашим %s.",
+                    if (ureflects("%s взгляд отражается %s.",
                                   mhis_up(mon))) {
                         ;
                     } else if (Hallucination && rn2(4)) {

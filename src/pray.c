@@ -61,6 +61,13 @@ static const char *const godvoices[] = {
     "гремит", "грохочет", "звенит", "громыхает",
 };
 
+/* RU: a god addresses the hero: "смертный"/"смертная", or "тварь" */
+staticfn const char *
+ru_mortal(boolean human)
+{
+    return !human ? "тварь" : flags.female ? "смертная" : "смертный";
+}
+
 #define PIOUS 20
 #define DEVOUT 14
 #define FERVENT 9
@@ -380,7 +387,7 @@ fix_worst_trouble(int trouble)
 
     switch (trouble) {
     case TROUBLE_STONED:
-        make_stoned(0L, "Вы чувствуете себя более гибким.", 0, (char *) 0);
+        make_stoned(0L, "Вы чувствуете себя гибче.", 0, (char *) 0);
         break;
     case TROUBLE_SLIMED:
         make_slimed(0L, "Слизь исчезает.");
@@ -634,7 +641,7 @@ god_zaps_you(aligntyp resp_god)
             if (Blind)
                 pline("По какой-то причине вы невредимы.");
             else
-                (void) ureflects("%s отражается от вашего %s.", "Оно");
+                (void) ureflects("%s отражается %s.", "Она");
             monstseesu(M_SEEN_REFL);
         } else if (Shock_resistance) {
             shieldeff(u.ux, u.uy);
@@ -647,7 +654,7 @@ god_zaps_you(aligntyp resp_god)
         }
     }
 
-    pline("%s не остановить...", align_gname(resp_god));
+    pline("%s не остановить...", ru_god_case(align_gname(resp_god), BP_ACC));
     if (u.uswallow) {
         pline("Луч дезинтеграции, нацеленный в вас, попадает в %s!",
               mon_nam_case(u.ustuck, BP_ACC));
@@ -740,11 +747,12 @@ angrygods(aligntyp resp_god)
         godvoice(resp_god, (char *) 0);
         pline("\"Ты %s, %s.\"",
               (ugod_is_angry() && resp_god == u.ualign.type)
-                  ? "сошёл с пути"
-                  : "заносчив",
-              gy.youmonst.data->mlet == S_HUMAN ? "смертный" : "тварь");
+                  ? (flags.female ? "сошла с пути" : "сошёл с пути")
+                  : (flags.female ? "заносчива" : "заносчив"),
+              ru_mortal(gy.youmonst.data->mlet == S_HUMAN));
         SetVoice((struct monst *) 0, 0, 80, voice_deity);
-        verbalize("Ты должен заново усвоить уроки!");
+        verbalize("Ты %s заново усвоить уроки!",
+                  flags.female ? "должна" : "должен");
         (void) adjattrib(A_WIS, -1, FALSE);
         losexp((char *) 0);
         break;
@@ -775,7 +783,7 @@ angrygods(aligntyp resp_god)
                       : "призывать");
         /* [why isn't this using verbalize()?] */
         pline("\"Тогда умри, %s!\"",
-              (gy.youmonst.data->mlet == S_HUMAN) ? "смертный" : "тварь");
+              ru_mortal(gy.youmonst.data->mlet == S_HUMAN));
         summon_minion(resp_god, FALSE);
         break;
 
@@ -875,7 +883,8 @@ gcrownu(void)
                 ? "отнимать жизни"
                 : "красть души");
         SetVoice((struct monst *) 0, 0, 80, voice_deity);
-        verbalize("Ты избран %s во Славу Мою!", what);
+        verbalize("Ты %s %s во Славу Мою!",
+                  flags.female ? "избрана" : "избран", what);
         livelog_printf(LL_DIVINEGIFT, "избран %s во славу %s",
                        what, u_gname());
         break;
@@ -1055,7 +1064,7 @@ give_spell(void)
                    is similar to "added to your repertoire, as 'a'"
                    and without any spellbook on hand a novice player
                    might not recognize that 'spe_name' is a spell */
-                pline("Божественное знание %s заполняет ваш разум!  Заклинание '%c'.",
+                pline("Божественное знание заклинания «%s» заполняет ваш разум!  Заклинание '%c'.",
                       spe_name, spe_let);
             else
                 Your("знание заклинания '%c' - %s %s.",
@@ -1247,12 +1256,12 @@ pleased(aligntyp g_align)
                 if (u.uevent.uheard_tune < 1) {
                     godvoice(g_align, (char *) 0);
                     SetVoice((struct monst *) 0, 0, 80, voice_deity);
-                    verbalize("Внемли, %s!", is_human(gy.youmonst.data)
-                                               ? "смертный"
-                                               : "тварь");
+                    verbalize("Внемли, %s!",
+                              ru_mortal(is_human(gy.youmonst.data)));
                     SetVoice((struct monst *) 0, 0, 80, voice_deity);
                     verbalize(
-                       "Чтобы войти в замок, ты должен сыграть нужную мелодию!");
+                       "Чтобы войти в замок, ты %s сыграть нужную мелодию!",
+                              flags.female ? "должна" : "должен");
                     u.uevent.uheard_tune++;
                     break;
                 } else if (u.uevent.uheard_tune < 2) {
@@ -1308,7 +1317,7 @@ pleased(aligntyp g_align)
             int any = 0;
 
             if (Blind)
-                You_feel("власть %s.", u_gname());
+                You_feel("власть %s.", ru_god_case(u_gname(), BP_GEN));
             else
                 You("окружены %s аурой.", ru_color(hcolor(NH_LIGHT_BLUE), 'f', BP_INS));
             for (otmp = gi.invent; otmp; otmp = nextobj) {
@@ -1335,7 +1344,8 @@ pleased(aligntyp g_align)
                 "\"и потому дарую тебе дар %s!\"";
 
             godvoice(u.ualign.type,
-                     "Ты порадовал меня своими успехами,");
+                     flags.female ? "Ты порадовала меня своими успехами,"
+                                  : "Ты порадовал меня своими успехами,");
             if (!(HTelepat & INTRINSIC)) {
                 HTelepat |= FROMOUTSIDE;
                 pline(msg, "Телепатии");
@@ -1425,10 +1435,10 @@ water_prayer(boolean bless_water)
             other = TRUE;
     }
     if (!Blind && changed) {
-        pline("%s%s%s на алтаре на мгновение светятся %s.",
-              ((other && changed > 1L) ? "Некоторые зелья"
-                                       : (other ? "Одно из зелий" : "Зелья")),
-              ((other || changed > 1L) ? "" : ""), (changed > 1L ? "" : ""),
+        pline("%s на алтаре на мгновение %s %s.",
+              (other ? (changed > 1L ? "Некоторые зелья" : "Одно из зелий")
+                     : (changed > 1L ? "Зелья" : "Зелье")),
+              (changed > 1L) ? "светятся" : "светится",
               ru_color(bless_water ? hcolor(NH_LIGHT_BLUE) : hcolor(NH_BLACK),
                        'n', BP_INS));
     }
@@ -1537,10 +1547,12 @@ desecrate_altar(boolean highaltar, aligntyp altaralign)
         adjalign(-20);
         u.ugangr += 5;
     }
-    You_feel("как воздух вокруг вас наэлектризовался...");
-    pline("Внезапно вы понимаете, что %s заметил вас...",
-          align_gname(altaralign));
-    Sprintf(gvbuf, "Так, смертный!  Ты смеешь осквернить мой %s!",
+    pline("Вы чувствуете, как воздух вокруг вас наэлектризовался...");
+    pline("Внезапно вы понимаете, что %s %s вас...",
+          align_gname(altaralign),
+          ru_god_female(align_gname(altaralign)) ? "заметила" : "заметил");
+    Sprintf(gvbuf, "Так, %s!  Ты смеешь осквернить мой %s!",
+            flags.female ? "смертная" : "смертный",
             highaltar ? "Великий Храм" : "алтарь");
     godvoice(altaralign, gvbuf);
     /* Throw everything we have at the player */
@@ -1591,7 +1603,7 @@ offer_real_amulet(struct obj *otmp, aligntyp altaralign)
            on their shoulders. */
         adjalign(-99);
         pline("%s принимает ваш дар и обретает власть над %s...",
-              a_gname(), u_gname());
+              a_gname(), ru_god_case(u_gname(), BP_INS));
         pline("%s в ярости...", u_gname());
         pline("К счастью, %s позволяет вам жить...", a_gname());
         pline(cloud_of_smoke, ru_color(hcolor(NH_ORANGE), 'm', BP_GEN));
@@ -1602,7 +1614,8 @@ offer_real_amulet(struct obj *otmp, aligntyp altaralign)
         u.uevent.ascended = 1;
         adjalign(10);
         pline("Невидимый хор поёт, и вас окутывает сияние...");
-        godvoice(altaralign, "Смертный, ты хорошо справился!");
+        godvoice(altaralign, flags.female ? "Смертная, ты хорошо справилась!"
+                                          : "Смертный, ты хорошо справился!");
         display_nhwindow(WIN_MESSAGE, FALSE);
         SetVoice((struct monst *) 0, 0, 80, voice_deity);
         verbalize(
@@ -1664,7 +1677,8 @@ offer_different_alignment_altar(
     if (ugod_is_angry() || (altaralign == A_NONE && Inhell)) {
         if (u.ualignbase[A_CURRENT] == u.ualignbase[A_ORIGINAL]
             && altaralign != A_NONE) {
-            You("остро чувствуете, что %s разгневан...", u_gname());
+            You("остро чувствуете, что %s %s...", u_gname(),
+                ru_god_female(u_gname()) ? "разгневана" : "разгневан");
             consume_offering(otmp);
             pline("%s принимает вашу присягу.", a_gname());
 
@@ -1690,7 +1704,8 @@ offer_different_alignment_altar(
             struct monst *pri;
             boolean shrine;
 
-            You_feel("как власть %s растёт.", u_gname());
+            pline("Вы чувствуете, как власть %s растёт.",
+                  ru_god_case(u_gname(), BP_GEN));
             exercise(A_WIS, TRUE);
             change_luck(1);
             shrine = on_shrine();
@@ -1712,7 +1727,8 @@ offer_different_alignment_altar(
                 && !p_coaligned(pri))
                 angry_priest();
         } else {
-            pline("К несчастью, вы чувствуете, как власть %s слабеет.", u_gname());
+            pline("К несчастью, вы чувствуете, как власть %s слабеет.",
+                  ru_god_case(u_gname(), BP_GEN));
             change_luck(-1);
             exercise(A_WIS, FALSE);
             if (rnl(u.ulevel) > 6 && u.ualign.record > 0
@@ -1961,9 +1977,11 @@ eval_offering(struct obj *otmp, aligntyp altaralign)
              * it's a very good action.
              */
             if (u.ualign.record < ALIGNLIM)
-                You_feel("должным образом %s.", align_str(u.ualign.type));
+                You_feel("себя истинно %s.",
+                         ru_color(align_str(u.ualign.type),
+                                  flags.female ? 'f' : 'm', BP_INS));
             else
-                You_feel("вы окончательно на верном пути.");
+                You_feel("что окончательно встали на верный путь.");
             adjalign(5);
             value += 3;
         } else if (unicalign == u.ualign.type) {
@@ -2065,14 +2083,19 @@ offer_corpse(struct obj *otmp, boolean highaltar, aligntyp altaralign)
         if (u.ugangr != saved_anger) {
             if (u.ugangr) {
                 pline("%s, похоже, %s.", u_gname(),
-                      Hallucination ? "в ударе" : "слегка умиротворён");
+                      Hallucination ? "в ударе"
+                      : ru_god_female(u_gname()) ? "слегка умиротворена"
+                                                 : "слегка умиротворён");
 
                 if ((int) u.uluck < 0)
                     change_luck(1);
             } else {
                 pline("%s, похоже, %s.", u_gname(),
-                      Hallucination ? "космичен (не новость)"
-                                    : "умиротворён");
+                      ru_god_female(u_gname())
+                          ? (Hallucination ? "космична (не новость)"
+                                           : "умиротворена")
+                          : (Hallucination ? "космичен (не новость)"
+                                           : "умиротворён"));
 
                 if ((int) u.uluck < 0)
                     u.uluck = 0;
@@ -2160,7 +2183,7 @@ can_pray(boolean praying) /* false means no messages should be given */
         && (gp.p_aligntyp == A_LAWFUL || gp.p_aligntyp != A_NEUTRAL)) {
         if (praying)
             pline("Мысль о молитве %s богу отвратительна.",
-                      gp.p_aligntyp ? "Законному" : "Нейтральному");
+                      gp.p_aligntyp ? "законному" : "нейтральному");
         return FALSE;
     }
 
@@ -2461,7 +2484,7 @@ doturn(void)
     if (!can_chant(&gy.youmonst)) {
         /* "evilness": "demons and undead" is too verbose and too precise */
         You("не можете %s к %s, дабы отвратить зло.",
-            Strangled ? "обратиться" : "воззвать", Gname);
+            Strangled ? "обратиться" : "воззвать", ru_god_case(Gname, BP_DAT));
         /* violates agnosticism due to intent; conduct tracking is not
            supposed to affect play but we make an exception here:  use a
            move if this is the first time agnostic conduct has been broken */
@@ -2484,7 +2507,8 @@ doturn(void)
         aggravate();
         return ECMD_TIME;
     }
-    pline("Воззвав к %s, вы произносите тайную формулу.", Gname);
+    pline("Воззвав к %s, вы произносите тайную формулу.",
+          ru_god_case(Gname, BP_DAT));
     exercise(A_WIS, TRUE);
 
     /* note: does not perform unturn_dead() on victims' inventories */

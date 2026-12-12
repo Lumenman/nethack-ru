@@ -402,10 +402,11 @@ You_feel(const char *line, ...)
     char *tmp;
 
     va_start(the_args, line);
-    if (Unaware)
-        YouPrefix(tmp, "Вы во сне чувствуете ", line);
-    else
-        YouPrefix(tmp, "Вы чувствуете ", line);
+    YouPrefix(tmp, "Вы во сне чувствуете, ", line); /* the longest prefix */
+    /* RU: a clause takes a comma: "Вы чувствуете, что ускоряетесь" */
+    Sprintf(tmp, "Вы %sчувствуете%s ", Unaware ? "во сне " : "",
+            (!strncmp(line, "что ", 4) || !strncmp(line, "будто ", 6)
+             || !strncmp(line, "как будто ", 10)) ? "," : "");
     vpline(strcat(tmp, line), the_args);
     va_end(the_args);
 }

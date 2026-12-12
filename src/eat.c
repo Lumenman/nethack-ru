@@ -1089,15 +1089,15 @@ givit(int type, struct permonst *ptr)
     case ACID_RES:
         debugpline0("Giving timed acid resistance");
         if (!Acid_resistance)
-            You_feel("%s.", Hallucination ? "защищённым от вспышек памяти"
-                            : "менее опасённым кислотой");
+            You_feel("%s.", Hallucination ? "себя защищённее от вспышек памяти"
+                            : "себя защищённее от кислоты");
         incr_itimeout(&HAcid_resistance, d(3, 6));
         break;
     case STONE_RES:
         debugpline0("Giving timed stoning resistance");
         if (!Stone_resistance)
-            You_feel("%s.", Hallucination ? "необычно гибким"
-                            : "менее опасённым окаменением");
+            You_feel("%s.", Hallucination ? "необычайную гибкость"
+                            : "себя защищённее от окаменения");
         incr_itimeout(&HStone_resistance, d(3, 6));
         break;
     default:

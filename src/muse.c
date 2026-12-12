@@ -2847,28 +2847,28 @@ ureflects(const char *fmt, const char *str)
     /* Check from outermost to innermost objects */
     if (EReflecting & W_ARMS) {
         if (fmt && str) {
-            pline(fmt, str, "щитом");
+            pline(fmt, str, "вашим щитом");
             makeknown(SHIELD_OF_REFLECTION);
         }
         return TRUE;
     } else if (EReflecting & W_WEP) {
         /* Due to wielded artifact weapon */
         if (fmt && str)
-            pline(fmt, str, "оружием");
+            pline(fmt, str, "вашим оружием");
         return TRUE;
     } else if (EReflecting & W_AMUL) {
         if (fmt && str) {
-            pline(fmt, str, "медальоном");
+            pline(fmt, str, "вашим медальоном");
             makeknown(AMULET_OF_REFLECTION);
         }
         return TRUE;
     } else if (EReflecting & W_ARM) {
         if (fmt && str)
-            pline(fmt, str, uskin ? "блеском" : "бронёй");
+            pline(fmt, str, uskin ? "вашим блеском" : "вашей бронёй");
         return TRUE;
     } else if (gy.youmonst.data == &mons[PM_SILVER_DRAGON]) {
         if (fmt && str)
-            pline(fmt, str, "чешуёй");
+            pline(fmt, str, "вашей чешуёй");
         return TRUE;
     }
     return FALSE;
