@@ -869,9 +869,10 @@ gulpmm(
                   canspotmon(mdef) ? "его" : something);
             if (canspotmon(mdef)) {
                 pline("ќно превращаетс€ в %s.",
-                      x_monnam(mdef, ARTICLE_A, (char *) 0,
-                               (SUPPRESS_NAME | SUPPRESS_IT
-                                | SUPPRESS_INVISIBLE), FALSE));
+                      monnam_case(x_monnam(mdef, ARTICLE_A, (char *) 0,
+                                           (SUPPRESS_NAME | SUPPRESS_IT
+                                            | SUPPRESS_INVISIBLE), FALSE),
+                                  mdef, BP_ACC));
             }
         }
         return M_ATTK_HIT; /* bypass mdamagem() */
@@ -1169,9 +1170,10 @@ mon_poly(struct monst *magr, struct monst *mdef, int dmg)
                 if (canspotmon(mdef))
                     pline("%s%s%s превращаетс€ в %s.", Before,
                           verbosely ? freaky : "", verbosely ? " и" : "",
-                          x_monnam(mdef, ARTICLE_A, (char *) 0,
-                                   (SUPPRESS_NAME | SUPPRESS_IT
-                                    | SUPPRESS_INVISIBLE), FALSE));
+                          monnam_case(x_monnam(mdef, ARTICLE_A, (char *) 0,
+                                               (SUPPRESS_NAME | SUPPRESS_IT
+                                                | SUPPRESS_INVISIBLE), FALSE),
+                                      mdef, BP_ACC));
                 else if (was_seen || magr == &gy.youmonst)
                     pline("%s%s%s.", Before, freaky,
                           !was_seen ? "" : " и исчезает");

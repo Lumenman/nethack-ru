@@ -5022,9 +5022,10 @@ gulpum(struct monst *mdef, struct attack *mattk)
                    a sequence like "You bite Dracula.  You swallow it, then
                    regurgitate it.  It turns into Dracula." */
                 pline("Оно превращается в %s.",
-                      x_monnam(mdef, ARTICLE_A, (char *) 0,
-                               (SUPPRESS_NAME | SUPPRESS_IT
-                                | SUPPRESS_INVISIBLE), FALSE));
+                      monnam_case(x_monnam(mdef, ARTICLE_A, (char *) 0,
+                                           (SUPPRESS_NAME | SUPPRESS_IT
+                                            | SUPPRESS_INVISIBLE), FALSE),
+                                  mdef, BP_ACC));
             } else {
                 map_invisible(mdef->mx, mdef->my);
             }

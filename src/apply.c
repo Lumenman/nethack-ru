@@ -2058,7 +2058,7 @@ jump(int magic) /* 0=Physical, otherwise skill level */
         You("несёте слишком много, чтобы прыгнуть!");
         return ECMD_OK;
     } else if (!magic && (u.uhunger <= 100 || ACURR(A_STR) < 6)) {
-        You("не хватает сил, чтобы прыгнуть!");
+        pline("Вам не хватает сил, чтобы прыгнуть!");
         return ECMD_OK;
     } else if (!magic && Wounded_legs) {
         legs_in_no_shape("прыжка", u.usteed != 0);
@@ -3944,7 +3944,7 @@ do_break_wand(struct obj *obj)
         Your("%s заняты!", body_part_case(HAND, BP_NOM | BP_PLURAL));
         return ECMD_OK;
     } else if (ACURR(A_STR) < (is_fragile ? 5 : 10)) {
-        You("не хватает сил сломать %s!", yname(obj));
+        pline("Вам не хватает сил сломать %s!", yname(obj));
         return ECMD_OK;
     }
     if (!paranoid_query(ParanoidBreakwand,

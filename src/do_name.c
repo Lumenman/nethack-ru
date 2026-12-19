@@ -1954,6 +1954,13 @@ ru_mnam_case(char *nm, struct monst *mtmp, int cse)
     return out;
 }
 
+/* any name of mtmp made by x_monnam() and friends, in case cse */
+char *
+monnam_case(char *nm, struct monst *mtmp, int cse)
+{
+    return ru_mnam_case(nm, mtmp, cse);
+}
+
 char *
 mon_nam_case(struct monst *mtmp, int cse)
 {
