@@ -646,7 +646,7 @@ mattacku(struct monst *mtmp)
                               m_monnam(mtmp),
                               pmname(gy.youmonst.data, Ugender),
                               svp.plname,
-                              doname(svl.level.objects[u.ux][u.uy]));
+                              ru_name_case(doname(svl.level.objects[u.ux][u.uy]), BP_INS));
                     if (obj)
                         obj->spe = save_spe;
                 } else
@@ -2056,8 +2056,8 @@ doseduce(struct monst *mon)
                 if (y_n(qbuf) == 'n')
                     continue;
             } else {
-                pline("%s решает, что вы будете красивее в %s,",
-                      Who, yname(ring));
+                pline("%s решает, что вы будете красивее %s,",
+                      Who, ru_prep_name("в", ru_name_case(yname(ring), BP_PREP)));
                 pline("и надевает его вам на палец.");
             }
             makeknown(RIN_ADORNMENT);

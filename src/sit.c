@@ -448,7 +448,7 @@ dosit(void)
             pline("Вероятно, сейчас не лучшее время для пикника...");
         } else {
             if (slithy(gy.youmonst.data))
-                You("сворачиваетесь вокруг %s.", the(xname(obj)));
+                You("сворачиваетесь вокруг %s.", ru_name_case(the(xname(obj)), BP_GEN));
             else
                 You("садитесь на %s.", the(xname(obj)));
             if (obj->otyp == CORPSE && amorphous(&mons[obj->corpsenm]))

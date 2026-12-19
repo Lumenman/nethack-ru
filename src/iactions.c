@@ -49,8 +49,6 @@ item_naming_classification(
     char *ocallbuf)
 {
     static const char
-        Name[] = "Назвать",
-        Rename[] = "Переименовать или убрать имя",
         Call[] = "Назвать тип",
         /* "re-call" seems a bit weird, but "recall" and
            "rename" don't fit for changing a type name */
@@ -58,12 +56,23 @@ item_naming_classification(
 
     onamebuf[0] = ocallbuf[0] = '\0';
     if (name_ok(obj) == GETOBJ_SUGGEST) {
-        Sprintf(onamebuf, "%s %s %s",
-                (!has_oname(obj) || !*ONAME(obj)) ? Name : Rename,
-                the_unique_obj(obj) ? "этот"
-                : !is_plural(obj) ? "этот конкретный"
-                  : "эту стопку из", /*"these",*/
-                simpleonames(obj));
+        /* RU: "Назвать эту флейту", "Назвать эту стопку стрел",
+           "Переименовать этот мешок или убрать имя" */
+        boolean ren = has_oname(obj) && *ONAME(obj);
+        char *nm = simpleonames(obj), g = ru_name_gender(nm);
+
+        if (is_plural(obj) && !the_unique_obj(obj)) {
+            nm = ru_name_case(nm, BP_GEN);
+            Sprintf(onamebuf, "%s эту стопку %s%s",
+                    ren ? "Переименовать" : "Назвать", nm,
+                    ren ? " или убрать имя" : "");
+        } else {
+            ru_inan_acc(nm);
+            Sprintf(onamebuf, "%s %s%s%s", ren ? "Переименовать" : "Назвать",
+                    the_unique_obj(obj) ? "" : (g == 'f') ? "эту "
+                    : (g == 'n') ? "это " : "этот ",
+                    nm, ren ? " или убрать имя" : "");
+        }
     }
     if (call_ok(obj) == GETOBJ_SUGGEST) {
         char *callname = simpleonames(obj);
@@ -73,10 +82,10 @@ item_naming_classification(
             callname = the(callname);
         else if (!is_plural(obj))
             callname = makeplural(callname);
-        Sprintf(ocallbuf, "%s тип для %s",
+        Sprintf(ocallbuf, "%s для %s",
                 (!objects[obj->otyp].oc_uname
                  || !*objects[obj->otyp].oc_uname) ? Call : Recall,
-                callname);
+                ru_name_case(callname, BP_GEN));
     }
     return (*onamebuf || *ocallbuf) ? TRUE : FALSE;
 }
@@ -691,7 +700,7 @@ itemactions(struct obj *otmp)
         ia_addmenu(win, IA_WHATIS_OBJ, '/', buf);
     }
 
-    Sprintf(buf, "Что сделать с %s?", the(cxname(otmp)));
+    Sprintf(buf, "Что сделать %s?", ru_prep_name("с", ru_name_case(the(cxname(otmp)), BP_INS)));
     end_menu(win, buf);
 
     n = select_menu(win, PICK_ONE, &selected);

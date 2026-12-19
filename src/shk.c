@@ -2439,9 +2439,10 @@ reject_purchase(
         char which[BUFSZ];
 
         if (obj->where == OBJ_CONTAINED)
-            Snprintf(which, sizeof which, "%s в %s",
+            Snprintf(which, sizeof which, "%s %s",
                      (intact_quan > 1L) ? "те, что" : "тот, что",
-                     thesimpleoname(obj->ocontainer));
+                     ru_prep_name("в", ru_name_case(thesimpleoname(obj->ocontainer), BP_PREP)));
+        else
             Sprintf(which, "%s", (intact_quan > 1L) ? "эти" : "этот");
 
         SetVoice(shkp, 0, 80, 0);
@@ -3428,6 +3429,8 @@ shk_names_obj(
 {
     char *obj_name, fmtbuf[BUFSZ];
     boolean was_unknown = !obj->dknown;
+    /* RU: "продали предметы, что в вашем мешке" */
+    boolean in_it = !!strstr(fmt, "что в %s");
 
     observe_object(obj);
     /* Use real name for ordinary weapons/armor, and spell-less
@@ -3446,10 +3449,14 @@ shk_names_obj(
     if (was_unknown) {
         Sprintf(fmtbuf, "%%s; вы %s", fmt);
         obj_name[0] = highc(obj_name[0]);
-        pline(fmtbuf, obj_name, (obj->quan > 1L) ? "их" : "его", amt,
+        pline(fmtbuf, obj_name, in_it ? ((obj->quan > 1L) ? "них" : "нём")
+                                : (obj->quan > 1L) ? "их" : "его", amt,
               currency(amt), arg);
     } else {
-        ru_inan_acc(obj_name); /* "купили лампу" */
+        if (in_it)
+            obj_name = ru_name_case(obj_name, BP_PREP);
+        else
+            ru_inan_acc(obj_name); /* "купили лампу" */
         You(fmt, obj_name, amt, currency(amt), arg);
     }
 }

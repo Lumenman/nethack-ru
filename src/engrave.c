@@ -1371,7 +1371,7 @@ engrave(void)
            not welded to the hero's hand(s) */
         if (stylus->quan > 1L) {
             if (firsttime)
-                pline("ќдин из %s тупеет.", yname(stylus));
+                pline("ќдин из %s тупеет.", ru_name_case(yname(stylus), BP_GEN));
             stylus = svc.context.engraving.stylus = splitobj(stylus, 1L);
             /* if stack is wielded or quivered, the split-off one isn't */
             stylus->owornmask = 0L;

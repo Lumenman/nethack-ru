@@ -430,13 +430,13 @@ doread(void)
         if (scroll->o_id % 3) {
             /* no need to vary this when blind; "on this ___" is important
                because it suggests that there might be something on others */
-            You_cant("найти ничего для чтения на этом %s.",
-                     simpleonames(scroll));
+            You_cant("найти ничего для чтения на %s.",
+                     ru_name_case(simpleonames(scroll), BP_PREP));
             return ECMD_OK;
         }
         pline("%s на %s.  Надпись:  %s.",
               !Blind ? "Здесь есть надпись" : "Вы нащупываете буквы",
-              simpleonames(scroll), cap_text);
+              ru_name_case(simpleonames(scroll), BP_PREP), cap_text);
         if (!u.uconduct.literate++)
             livelog_printf(LL_CONDUCT, "стал грамотным, прочитав %s",
                            (otyp == DUNCE_CAP) ? "колпак дурака"

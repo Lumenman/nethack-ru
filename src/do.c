@@ -2218,15 +2218,15 @@ revive_corpse(struct obj *corpse)
             if (!container) {
                 impossible("reviving corpse from non-existent container");
             } else if (mcarry && canseemon(mcarry)) {
-                pline("%s вырывается из %s!", mnam, yname(container));
+                pline("%s вырывается из %s!", mnam, ru_name_case(yname(container), BP_GEN));
             } else if (container_where == OBJ_INVENT) {
                 Strcpy(sackname, an(xname(container)));
                 pline("%s %s из %s в вашем рюкзаке!", mnam,
-                      locomotion(mtmp->data, "выбирается"), sackname);
+                      locomotion(mtmp->data, "выбирается"), ru_name_case(sackname, BP_GEN));
             } else if (container_where == OBJ_FLOOR
                        && cansee(corpsex, corpsey)) {
                 Strcpy(sackname, an(xname(container)));
-                pline("%s выбирается из %s!", mnam, sackname);
+                pline("%s выбирается из %s!", mnam, ru_name_case(sackname, BP_GEN));
             }
             break;
         }

@@ -660,15 +660,34 @@ ru_agree_phrase(char *s, char g)
     }
 }
 
+/* RU: pronouns in front of an item name ("ваш мешок", "несколько
+   стрел") in the nominative, genitive, dative, instrumental and
+   prepositional */
+static const char *const ru_pron[][5] = {
+    { "ваш", "вашего", "вашему", "вашим", "вашем" },
+    { "ваша", "вашей", "вашей", "вашей", "вашей" },
+    { "ваше", "вашего", "вашему", "вашим", "вашем" },
+    { "ваши", "ваших", "вашим", "вашими", "ваших" },
+    { "свой", "своего", "своему", "своим", "своЄм" },
+    { "сво€", "своей", "своей", "своей", "своей" },
+    { "своЄ", "своего", "своему", "своим", "своЄм" },
+    { "свои", "своих", "своим", "своими", "своих" },
+    { "этот", "этого", "этому", "этим", "этом" },
+    { "эта", "этой", "этой", "этой", "этой" },
+    { "это", "этого", "этому", "этим", "этом" },
+    { "эти", "этих", "этим", "этими", "этих" },
+    { "несколько", "нескольких", "нескольким", "несколькими", "нескольких" },
+};
+
 /* RU: the head noun of a Russian item name: the first word that is not an
-   adjective ("кожана€ брон€" -> брон€); null at a preposition ("с
-   надписью") or if there is none.  *lenp gets its length without
-   trailing punctuation */
+   adjective or a pronoun ("кожана€ брон€" -> брон€, "ваш мешок" ->
+   мешок); null at a preposition ("с надписью") or if there is none.
+   *lenp gets its length without trailing punctuation */
 staticfn const char *
 ru_head(const char *s, size_t *lenp)
 {
     static const char *const adj_end[] = {
-        "ый", "ий", "ой", "а€", "€€", "ое", "ее", "ые",
+        "ый", "ий", "ой", "а€", "€€", "ое", "ее", "ые", "ых", "их",
     };
     static const char *const preps[] = {
         "с", "со", "из", "в", "во", "без", "под", "на", "дл€", "от", "к",
@@ -691,6 +710,11 @@ ru_head(const char *s, size_t *lenp)
         for (i = 0; i < SIZE(preps); i++)
             if (strlen(preps[i]) == l && !strncmpi(w, preps[i], l))
                 return (const char *) 0;
+        for (i = 0; i < SIZE(ru_pron); i++)
+            if (strlen(ru_pron[i][0]) == l && !strncmp(w, ru_pron[i][0], l))
+                break;
+        if (i < SIZE(ru_pron))
+            continue;
         if (l >= 6 && !strncmp(p - 2, "с€", 2))
             p -= 2;
         adj = FALSE;
@@ -729,6 +753,23 @@ ru_num_lookup(const char *w, size_t l)
         if (strlen(ru_num_names[i].nom) == l
             && !strncmp(w, ru_num_names[i].nom, l))
             return &ru_num_names[i];
+    return (const struct ru_num_name *) 0;
+}
+
+/* RU: the entry whose plural or after-number form is w: "стрелы", "стрел" */
+staticfn const struct ru_num_name *
+ru_num_lookup_pl(const char *w, size_t l)
+{
+    const struct ru_num_name *t;
+    int i;
+
+    for (i = 0; i < SIZE(ru_num_names); i++) {
+        t = &ru_num_names[i];
+        if ((strlen(t->nom_pl) == l && !strncmp(w, t->nom_pl, l))
+            || (strlen(t->gen_sg) == l && !strncmp(w, t->gen_sg, l))
+            || (strlen(t->gen_pl) == l && !strncmp(w, t->gen_pl, l)))
+            return t;
+    }
     return (const struct ru_num_name *) 0;
 }
 
@@ -1766,12 +1807,8 @@ doname_base(
             break;
         }
         if (obj->otyp == CANDELABRUM_OF_INVOCATION) {
-            char suffix[20]; /* longest value is "s attached" */
-
-            /* separately formatted suffix avoids need for ConcatF3() */
-            Sprintf(suffix, "%s%s", plur(obj->spe),
-                    !obj->lamplit ? " прикреплено" : ", горит");
-            ConcatF2(bp, 0, " (%d из 7 свечей%s)", obj->spe, suffix);
+            ConcatF2(bp, 0, " (%d из 7 свечей%s)", obj->spe,
+                     !obj->lamplit ? " прикреплено" : ", горит");
             break;
         } else if (obj->otyp == OIL_LAMP || obj->otyp == MAGIC_LAMP
                    || obj->otyp == BRASS_LANTERN || Is_candle(obj)) {
@@ -2949,11 +2986,16 @@ ru_inan_acc(char *s)
         return;
     if (!(h = ru_head(s, &l)))
         return;
+    if (!ru_num_lookup(h, l) && ru_num_lookup_pl(h, l))
+        return; /* plural: "золотые зель€" stays */
     hd = s + (h - s);
     for (w = s; w < hd; w = p) { /* adjectives in front: -а€/-€€ */
         for (p = w; *p && *p != ' '; p++)
             ;
-        if (p - w >= 4 && !strncmp(p - 2, "а€", 2))
+        if ((p - w == 4 && (!strncmp(w, "ваша", 4) || !strncmp(w, "сво€", 4)))
+            || (p - w == 3 && !strncmp(w, "эта", 3)))
+            p[-1] = (p[-1] == '€') ? 'ю' : 'у'; /* "вашу", "свою", "эту" */
+        else if (p - w >= 4 && !strncmp(p - 2, "а€", 2))
             memcpy(p - 2, "ую", 2);
         else if (p - w >= 4 && !strncmp(p - 2, "€€", 2))
             memcpy(p - 2, "юю", 2);
@@ -2966,49 +3008,134 @@ ru_inan_acc(char *s)
         hd[l - 1] = 'ю';
 }
 
-/* RU: genitive singular of an item name, for "погиб от ...": "большой
-   меч" -> "большого меча", "серебр€на€ сабл€" -> "серебр€ной сабли".
-   Returns s itself if the head noun is not in objnum_ru.h */
+/* RU: append the word w (n bytes: an adjective or pronoun in the
+   nominative, agreed with its noun) to out in oblique case k (0 genitive,
+   1 dative, 2 instrumental, 3 prepositional); plural if the noun is;
+   other words are copied unchanged */
+staticfn void
+ru_word_case(char *out, const char *w, size_t n, int k, boolean plural)
+{
+    static const char *const pl[2][4] = { { "ых", "ым", "ыми", "ых" },
+                                          { "их", "им", "ими", "их" } };
+    static const char *const mn[2][4] = { { "ого", "ому", "ым", "ом" },
+                                          { "его", "ему", "им", "ем" } };
+    const char *x, *end = (const char *) 0, *refl = "";
+    int i;
+    char c2;
+    boolean soft, hush, velar;
+
+    for (i = 0; i < SIZE(ru_pron); i++)
+        if (strlen(ru_pron[i][0]) == n && !strncmp(w, ru_pron[i][0], n)) {
+            Strcat(out, ru_pron[i][k + 1]);
+            return;
+        }
+    if (n >= 6 && !strncmp(w + n - 2, "с€", 2))
+        n -= 2, refl = "с€"; /* "пузыр€щийс€" -> "пузыр€щегос€" */
+    if (n < 4) {
+        Sprintf(eos(out), "%.*s%s", (int) n, w, refl);
+        return;
+    }
+    x = w + n - 2;
+    c2 = x[-1]; /* letter before the 2-letter ending */
+    hush = !!strchr("жшчщ", c2);
+    velar = !!strchr("гкх", c2);
+    if (plural) {
+        if (!strncmp(x, "ые", 2) || !strncmp(x, "ых", 2))
+            end = pl[0][k];
+        else if (!strncmp(x, "ие", 2) || !strncmp(x, "их", 2))
+            end = pl[1][k];
+    } else if (!strncmp(x, "а€", 2) || !strncmp(x, "€€", 2)) {
+        /* "острой", "синей", "гор€щей" */
+        end = (*x == '€' || strchr("чщ", c2)) ? "ей" : "ой";
+    } else if (!strncmp(x, "ый", 2) || !strncmp(x, "ой", 2)
+               || !strncmp(x, "ое", 2) || !strncmp(x, "ий", 2)
+               || !strncmp(x, "ее", 2)) {
+        /* "синего", "гор€щему", but "большого", "м€гкого" */
+        soft = (!strncmp(x, "ий", 2) || !strncmp(x, "ее", 2)) && !velar;
+        end = (k == 2 && (velar || hush)) ? "им" : mn[soft][k];
+    }
+    if (end)
+        Sprintf(eos(out), "%.*s%s%s", (int) (n - 2), w, end, refl);
+    else
+        Sprintf(eos(out), "%.*s%s", (int) n, w, refl);
+}
+
+/* RU: an item name (xname, doname, yname: nominative, singular or with a
+   count) in case c: BP_GEN, BP_DAT, BP_INS or BP_PREP.  "ваш большой
+   мешок" -> "вашем большом мешке", "3 золотых зель€" -> "3 золотым
+   зель€м"; BP_ACC only for feminine inanimates ("флейту").  Returns s
+   itself for BP_NOM or if the head noun is not in objnum_ru.h */
 char *
-ru_name_gen(char *s)
+ru_name_case(char *s, int c)
 {
     const struct ru_num_name *e;
-    const char *h, *w, *p, *end;
-    char *out;
-    size_t l, n;
+    const char *h, *w, *p, *noun;
+    char tmp[BUFSZ * 2], *out;
+    size_t l;
+    int k;
+    boolean plural = FALSE;
 
-    if (!(h = ru_head(s, &l)) || !(e = ru_num_lookup(h, l)))
+    if (c == BP_ACC) {
+        out = nextobuf();
+        copynchars(out, s, BUFSZ - 1);
+        ru_inan_acc(out);
+        return out;
+    }
+    if (c == BP_NOM || !(h = ru_head(s, &l)))
         return s;
-    out = nextobuf();
-    *out = '\0';
+    if (!(e = ru_num_lookup(h, l))) { /* "стрелы", "3 стрелы", "5 стрел" */
+        if (!(e = ru_num_lookup_pl(h, l)))
+            return s;
+        plural = TRUE;
+    }
+    k = (c == BP_GEN) ? 0 : (c == BP_DAT) ? 1 : (c == BP_INS) ? 2 : 3;
+    noun = plural ? ((k == 0) ? e->gen_pl : (k == 1) ? e->dat_pl
+                     : (k == 2) ? e->ins_pl : e->prep_pl)
+                  : ((k == 0) ? e->gen_sg : (k == 1) ? e->dat_sg
+                     : (k == 2) ? e->ins_sg : e->prep_sg);
+    *tmp = '\0';
     for (w = s; w < h; w = p) {
         for (p = w; *p && *p != ' '; p++)
             ;
-        n = (size_t) (p - w);
-        end = (const char *) 0;
-        if (n >= 4) {
-            if (!strncmp(p - 2, "ый", 2) || !strncmp(p - 2, "ой", 2)
-                || !strncmp(p - 2, "ое", 2))
-                end = "ого";
-            else if (!strncmp(p - 2, "ий", 2) || !strncmp(p - 2, "ее", 2))
-                end = strchr("гкх", p[-3]) ? "ого" : "его";
-            else if (!strncmp(p - 2, "а€", 2))
-                end = strchr("чщ", p[-3]) ? "ей" : "ой";
-            else if (!strncmp(p - 2, "€€", 2))
-                end = "ей";
-        }
-        if (end)
-            Sprintf(eos(out), "%.*s%s", (int) (n - 2), w, end);
-        else
-            Sprintf(eos(out), "%.*s", (int) n, w);
+        ru_word_case(tmp, w, (size_t) (p - w), k, plural);
         while (*p == ' ') {
-            Strcat(out, " ");
+            Strcat(tmp, " ");
             p++;
         }
     }
-    Strcat(out, e->gen_sg);
-    Strcat(out, h + l);
+    Strcat(tmp, noun);
+    Strcat(tmp, h + l);
+    out = nextobuf();
+    copynchars(out, tmp, BUFSZ - 1);
     return out;
+}
+
+/* RU: a preposition ("с", "в", "к") and the inflected name after it,
+   with the vowel before a cluster: "со стрелами", "во флейте" */
+char *
+ru_prep_name(const char *prep, const char *s)
+{
+    static const char *const cl[][2] = {
+        { "с", "сзшжщ—«Ў∆ў" }, { "в", "вф¬‘" }, { "к", "кг √" },
+    };
+    char *out = nextobuf();
+    boolean o = FALSE;
+    int i;
+
+    for (i = 0; i < SIZE(cl); i++)
+        if (!strcmp(prep, cl[i][0]) && *s && strchr(cl[i][1], *s) && s[1]
+            && !strchr("аеЄиоуыэю€ьъј≈®»ќ”џЁёя", s[1]))
+            o = TRUE;
+    Snprintf(out, BUFSZ, "%s%s %s", prep, o ? "о" : "", s);
+    return out;
+}
+
+/* RU: genitive of an item name, for "погиб от ...": "большой меч" ->
+   "большого меча", "3 стрелы" -> "3 стрел" */
+char *
+ru_name_gen(char *s)
+{
+    return ru_name_case(s, BP_GEN);
 }
 
 /* various singular words that vtense would otherwise categorize as plural;

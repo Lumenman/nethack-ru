@@ -845,7 +845,7 @@ use_defensive(struct monst *mtmp)
         if (!otmp)
             panic(MissingDefensiveItem, "bugle");
         if (vismon) {
-            pline_mon(mtmp, "%s играет на %s!", Monnam(mtmp), doname(otmp));
+            pline_mon(mtmp, "%s играет на %s!", Monnam(mtmp), ru_name_case(doname(otmp), BP_PREP));
         } else if (!Deaf) {
             Soundeffect(se_bugle_playing_reveille, 100);
             You_hear("горн, играющий побудку!");
@@ -2350,10 +2350,10 @@ mloot_container(
         if (can_carry(mon, xobj)) {
             if (vismon) {
                 if (howfar > 2) /* not adjacent */
-                    Norep("%s роется в %s.", Monnam(mon), contnr_nam);
+                    Norep("%s роется %s.", Monnam(mon), ru_prep_name("в", ru_name_case(contnr_nam, BP_PREP)));
                 else if (takeout_indx == 0) /* adjacent, first item */
                     pline_mon(mon, "%s убирает %s из %s.", Monnam(mon),
-                          doname(xobj), contnr_nam);
+                          doname(xobj), ru_name_case(contnr_nam, BP_GEN));
                 else /* adjacent, additional items */
                     pline("%s убирает %s.", upstart(mpronounbuf),
                           doname(xobj));

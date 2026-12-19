@@ -1164,7 +1164,7 @@ status_enlightenment(int mode, int final)
     /* external troubles, more or less */
     if (Punished) {
         if (uball) {
-            Sprintf(buf, "прикованы к %s", ansimpleoname(uball));
+            Sprintf(buf, "прикованы к %s", ru_name_case(ansimpleoname(uball), BP_DAT));
         } else {
             impossible("Punished without uball?");
             Strcpy(buf, "наказаны");
@@ -2135,7 +2135,7 @@ youhiding(boolean via_enlghtmt, /* enlightenment line vs topl message */
             struct obj *o = svl.level.objects[u.ux][u.uy];
 
             if (o)
-                Sprintf(bp, " под %s", ansimpleoname(o));
+                Sprintf(bp, " под %s", ru_name_case(ansimpleoname(o), BP_INS));
         } else if (is_clinger(gy.youmonst.data) || Flying) {
             /* Flying: 'lurker above' hides on ceiling but doesn't cling */
             Sprintf(bp, " на %s", ceiling(u.ux, u.uy));

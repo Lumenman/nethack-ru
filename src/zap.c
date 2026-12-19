@@ -2241,7 +2241,7 @@ bhito(struct obj *obj, struct obj *otmp)
                        determination for Schroedinger's Cat here,
                        so just make probing be inconclusive for it */
                     You("не уверены, есть ли внутри %s %s или его труп.",
-                        the(xname(obj)),
+                        ru_name_case(the(xname(obj)), BP_GEN),
                         /* unfortunately, we can't tell whether rndmonnam()
                            picks a form which can't leave a corpse */
                         an(Hallucination ? rndmonnam((char *) 0) : "кот"));
@@ -2830,7 +2830,7 @@ zapyourself(struct obj *obj, boolean ordinary)
 
         if (BInvis && uarmc->otyp == MUMMY_WRAPPING) {
             /* A mummy wrapping absorbs it and protects you */
-            You_feel("довольно сильный зуд под %s.", yname(uarmc));
+            You_feel("довольно сильный зуд под %s.", ru_name_case(yname(uarmc), BP_INS));
             break;
         }
         incr_itimeout(&HInvis, rn1(15, 31));
