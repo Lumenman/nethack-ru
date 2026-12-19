@@ -2580,9 +2580,9 @@ retouch_object(
         /* hero can't handle this object, but didn't get touch_artifact()'s
            "<obj> evades your grasp|control" message; give an alternate one */
         if (obj->owornmask)
-            You_cant("больше обращаться с %s!", yname(obj));
+            You_cant("больше обращаться %s!", ru_prep_name("с", ru_name_case(yname(obj), BP_INS)));
         else
-            You_cant("обращаться с %s!", yname(obj));
+            You_cant("обращаться %s!", ru_prep_name("с", ru_name_case(yname(obj), BP_INS)));
         /* also inflict damage unless touch_artifact() already did so */
         if (!touch_blasted) {
             const char *what = killer_xname(obj);

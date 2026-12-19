@@ -3470,11 +3470,14 @@ obj_case(struct obj *obj, int cse)
             break;
     /* was 'i == SIZE(pg)': SIZE() of a pointer is 0, so a type without a
        paradigm read past the end of the table and could crash */
+    /* RU: else the general declension of item names; artifacts keep
+       xname(), arti_name_acc() tells by it that there is no paradigm */
     if (i == n)
-        return xname(obj);
+        return obj->oartifact ? xname(obj) : ru_name_case(xname(obj), cs);
     if (obj->quan != 1L && pg[i].p[cs])
         return pg[i].p[cs];
-    return pg[i].s[cs] ? pg[i].s[cs] : xname(obj);
+    return pg[i].s[cs] ? pg[i].s[cs]
+           : obj->oartifact ? xname(obj) : ru_name_case(xname(obj), cs);
 }
 
 const char *

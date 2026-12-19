@@ -292,7 +292,7 @@ attack_checks(
             else if ((obj = svl.level.objects[mtmp->mx][mtmp->my]) != 0)
                 pline("Подождите! Там %s прячется под %s!",
                       notseen ? something : (const char *) an(lmonbuf),
-                      doname(obj));
+                      ru_name_case(doname(obj), BP_INS));
             return TRUE;
         }
     }

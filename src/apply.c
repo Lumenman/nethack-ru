@@ -1319,21 +1319,21 @@ use_candelabrum(struct obj *obj)
     const char *s = (obj->spe != 1) ? "свечи" : "свеча";
 
     if (obj->lamplit) {
-        You("гасите %s.", s);
+        You("гасите %s.", (obj->spe != 1) ? "свечи" : "свечу");
         end_burn(obj, TRUE);
         return;
     }
     if (obj->spe <= 0) {
         struct obj *otmp;
 
-        pline("В %s нет %s.", xname(obj), s);
+        pline("%s нет свечей.", upstart(ru_prep_name("в", ru_name_case(xname(obj), BP_PREP))));
         /* only output tip if candles are in inventory */
         for (otmp = gi.invent; otmp; otmp = otmp->nobj)
             if (Is_candle(otmp))
                 break;
         if (otmp)
             pline("Чтобы прикрепить свечи, применяйте их вместо %s.",
-                  xname(obj));
+                  ru_name_case(xname(obj), BP_GEN));
         return;
     }
     if (Underwater) {
@@ -1348,7 +1348,8 @@ use_candelabrum(struct obj *obj)
         return;
     }
     if (obj->spe < 7) {
-        pline("В %s всего %d %s.", obj_case(obj, BP_PREP), obj->spe, s);
+        pline("В %s всего %d %s.", obj_case(obj, BP_PREP), obj->spe,
+              (obj->spe == 1) ? "свеча" : (obj->spe < 5) ? "свечи" : "свечей");
         if (!Blind)
             pline("%s.  %s светится тускло.",
                   obj->spe == 1 ? "Она горит" : "Они горят",
@@ -1382,6 +1383,19 @@ use_candelabrum(struct obj *obj)
     begin_burn(obj, FALSE);
 }
 
+/* RU: the candelabrum in "Прикрепить свечи к вашему канделябру?" */
+staticfn char *
+yname_dat(struct obj *obj)
+{
+    return ru_name_case(yname(obj), BP_DAT);
+}
+
+staticfn char *
+thesimpleoname_dat(struct obj *obj)
+{
+    return ru_name_case(thesimpleoname(obj), BP_DAT);
+}
+
 staticfn void
 use_candle(struct obj **optr)
 {
@@ -1411,7 +1425,8 @@ use_candle(struct obj **optr)
     if ((q = strstri(qbuf, " к\033")) != 0)
         Strcpy(q, " к ");
     /* last, format final "attach candles to candelabrum?" query */
-    if (y_n(safe_qbuf(qbuf, qbuf, "?", otmp, yname, thesimpleoname, "it"))
+    if (y_n(safe_qbuf(qbuf, qbuf, "?", otmp, yname_dat, thesimpleoname_dat,
+                      "нему"))
         == 'n') {
         use_lamp(obj);
         return;
@@ -1433,7 +1448,7 @@ use_candle(struct obj **optr)
             end_burn(obj, TRUE);
 
         You("прикрепляете %s%ld %s к %s.", !otmp->spe ? "" : "ещё ", obj->quan, s,
-            the(xname(otmp)));
+            ru_name_case(the(xname(otmp)), BP_DAT));
         if (!otmp->spe || otmp->age > obj->age)
             otmp->age = obj->age;
         otmp->spe += (int) obj->quan;
@@ -2435,7 +2450,7 @@ fig_transform(anything *arg, long timeout)
         if (mtmp->mundetected) {
             if (hides_under(mtmp->data) && mshelter) {
                 Sprintf(and_vanish, " и %s под %s",
-                        locomotion(mtmp->data, "заползает"), doname(mshelter));
+                        locomotion(mtmp->data, "заползает"), ru_name_case(doname(mshelter), BP_INS));
             } else if (mtmp->data->mlet == S_MIMIC
                        || mtmp->data->mlet == S_EEL) {
                 suppress_see = TRUE;
@@ -3046,7 +3061,7 @@ use_whip(struct obj *obj)
             }
             if (otmp && proficient) {
                 You("обматываете хлыст вокруг %s на %s.",
-                    an(singular(otmp, xname)), surface(u.ux, u.uy));
+                    ru_name_case(an(singular(otmp, xname)), BP_GEN), surface(u.ux, u.uy));
                 if (rnl(6) || pickup_object(otmp, 1L, TRUE) < 1)
                     pline1(msg_slipsfree);
                 return ECMD_TIME;
@@ -3161,7 +3176,7 @@ use_whip(struct obj *obj)
             } else
                 mon_hand = 0; /* lint suppression */
 
-            You("обматываете хлыст вокруг %s.", yname(otmp));
+            You("обматываете хлыст вокруг %s.", ru_name_case(yname(otmp), BP_GEN));
             if (gotit && mwelded(otmp)) {
                 pline("%s к %s %s%c",
                       (otmp->quan == 1L) ? "Он горит" : "Они горят", mhis(mtmp),
@@ -3637,7 +3652,7 @@ use_royal_jelly(struct obj **optr)
         return ECMD_CANCEL;
     }
 
-    You("размазываете королевское желе по %s.", yname(eobj));
+    You("размазываете королевское желе по %s.", ru_name_case(yname(eobj), BP_DAT));
     if (eobj->otyp != EGG) {
         pline1(nothing_happens);
         goto useup_jelly;

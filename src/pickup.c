@@ -1663,7 +1663,7 @@ carry_count(struct obj *obj,            /* object to pick up... */
         /* some message will be given */
         Strcpy(obj_nambuf, doname(obj));
         if (container) {
-            Sprintf(where, "в %s", the(xname(container)));
+            Sprintf(where, "%s", ru_prep_name("в", ru_name_case(the(xname(container)), BP_PREP)));
             verb = "нести";
         } else {
             Strcpy(where, "здесь");

@@ -4312,7 +4312,7 @@ dofiretrap(
 
     if ((box && !carried(box)) ? is_pool(box->ox, box->oy) : Underwater) {
         pline("Каскад парящих пузырей вырывается из %s!",
-              the(box ? xname(box) : surface(u.ux, u.uy)));
+              box ? ru_name_case(xname(box), BP_GEN) : surface_gen(u.ux, u.uy));
         if (Fire_resistance)
             You("невредимы.");
         else
@@ -4592,7 +4592,7 @@ fire_damage(
             return FALSE;
         if (obj->otyp == SPE_BOOK_OF_THE_DEAD) {
             if (in_sight)
-                pline("Дым поднимается из %s.", the(xname(obj)));
+                pline("Дым поднимается из %s.", ru_name_case(the(xname(obj)), BP_GEN));
             return FALSE;
         }
         dindx = (obj->oclass == SCROLL_CLASS) ? 3 : 4;
@@ -4814,7 +4814,7 @@ water_damage(
         if (!rn2(2)) {
             obj->greased = 0;
             if (in_invent) {
-                pline("Жир на %s смывается.", yname(obj));
+                pline("Жир на %s смывается.", ru_name_case(yname(obj), BP_PREP));
                 described = TRUE; /* used to modify potion feedback */
                 update_inventory();
             }
@@ -4877,7 +4877,7 @@ water_damage(
             if (get_obj_location(obj, &ox, &oy, CONTAINED_TOO | BURIED_TOO))
                 obj->ox = ox, obj->oy = oy;
             if (isok(ox, oy) && cansee(ox, oy))
-                pline("Пар поднимается из %s.", the(xname(obj)));
+                pline("Пар поднимается из %s.", ru_name_case(the(xname(obj)), BP_GEN));
             return 0;
         } else if (otyp == SPE_BLANK_PAPER) {
             return 0;
@@ -6492,7 +6492,7 @@ chest_trap(
         case 19:
         case 18:
         case 17:
-            pline("Облако ядовитого газа валит из %s.", the(xname(obj)));
+            pline("Облако ядовитого газа валит из %s.", ru_name_case(the(xname(obj)), BP_GEN));
             if (rn2(3))
                 poisoned("облако ядовитого газа", A_STR, "облака ядовитого газа", 15,
                          FALSE);
@@ -6551,7 +6551,7 @@ chest_trap(
         case 0:
             pline("Облако %s газа валит из %s.",
                   Blind ? ROLL_FROM(blindgas) : ru_color(rndcolor(), 'm', BP_GEN),
-                  the(xname(obj)));
+                  ru_name_case(the(xname(obj)), BP_GEN));
             if (!Stunned) {
                 if (Hallucination)
                     pline("Какое классное ощущение!");

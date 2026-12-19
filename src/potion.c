@@ -816,7 +816,7 @@ peffect_invisibility(struct obj *otmp)
 
     /* spell cannot penetrate mummy wrapping */
     if (is_spell && BInvis && uarmc->otyp == MUMMY_WRAPPING) {
-        You_feel("довольно сильный зуд под %s.", yname(uarmc));
+        You_feel("довольно сильный зуд под %s.", ru_name_case(yname(uarmc), BP_INS));
         return;
     }
     if (Invis || Blind || BInvis) {
@@ -2620,10 +2620,10 @@ potion_dip(struct obj *obj, struct obj *potion)
             char buf[BUFSZ];
 
             if (potion->quan > 1L)
-                Sprintf(buf, "ќдна из %s", the(xname(potion)));
+                Sprintf(buf, "ќдно из %s", ru_name_case(the(xname(potion)), BP_GEN));
             else
                 Strcpy(buf, The(xname(potion)));
-            pline("%s образует покрытие на %s.", buf, the(xname(obj)));
+            pline("%s образует покрытие на %s.", buf, ru_name_case(the(xname(obj)), BP_PREP));
             obj->opoisoned = TRUE;
             poof(potion);
             return ECMD_TIME;
@@ -2631,7 +2631,7 @@ potion_dip(struct obj *obj, struct obj *potion)
                    && (potion->otyp == POT_HEALING
                        || potion->otyp == POT_EXTRA_HEALING
                        || potion->otyp == POT_FULL_HEALING)) {
-            pline("ѕокрытие исчезает с %s.", the(xname(obj)));
+            pline("ѕокрытие исчезает %s.", ru_prep_name("с", ru_name_case(the(xname(obj)), BP_GEN)));
             obj->opoisoned = 0;
             poof(potion);
             return ECMD_TIME;
