@@ -266,7 +266,7 @@ expels(
     disp.botl = TRUE;
     if (message) {
         if (digests(mdat)) {
-            You("извергает обратно!");
+            pline("Вас извергают обратно!");
         } else if (enfolds(mdat)) {
             pline_mon(mtmp, "%s разворачивается, и вы освобождаетесь!", Monnam(mtmp));
         } else {

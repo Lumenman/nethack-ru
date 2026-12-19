@@ -5477,7 +5477,8 @@ newcham(
         } else { /* saw/sensed it before, still see/sense it now */
             pline_mon(mtmp, "%s превращается в %s!", oldname,
                       /* "a <monster type>" even if it has a name assigned */
-                      noname_monnam(mtmp, ARTICLE_A));
+                      monnam_case(noname_monnam(mtmp, ARTICLE_A), mtmp,
+                                  BP_ACC));
         }
     }
 

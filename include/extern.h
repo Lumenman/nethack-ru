@@ -737,6 +737,7 @@ extern const char *obj_pmname(struct obj *) NONNULLARG1;
 extern const char *mon_gen_nom(const char *, int);
 extern const char *mon_gen(struct monst *, int) NONNULLARG1;
 extern char *mon_nam_case(struct monst *, int) NONNULLARG1;
+extern char *monnam_case(char *, struct monst *, int) NONNULLARG12;
 extern char *m_monnam_case(struct monst *, int) NONNULLARG1;
 extern char *y_monnam_case(struct monst *, int) NONNULLARG1;
 extern char *l_monnam_case(struct monst *, boolean, int) NONNULLARG1;

@@ -2688,7 +2688,7 @@ carrying_too_much(void)
                         : (u.uhp < 10 && u.uhp != u.uhpmax))))
         && !Is_airlevel(&u.uz)) {
         if (wtcap < OVERLOADED) {
-            You("не хватает сил, чтобы двигаться.");
+            pline("Вам не хватает сил, чтобы двигаться.");
             exercise(A_CON, FALSE);
         } else
             You("падаете под тяжестью груза.");
@@ -4302,7 +4302,7 @@ maybe_wail(void)
     } else {
         Soundeffect(se_wailing_of_the_banshee, 75);
         You_hear(u.uhp == 1 ? "завывания Банши..."
-                            : "вой КwnAnwn...");
+                            : "вой Псов Аннуна...");
     }
 }
 
