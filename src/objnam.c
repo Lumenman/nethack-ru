@@ -2881,14 +2881,78 @@ otense(struct obj *otmp, const char *verb)
      * if the result of xname(otmp) would be plural.  Don't bother
      * recomputing xname(otmp) at this time.
      */
+    if (*verb & 0x80) { /* RU: "светитс€" -> "свет€тс€", also for one
+                           item with no singular: "перчатки свет€тс€" */
+        /* the names with no singular: перчатки, ботинки, линзы, брызги */
+        if (is_plural(otmp) || pair_of(otmp) || otmp->oclass == VENOM_CLASS)
+            return ru_verb_plural(verb);
+    }
     if (!is_plural(otmp))
         return vtense((char *) 0, verb);
-    if (*verb & 0x80) /* RU: "светитс€" -> "свет€тс€" */
+    if (*verb & 0x80)
         return ru_verb_plural(verb);
 
     buf = nextobuf();
     Strcpy(buf, verb);
     return buf;
+}
+
+/* RU: third person singular of a Russian present-tense verb phrase, the
+   reverse of ru_verb_plural(): "чешутс€" -> "чешетс€", "свет€тс€" ->
+   "светитс€"; a singular verb is returned unchanged */
+char *
+ru_verb_singular(const char *verb)
+{
+    static const char *const irreg[][2] = {
+        { "могут", "может" }, { "хот€т", "хочет" }, { "бегут", "бежит" },
+    };
+    char *buf = nextobuf(), *w, *e;
+    int i;
+
+    copynchars(buf, verb, BUFSZ - 1); /* "ют" -> "ет" never grows */
+    w = strrchr(buf, ' ');
+    w = w ? w + 1 : buf;
+    for (i = 0; i < SIZE(irreg); i++)
+        if (!strcmp(w, irreg[i][0])) {
+            Strcpy(w, irreg[i][1]);
+            return buf;
+        }
+    e = eos(w);
+    if (e - w >= 5 && !strcmp(e - 2, "с€"))
+        e -= 2; /* inflect before reflexive "с€" */
+    if (e - w < 4)
+        return buf;
+    if (!strncmp(e - 2, "ют", 2) || !strncmp(e - 2, "ут", 2))
+        memcpy(e - 2, "ет", 2);
+    else if (!strncmp(e - 2, "€т", 2) || !strncmp(e - 2, "ат", 2))
+        memcpy(e - 2, "ит", 2);
+    return buf;
+}
+
+/* RU: does a Russian subject (an item or body part name in the
+   nominative) take a plural verb: "свитки", "кожаные перчатки", "глаза",
+   "3 стрелы"; but "21 стрела", "чешу€ дракона" */
+boolean
+ru_subj_plural(const char *subj)
+{
+    const struct ru_num_name *e;
+    const char *h;
+    size_t l;
+    long n;
+
+    while (*subj == ' ')
+        subj++;
+    if (digit(*subj)) {
+        n = atol(subj) % 100L;
+        return !(n % 10L == 1L && n != 11L);
+    }
+    if (!(h = ru_head(subj, &l)) || !l)
+        return FALSE;
+    if ((e = ru_num_lookup(h, l)) != 0)
+        return (e->gend == 'p' || e->gend == 'P');
+    if (ru_num_lookup_pl(h, l) || ru_bp_plural(h, l))
+        return TRUE;
+    return !!strchr("ыи", h[l - 1]);
 }
 
 /* RU: third person plural of a Russian present-tense verb phrase; the last
@@ -3174,9 +3238,15 @@ vtense(const char *subj, const char *verb)
     const char *sp, *spot;
     const char *const *spec;
 
-    /* Russian verbs arrive already inflected by their callers */
-    if (*verb & 0x80)
-        return strcpy(buf, verb);
+    /* RU: a Russian verb (either number) is made to agree with a Russian
+       subject: "свитки меркнут", "глаз чешетс€"; without one it stays */
+    if (*verb & 0x80) {
+        if (!subj || !*subj)
+            return strcpy(buf, verb);
+        releaseobuf(buf);
+        return ru_subj_plural(subj) ? ru_verb_plural(verb)
+                                    : ru_verb_singular(verb);
+    }
 
     /*
      * verb is given in plural (without trailing s).  Return as input
