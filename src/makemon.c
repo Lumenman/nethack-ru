@@ -2123,30 +2123,21 @@ grow_up(struct monst *mtmp, struct monst *victim)
         if (svm.mvitals[newtype].mvflags & G_GENOD) { /* allow G_EXTINCT */
             if (canspotmon(mtmp))
                 pline("Когда %s вырастает в %s, %s %s!", mon_nam(mtmp),
-                      an(pmname(ptr, Mgender(mtmp))), mhe(mtmp),
-                      nonliving(ptr) ? "expires" : "dies");
+                      mon_gen_nom(pmname(ptr, Mgender(mtmp)), BP_ACC),
+                      mhe(mtmp), nonliving(ptr) ? "распадается" : "умирает");
             set_mon_data(mtmp, ptr); /* keep svm.mvitals[] accurate */
             mondied(mtmp);
             return (struct permonst *) 0;
         } else if (canspotmon(mtmp)) {
-            char buf[BUFSZ];
-
-            /* 3.6.1:
-             * Temporary (?) hack to fix growing into opposite gender.
-             */
-            Sprintf(buf, "%s%s",
-                    /* deal with female gnome becoming a gnome lord */
-                    (mtmp->female && !fem) ? "male "
-                        /* or a male gnome becoming a gnome lady
-                           (can't happen with 3.6.0 mons[], but perhaps
-                           slightly less sexist if prepared for it...) */
-                      : (fem && !mtmp->female) ? "female " : "",
-                    pmname(ptr, fem));
+            /* RU: the Russian name already shows the gender (no "male "/
+               "female "): "становится гномом-лордом", "вырастает в
+               домашнего кота" */
             pline_mon(mtmp, "%s %s %s.", YMonnam(mtmp),
-                      (fem != mtmp->female) ? "changes into"
-                                            : humanoid(ptr) ? "becomes"
-                                                            : "grows up into",
-                      an(buf));
+                      (fem != mtmp->female) ? "превращается в"
+                      : humanoid(ptr) ? "становится" : "вырастает в",
+                      mon_gen_nom(pmname(ptr, fem),
+                                  (humanoid(ptr) && fem == mtmp->female)
+                                      ? BP_INS : BP_ACC));
         }
         set_mon_data(mtmp, ptr);
         if (mtmp->cham == oldtype && is_shapeshifter(ptr))

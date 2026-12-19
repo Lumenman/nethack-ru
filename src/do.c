@@ -880,7 +880,7 @@ engulfer_digests_food(struct obj *obj)
             could_slime = TRUE;
         }
         /* see or feel the effect */
-        pline("%s мгновенно переваривается!", Tobjnam(obj, "are"));
+        pline("%s мгновенно!", Tobjnam(obj, "переваривается"));
 
         if (could_poly || could_slime) {
             (void) newcham(u.ustuck, could_slime ? &mons[PM_GREEN_SLIME] : 0,

@@ -1712,9 +1712,9 @@ seffect_taming(struct obj **sobjp)
         pline("Ничего интересного %s.",
               !candidates ? "не происходит" : "кажется, не происходит");
     } else {
-        pline("Округа %s становится %sдружелюбнее.",
-                  vis_results ? "is" : "seems",
-                  (results < 0) ? "un" : "");
+        pline("Округа%s становится %s.",
+                  vis_results ? "" : ", кажется,",
+                  (results < 0) ? "враждебнее" : "дружелюбнее");
         if (vis_results > 0)
             gk.known = TRUE;
     }

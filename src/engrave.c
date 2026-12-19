@@ -856,8 +856,8 @@ doengrave_sfx_item(struct _doengrave_ctx *de)
                 pline("%s может лишь поцарапать %s.",
                       Yname2(de->otmp), surface(u.ux, u.uy));
             else if ((int) de->otmp->spe <= -3)
-                pline("%s слишком тупой для гравировки.",
-                      Yobjnam2(de->otmp, "are"));
+                pline("%s слишком туп%s для гравировки.",
+                      Yobjnam2(de->otmp, (char *) 0), ru_obj_end(de->otmp));
             else
                 de->type = ENGRAVE;
         }

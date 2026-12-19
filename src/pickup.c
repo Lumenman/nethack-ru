@@ -2592,7 +2592,8 @@ in_container(struct obj *obj)
         pline("%s не может быть заключён в такие одежды.", The(xname(obj)));
         return 0;
     } else if (obj->otyp == LEASH && obj->leashmon != 0) {
-        pline("%s прикреплён к вашему питомцу.", Tobjnam(obj, "are"));
+        pline("%s прикреплён%s к вашему питомцу.", Tobjnam(obj, (char *) 0),
+              ru_obj_end(obj));
         return 0;
     } else if (obj == uwep) {
         if (welded(obj)) {
@@ -3003,7 +3004,7 @@ use_container(
             update_inventory();
     }
     if (obj->olocked) {
-        pline("%s заперто.", Tobjnam(obj, "are"));
+        pline("%s заперт%s.", Tobjnam(obj, (char *) 0), ru_obj_end(obj));
         if (held)
             You("нужно положить его, чтобы открыть.");
         return ECMD_OK;
