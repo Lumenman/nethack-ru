@@ -859,6 +859,7 @@ x_monnam(
     boolean name_at_start, has_adjectives, insertbuf2,
             mappear_as_mon = (M_AP_TYPE(mtmp) == M_AP_MONSTER);
     char *bp, buf2[BUFSZ];
+    char *hname = (char *) 0, hcode = '\0', ng; /* RU: see below */
 
     if (mtmp == &gy.youmonst)
         return strcpy(buf, "вы"); /* ignore article, "invisible", &c */
@@ -955,11 +956,18 @@ x_monnam(
         return buf;
     }
 
+    /* RU: a hallucinatory name is picked first, so that "ваш" and
+       "невидимый" agree with it: "ваша орфографическа€ пчела" */
+    if (do_hallu)
+        hname = rndmonnam(&hcode);
+    ng = mon_name_gender(do_hallu ? hname : mon_pmname(mtmp));
+
     /* Put the adjectives in the buffer */
     if (adjective)
         Strcat(strcat(buf, adjective), " ");
     if (do_invis)
-        Strcat(buf, ru_gender_adj(mtmp, "невидимый ", "невидима€ "));
+        Strcat(buf, (ng == 'f') ? "невидима€ " : (ng == 'n') ? "невидимое "
+                                                          : "невидимый ");
     if (do_saddle && (mtmp->misc_worn_check & W_SADDLE) && !Blind
         && !Hallucination)
         Strcat(buf, ru_gender_adj(mtmp, "осЄдланный ", "осЄдланна€ "));
@@ -968,11 +976,8 @@ x_monnam(
     /* Put the actual monster name or type into the buffer now.
        Remember whether the buffer starts with a personal name. */
     if (do_hallu) {
-        char rnamecode;
-        char *rname = rndmonnam(&rnamecode);
-
-        Strcat(buf, rname);
-        name_at_start = bogon_is_pname(rnamecode);
+        Strcat(buf, hname);
+        name_at_start = bogon_is_pname(hcode);
     } else if (do_name && has_mgivenname(mtmp)) {
         char *name = MGIVENNAME(mtmp);
 
@@ -1030,7 +1035,7 @@ x_monnam(
     buf2[0] = '\0'; /* lint suppression */
     switch (article) {
     case ARTICLE_YOUR:
-        Strcpy(buf2, ru_gender_adj(mtmp, "ваш ", "ваша "));
+        Strcpy(buf2, (ng == 'f') ? "ваша " : (ng == 'n') ? "ваше " : "ваш ");
         break;
     case ARTICLE_THE:
         Strcpy(buf2, "");
@@ -1665,7 +1670,9 @@ mon_gen_nom(const char *nom, int cse)
     if (i == SIZE(mon_paradigms))
         return nom;
     if (plural)
-        return pg[i].p[mon_pl_slot[cs]] ? pg[i].p[mon_pl_slot[cs]] : nom;
+        return pg[i].p[mon_pl_slot[cs]] ? pg[i].p[mon_pl_slot[cs]]
+               : pg[i].s[cs] ? pg[i].s[cs] /* a personal name: "«игмундом" */
+               : nom;
     return pg[i].s[cs] ? pg[i].s[cs] : nom;
 }
 
@@ -1825,6 +1832,7 @@ ru_adj_case(char *out, const char *w, size_t l, int cse, boolean anim)
         { "ий", { "ий", "его", "ему", "", "им", "ем" } },
         { "а€", { "а€", "ой", "ой", "ую", "ой", "ой" } },
         { "€€", { "€€", "ей", "ей", "юю", "ей", "ей" } },
+        { "ое", { "ое", "ого", "ому", "ое", "ым", "ом" } },
     };
     int i, cs = cse & BP_CASE_MASK;
     const char *end;
@@ -1833,6 +1841,12 @@ ru_adj_case(char *out, const char *w, size_t l, int cse, boolean anim)
         static const char *const v[6] = { "ваш", "вашего", "вашему", "",
                                           "вашим", "вашем" };
         Strcpy(out, cs == BP_ACC ? (anim ? v[1] : v[0]) : v[cs]);
+        return;
+    }
+    if (l == 4 && !strncmp(w, "ваше", 4)) {
+        static const char *const v[6] = { "ваше", "вашего", "вашему", "ваше",
+                                          "вашим", "вашем" };
+        Strcpy(out, v[cs]);
         return;
     }
     if (l == 4 && !strncmp(w, "ваша", 4)) {
@@ -1853,7 +1867,8 @@ ru_adj_case(char *out, const char *w, size_t l, int cse, boolean anim)
                                                  || (cs == BP_ACC && anim)))
             end = (cs == BP_DAT) ? "ому" : (cs == BP_PREP) ? "ом" : "ого";
         /* "-ша€"/"-жа€" stay hard in the feminine; "большой" ins "им" */
-        if ((i == 1 || i == 0) && cs == BP_INS && strchr("гкхжшчщ", w[l - 3]))
+        if ((i == 1 || i == 0 || i == 5) && cs == BP_INS
+            && strchr("гкхжшчщ", w[l - 3]))
             end = "им";
         Sprintf(out, "%.*s%s", (int) (l - 2), w, end);
         return;

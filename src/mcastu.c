@@ -675,8 +675,8 @@ mcast_insects(struct monst *mtmp)
     /* not canspotmon() which includes unseen things sensed via warning */
     seecaster = canseemon(mtmp) || tp_sensemon(mtmp) || Detect_monsters;
     what = (let == S_SNAKE) ? "змей" : "насекомых";
-    if (Hallucination)
-        what = makeplural(bogusmon(whatbuf, (char *) 0));
+    if (Hallucination) /* RU: "призывает гигантских креветок" */
+        what = mon_gen_nom(bogusmon(whatbuf, (char *) 0), BP_GEN | BP_PLURAL);
 
     fmt = 0;
     if (!seecaster) {
@@ -686,7 +686,8 @@ mcast_insects(struct monst *mtmp)
             You_hear("кого-то, призывающего %s.", what);
         } else {
             boolean one = (newseen == oldseen + 1);
-            const char *arg = Hallucination ? what
+            const char *arg = Hallucination
+                                  ? mon_gen_nom(whatbuf, BP_NOM | BP_PLURAL)
                               : (let == S_SNAKE) ? (one ? "змея" : "змеи")
                                 : (one ? "насекомое" : "насекомые");
 

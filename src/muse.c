@@ -82,11 +82,15 @@ precheck(struct monst *mon, struct obj *obj)
                         pline1(empty);
                 } else {
                     if (vis) {
+                        const char *what = Hallucination ? rndmonnam(NULL)
+                                                         : "призрак";
+                        char g = mon_name_gender(what);
+
                         pline(
-                            "Когда %s открывает бутылку, появляется огромный %s!",
+                            "Когда %s открывает бутылку, появляется огромн%s %s!",
                               mon_nam(mon),
-                              Hallucination ? rndmonnam(NULL)
-                                            : (const char *) "призрак");
+                              (g == 'f') ? "ая" : (g == 'n') ? "ое" : "ый",
+                              what);
                         pline("%s до смерти напуган,"
                               " и не может двигаться.",
                               Monnam(mon));

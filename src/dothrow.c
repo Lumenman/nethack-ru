@@ -2453,10 +2453,14 @@ release_camera_demon(struct obj *obj, coordxy x, coordxy y)
     if (!rn2(3)
         && (mtmp = makemon(&mons[rn2(3) ? PM_HOMUNCULUS : PM_IMP], x, y,
                            MM_NOMSG)) != 0) {
-        if (canspotmon(mtmp))
-            pline("%s отпущен!", Hallucination
-                                         ? An(rndmonnam(NULL))
-                                         : "демон, рисующий картины");
+        if (canspotmon(mtmp)) {
+            const char *what = Hallucination ? rndmonnam(NULL)
+                                             : "демон, рисующий картины";
+            char g = mon_name_gender(what);
+
+            pline("%s отпущен%s!", An(what),
+                  (g == 'f') ? "а" : (g == 'n') ? "о" : "");
+        }
         mtmp->mpeaceful = !obj->cursed;
         set_malign(mtmp);
     }

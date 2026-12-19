@@ -1,5 +1,6 @@
 """Generate include/moncase_ru.h: case forms of Russian monster names that
-src/do_name.c mon_paradigms[] does not list by hand.  Nouns come from
+src/do_name.c mon_paradigms[] does not list by hand, and of the
+hallucinatory names in dat/bogusmon.txt.  Nouns come from
 pymorphy3 when it knows the word, otherwise from ending rules; adjectives
 always from ending rules.
     python -X utf8 tools/gen_moncase.py [--review]"""
@@ -15,9 +16,20 @@ INDECL = {'леди', 'хай', 'зомби', 'Сато'}
 ANIM = {'скелет', 'оракул', 'Мор', 'Голод', 'жучок'}  # monsters, though inanimate words
 COMMON = {'убийца'}  # nouns of common gender
 NOT_ADJ = {'титанотерий', 'балухитерий', 'Пелий'}  # nouns ending like adjectives
-KEEP_TAIL = {'Мордора', 'Йендора', 'Воров', 'Хухетотла'}
+KEEP_TAIL = {'Мордора', 'Йендора', 'Воров', 'Хухетотла', 'Траала', 'Ада', 'Йизарда'}
+ADV = {'диагонально', 'более', 'оооооооооооооочень'}  # modifiers that stay
+FORCE_ANIM = False  # hallucinatory names: every one is a creature
 # nouns pymorphy gets wrong: gender, animate, 6 singular, 6 plural forms
 NOUNS = {
+    'мех': ('masc', True, 'мех меха меху меха мехом мехе',
+            'мехи мехов мехам мехов мехами мехах'),
+    'жёлудь': ('masc', True, 'жёлудь желудя желудю желудя желудем желуде',
+               'жёлуди желудей желудям желудей желудями желудях'),
+    'тофуиндейка': ('femn', True, 'тофуиндейка тофуиндейки тофуиндейке тофуиндейку тофуиндейкой тофуиндейке',
+                    'тофуиндейки тофуиндеек тофуиндейкам тофуиндеек тофуиндейками тофуиндейках'),
+    'квагга': ('femn', True, 'квагга квагги квагге кваггу кваггой квагге',
+               'квагги квагг кваггам квагг кваггами кваггах'),
+    'гризли': ('masc', True, ' '.join(['гризли'] * 6), ' '.join(['гризли'] * 6)),
     'элементаль': ('masc', True,
                    'элементаль элементаля элементалю элементаля элементалем элементале',
                    'элементали элементалей элементалям элементалей элементалями элементалях'),
@@ -30,6 +42,48 @@ WHOLE = {
     'Двацветок': 'Двацветок|Двацветка|Двацветку|Двацветка|Двацветком|Двацветке',
     'шаман Карнов': 'шаман Карнов|шамана Карнова|шаману Карнову|шамана Карнова|шаманом Карновым|шамане Карнове',
     'Асикага Такаудзи': '|'.join(['Асикага Такаудзи'] * 6),
+    # hallucinatory names
+    'Одри II': '|'.join(['Одри II'] * 6),
+    'КОБОЛ': '|'.join(['КОБОЛ'] * 6),
+    'Эль Пойо Дьябло': '|'.join(['Эль Пойо Дьябло'] * 6),
+    'Ворон Т. Робот': 'Ворон Т. Робот|Ворона Т. Робота|Ворону Т. Роботу|Ворона Т. Робота|'
+                      'Вороном Т. Роботом|Вороне Т. Роботе',
+    'жучок-2000': 'жучок-2000|жучка-2000|жучку-2000|жучка-2000|жучком-2000|жучке-2000',
+    'лягушачий принц': 'лягушачий принц|лягушачьего принца|лягушачьему принцу|'
+                       'лягушачьего принца|лягушачьим принцем|лягушачьем принце',
+    'третий глаз': 'третий глаз|третьего глаза|третьему глазу|третьего глаза|'
+                   'третьим глазом|третьем глазе',
+    'лягушачье облако': 'лягушачье облако|лягушачьего облака|лягушачьему облаку|'
+                        'лягушачье облако|лягушачьим облаком|лягушачьем облаке',
+    'венерина мухоловка': 'венерина мухоловка|венериной мухоловки|венериной мухоловке|'
+                          'венерину мухоловку|венериной мухоловкой|венериной мухоловке',
+    'ползающие монеты': 'ползающие монеты|ползающих монет|ползающим монетам|'
+                        'ползающих монет|ползающими монетами|ползающих монетах',
+    'оркус космический': 'оркус космический|оркуса космического|оркусу космическому|'
+                         'оркуса космического|оркусом космическим|оркусе космическом',
+    'адская гончая-каламбур': 'адская гончая-каламбур|адской гончей-каламбура|'
+                              'адской гончей-каламбуру|адскую гончую-каламбура|'
+                              'адской гончей-каламбуром|адской гончей-каламбуре',
+}
+# plural forms (6, accusative unused) of WHOLE names that are not unique
+WHOLE_PL = {
+    'Одри II': '|'.join(['Одри II'] * 6),
+    'КОБОЛ': '|'.join(['КОБОЛ'] * 6),
+    'жучок-2000': 'жучки-2000|жучков-2000|жучкам-2000||жучками-2000|жучках-2000',
+    'лягушачий принц': 'лягушачьи принцы|лягушачьих принцев|лягушачьим принцам||'
+                       'лягушачьими принцами|лягушачьих принцах',
+    'третий глаз': 'третьи глаза|третьих глаз|третьим глазам||третьими глазами|третьих глазах',
+    'лягушачье облако': 'лягушачьи облака|лягушачьих облаков|лягушачьим облакам||'
+                        'лягушачьими облаками|лягушачьих облаках',
+    'венерина мухоловка': 'венерины мухоловки|венериных мухоловок|венериным мухоловкам||'
+                          'венериными мухоловками|венериных мухоловках',
+    'ползающие монеты': 'ползающие монеты|ползающих монет|ползающим монетам||'
+                        'ползающими монетами|ползающих монетах',
+    'оркус космический': 'оркусы космические|оркусов космических|оркусам космическим||'
+                         'оркусами космическими|оркусах космических',
+    'адская гончая-каламбур': 'адские гончие-каламбуры|адских гончих-каламбуров|'
+                              'адским гончим-каламбурам||адскими гончими-каламбурами|'
+                              'адских гончих-каламбурах',
 }
 
 # adjective endings: type -> gender -> 6 cases ('-': accusative by animacy)
@@ -135,7 +189,7 @@ def noun_info(w):
         return NOUNS[w.lower()][0], NOUNS[w.lower()][1]
     p = known_noun(w)
     if p:
-        return p.tag.gender or 'masc', 'anim' in p.tag or w in ANIM
+        return p.tag.gender or 'masc', 'anim' in p.tag or w in ANIM or FORCE_ANIM
     return ('femn' if w[-1] in 'ая' else 'masc'), True
 
 
@@ -174,7 +228,10 @@ def head_form(w, num, ci, g, anim):
 
 def phrase(name, num, ci):
     ws = name.split(' ')
-    h = next((i for i, w in enumerate(ws) if not is_adj(w.split('-')[0])), None)
+    # "котёнко-ищущий" is an adjective, "эльф-знатный" a noun
+    h = next((i for i, w in enumerate(ws)
+              if w not in ADV and not is_adj(w.split('-')[0])
+              and not (is_adj(w.split('-')[-1]) and w.split('-')[0][-1] in 'ое')), None)
     if h is None:  # substantivized adjective: "Тёмный", "ловчий"
         return ' '.join(adj_form(w, 'm', num, ci, True) for w in ws)
     g, anim = noun_info(ws[h].split('-')[0])
@@ -182,7 +239,7 @@ def phrase(name, num, ci):
     res = []
     for i, w in enumerate(ws):
         if i < h:
-            res.append(adj_form(w, gk, num, ci, anim))
+            res.append(w if w in ADV else adj_form(w, gk, num, ci, anim))
         elif i == h:
             res.append(head_form(w, num, ci, g, anim))
         elif w[0].isupper() and w not in KEEP_TAIL:
@@ -208,22 +265,35 @@ def main():
         for n in re.findall(r'"([^"]+)"', m.group(1)):
             if n not in seen:
                 seen.add(n)
-                names.append((n, uniq))
+                names.append((n, uniq, False))
+    # hallucinatory names: "+Дадли" (personal: no plural), "гигантская креветка"
+    for line in rd('dat/bogusmon.txt').splitlines():
+        line = line.strip()
+        if not line or line[0] == '#':
+            continue
+        personal = line[0] in '+-='
+        n = line[1:] if line[0] in '+-=_|' else line
+        if n not in seen:
+            seen.add(n)
+            names.append((n, personal, True))
     have = set(re.findall(r'\{ "([^"]+)",\r?\n\s+\{', rd('src/do_name.c')))
     out = ['/* moncase_ru.h: case forms of monster names, entries of',
            ' * mon_paradigms[] in do_name.c beyond the hand-written ones.',
            ' * Generated by tools/gen_moncase.py (pymorphy3); do not edit.  CP1251. */']
     n_out = 0
-    for n, uniq in names:
+    global FORCE_ANIM
+    for n, uniq, bogus in names:
         if n in have:
             continue
+        FORCE_ANIM = bogus
         n_out += 1
         s = WHOLE[n].split('|') if n in WHOLE else [phrase(n, 'sing', i) for i in range(6)]
         s[0] = n
         if uniq:
             p = ['NULL'] * 6
         else:
-            p = ['"%s"' % phrase(n, 'plur', i) for i in range(6)]
+            p = (['"%s"' % x for x in WHOLE_PL[n].split('|')] if n in WHOLE_PL
+                 else ['"%s"' % phrase(n, 'plur', i) for i in range(6)])
             p[3] = 'NULL'
         if '--review' in sys.argv:
             print(' | '.join(s), '||', ' | '.join(x.strip('"') for x in p if x != 'NULL'))

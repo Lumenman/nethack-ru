@@ -1583,7 +1583,7 @@ consume_tin(const char *mesg)
         which = 0; /* 0=>plural, 1=>as-is, 2=>"the" prefix */
         if ((mnum == PM_COCKATRICE || mnum == PM_CHICKATRICE)
             && (Stone_resistance || Hallucination)) {
-            what = "chicken";
+            what = "курица";
             which = 1; /* suppress pluralization */
         } else if (Hallucination) {
             what = rndmonnam(NULL);
@@ -1594,10 +1594,9 @@ consume_tin(const char *mesg)
             else if (type_is_pname(&mons[mnum]))
                 which = 1;
         }
-        if (which == 0)
-            what = makeplural(what);
-        else if (which == 2)
-            what = the(what);
+        /* RU: "пахнет гномами", "курицей": instrumental, plural unless
+           it is one creature */
+        what = mon_gen_nom(what, BP_INS | ((which == 0) ? BP_PLURAL : 0));
 
         if (!always_eat) {
             pline("От неё пахнет %s.", what);
@@ -1617,7 +1616,31 @@ consume_tin(const char *mesg)
         /* in case stop_occupation() was called on previous meal */
         svc.context.victual = zero_victual; /* victual.piece = 0, .o_id = 0 */
 
-        You("съесть %s %s.", tintxts[r].txt, mons[mnum].pmnames[NEUTRAL]);
+        {
+            /* RU: "суп из гнома", "пюре из гнома", "протухшее мясо гнома",
+               "мясо гнома по-французски" */
+            const char *tt = tintxts[r].txt,
+                       *gen = mon_gen_nom(mons[mnum].pmnames[NEUTRAL], BP_GEN);
+            size_t tl = strlen(tt);
+            char adj[BUFSZ], *e;
+
+            copynchars(adj, tt, BUFSZ - 1);
+            if (!(e = strchr(adj, ' ')))
+                e = eos(adj); /* end of the first word */
+            if (tl > 3 && !strcmp(tt + tl - 3, " из"))
+                You("съедаете %s %s.", tt, gen);
+            else if (!strcmp(tt, "пюре"))
+                You("съедаете пюре из %s.", gen);
+            else if (e - adj > 4 && !strncmp(e - 2, "ая", 2)) {
+                /* "сушеная" -> "сушеное", "протухшая" -> "протухшее" */
+                memcpy(e - 2, strchr("жшчщ", e[-3]) ? "ее" : "ое", 2);
+                You("съедаете %s мясо %s.", adj, gen);
+            } else if (*tt) {
+                You("съедаете мясо %s %s.", gen, tt);
+            } else {
+                You("съедаете мясо %s.", gen);
+            }
+        }
 
         eating_conducts(&mons[mnum]);
 
