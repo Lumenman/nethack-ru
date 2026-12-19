@@ -2877,8 +2877,14 @@ observe_quantum_cat(struct obj *box, boolean makecat, boolean givemsg)
     } else {
         box->spe = 0; /* now an ordinary box (with a cat corpse inside) */
         if (givemsg)
-            pline("%s внутри коробки мёртв!",
-                  Hallucination ? The(rndmonnam((char *) 0)) : "Домашний кот");
+        {
+            const char *what = Hallucination ? rndmonnam((char *) 0)
+                                             : "домашний кот";
+            char g = mon_name_gender(what);
+
+            pline("%s внутри коробки %s!", The(what),
+                  (g == 'f') ? "мертва" : (g == 'n') ? "мертво" : "мёртв");
+        }
         if (deadcat) {
             /* set_corpsenm() will start the rot timer that was removed
                when makemon() created SchroedingersBox; start it from

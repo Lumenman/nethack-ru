@@ -541,12 +541,14 @@ do_attack(struct monst *mtmp)
         gu.unweapon = FALSE;
         if (flags.verbose) {
             if (uwep)
-                You("начинаете колотить монстров %s.", yname(uwep));
+                You("начинаете колотить монстров %s.",
+                    ru_name_case(yname(uwep), BP_INS));
             else if (!cantwield(gy.youmonst.data))
-                You("начинаете %s монстров с помощью %s %s.",
-                    ing_suffix(Role_if(PM_MONK) ? "удара" : "дубины"),
-                    uarmg ? "перчаточных" : "голых", /* Del Lamb */
-                    body_part_case(HAND, BP_GEN | BP_PLURAL));
+                You("начинаете %s монстров %s%s%s.",
+                    Role_if(PM_MONK) ? "бить" : "колотить",
+                    uarmg ? "" : "голыми ", /* Del Lamb */
+                    body_part_case(HAND, BP_INS | BP_PLURAL),
+                    uarmg ? " в перчатках" : "");
         }
     }
     exercise(A_STR, TRUE); /* you're exercising muscles */

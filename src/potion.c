@@ -492,8 +492,13 @@ ghost_from_bottle(void)
         pline("Когда вы открываете бутылку, появляется %s.", something);
         return;
     }
-    pline("Когда вы открываете бутылку, появляется огромный %s!",
-          Hallucination ? rndmonnam(NULL) : (const char *) "призрак");
+    {
+        const char *what = Hallucination ? rndmonnam(NULL) : "призрак";
+        char g = mon_name_gender(what);
+
+        pline("Когда вы открываете бутылку, появляется огромн%s %s!",
+              (g == 'f') ? "ая" : (g == 'n') ? "ое" : "ый", what);
+    }
     if (flags.verbose)
         You("до смерти напуганы и не можете двигаться.");
     nomul(-3);

@@ -2592,7 +2592,7 @@ glibr(void)
         hand = body_part_case(HAND, BP_GEN);
         which = URIGHTY ? "левой " : "правой ";  /* text for the off hand */
         Your("%s %s%s с %s%s.", otherwep, xfl ? "также " : "",
-             otense(otmp, "соскальзывают"), which, hand);
+             otense(otmp, "соскальзывает"), which, hand);
         xfl++;
         wastwoweap = TRUE;
         setuswapwep((struct obj *) 0); /* clears u.twoweap */
@@ -2626,11 +2626,22 @@ glibr(void)
             /* preceding msg was about non-dominant hand */
             which = URIGHTY ? "правой " : "левой ";
         }
-        pline("%s %s%s %s%s %s%s%s.",
-              !strncmp(thiswep, "труп", 6) ? "Труп" : "Ваш",
-              otherwep ? "другое " : "", thiswep, xfl ? "также " : "",
-              otense(otmp, "соскальзывают"), *which ? "с вашей " : "с ваших ",
-              which, hand);
+        {
+            /* RU: "Ваше копьё соскальзывает с вашей руки", "Ваши
+               кинжалы соскальзывают", "Ваш другой меч" */
+            char g = ru_name_gender(thiswep);
+
+            pline("%s %s%s %s%s %s%s%s.",
+                  !strncmp(thiswep, "труп", 6) ? "Труп"
+                  : (g == 'f') ? "Ваша" : (g == 'n') ? "Ваше"
+                  : (g == 'p') ? "Ваши" : "Ваш",
+                  !otherwep ? ""
+                  : (g == 'f') ? "другая " : (g == 'n') ? "другое "
+                  : (g == 'p') ? "другие " : "другой ",
+                  thiswep, xfl ? "также " : "",
+                  otense(otmp, "соскальзывает"),
+                  bimanual(otmp) ? "с ваших " : "с вашей ", which, hand);
+        }
         /* xfl++; */
         otmp->quan = savequan;
         setuwep((struct obj *) 0);
