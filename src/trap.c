@@ -6808,8 +6808,8 @@ thitm(
      */
     if (!strike) {
         if (obj && cansee(mon->mx, mon->my))
-            pline_mon(mon, "%s чуть не попадает под %s!",
-                      Monnam(mon), doname(obj));
+            pline_mon(mon, "%s едва не %s в %s!", upstart(doname(obj)),
+                      otense(obj, "попадает"), mon_nam_case(mon, BP_ACC));
     } else {
         int dam = 1;
         boolean harmless = (obj && stone_missile(obj)

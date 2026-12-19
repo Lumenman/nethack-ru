@@ -191,7 +191,8 @@ mhidden_description(
     struct obj *otmp;
     const char *what;
     NhRegion *reg;
-    size_t buflen;
+    size_t buflen, tail = 0; /* RU: where the name after "под" starts */
+    int tcase = BP_ACC;
     boolean incl_prefix = (mhid_flags & MHID_PREFIX) != 0,
             incl_article = (mhid_flags & MHID_ARTICLE) != 0,
             show_altmon = (mhid_flags & MHID_ALTMON) != 0,
@@ -205,7 +206,7 @@ mhidden_description(
     if (M_AP_TYPE(mon) == M_AP_FURNITURE
         || M_AP_TYPE(mon) == M_AP_OBJECT) {
         if (incl_prefix)
-            Strcpy(outbuf, ", мимикриру€ под ");
+            Strcpy(outbuf, ", мимикриру€ под "), tail = strlen(outbuf);
         if (M_AP_TYPE(mon) == M_AP_FURNITURE) {
             what = defsyms[mon->mappearance].explanation;
             if (incl_article)
@@ -244,6 +245,7 @@ mhidden_description(
         Strcpy(outbuf, ", пр€четс€");
         if (hides_under(mon->data)) {
             Strcat(outbuf, " под ");
+            tail = strlen(outbuf), tcase = BP_INS;
             /* remembered glyph, not glyph_at() which is 'mon' */
             if (glyph_is_object(glyph))
                 goto objfrommap;
@@ -256,6 +258,15 @@ mhidden_description(
             if (mon->data->mlet == S_EEL && is_pool(x, y))
                 Strcat(outbuf, " в мутной воде");
         }
+    }
+
+    if (tail && outbuf[tail]) { /* "под кирку", "под сундуком", "под чем-то" */
+        char *t = !strcmp(outbuf + tail, something)
+                      ? (char *) ((tcase == BP_INS) ? "чем-то" : something)
+                      : ru_name_case(outbuf + tail, tcase);
+
+        if (t != outbuf + tail)
+            Strcpy(outbuf + tail, t);
     }
 
     /* FIXME: <x,y> isn't right when looking at long worm tails */

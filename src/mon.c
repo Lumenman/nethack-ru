@@ -4767,7 +4767,7 @@ hideunder(struct monst *mtmp)
                   shouldn't hide beneath underwater objects */
                && !is_pool_or_lava(x, y)) {
         if (seeit) /*&& (!is_pool(x, y) || (Underwater && distu(x, y) <= 2))*/
-            seenobj = ansimpleoname(otmp);
+            seenobj = ru_name_case(ansimpleoname(otmp), BP_INS);
         /* most monsters won't hide under a cockatrice corpse but they
            can hide under a pile containing more than just such corpses */
         if (is_u ? !Stone_resistance : !resists_ston(mtmp))
@@ -4797,7 +4797,7 @@ hideunder(struct monst *mtmp)
             if (!locomo)
                 locomo = locomotion(mtmp->data, "прячется");
             set_msg_xy(mtmp->mx, mtmp->my); /* pline() will reset this */
-            You_see("%s %s под %s.", seenmon, locomo, seenobj);
+            pline("Вы видите, как %s %s под %s.", seenmon, locomo, seenobj);
             iflags.last_msg = PLNMSG_HIDE_UNDER;
             gl.last_hider = mtmp->m_id;
         }
