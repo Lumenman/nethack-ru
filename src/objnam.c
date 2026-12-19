@@ -791,7 +791,7 @@ ru_name_gender(const char *s)
     if (!(w = ru_head(s, &l)))
         return 'm';
     if ((e = ru_num_lookup(w, l)) != 0)
-        return e->gend;
+        return (e->gend == 'P') ? 'p' : e->gend;
     if (l >= sizeof word)
         l = sizeof word - 1;
     memcpy(word, w, l), word[l] = '\0';
@@ -831,6 +831,18 @@ ru_number_name(char *s, size_t bufsz, char form)
 
     if (!(h = ru_head(s, &l)) || !(e = ru_num_lookup(h, l)))
         return 0;
+    if (e->gend == 'p' || e->gend == 'P') {
+        /* no singular: "2 пары кожаных перчаток", "5 брызг яда",
+           "3 брызги яда", "кожаными перчатками" */
+        if (form == 'P' || (form == 'S' && e->gend == 'p'))
+            return 'p';
+        copynchars(tmp, ru_name_case(s, (form == 'I') ? BP_INS : BP_GEN),
+                   (int) sizeof tmp - 1);
+        Snprintf(s, bufsz, "%s%s",
+                 (form == 'I' || e->gend == 'p') ? ""
+                 : (form == 'S') ? "пары " : "пар ", tmp);
+        return (form == 'I') ? 'I' : 'G';
+    }
     adjg = (form == 'I') ? 'I'
            : (form == 'P' || (form == 'S' && e->gend == 'f')) ? 'p' : 'G';
     noun = (form == 'P') ? e->nom_pl : (form == 'S') ? e->gen_sg
@@ -3088,6 +3100,8 @@ ru_name_case(char *s, int c)
             return s;
         plural = TRUE;
     }
+    if (e->gend == 'p' || e->gend == 'P') /* "перчатки": no singular */
+        plural = TRUE;
     k = (c == BP_GEN) ? 0 : (c == BP_DAT) ? 1 : (c == BP_INS) ? 2 : 3;
     noun = plural ? ((k == 0) ? e->gen_pl : (k == 1) ? e->dat_pl
                      : (k == 2) ? e->ins_pl : e->prep_pl)

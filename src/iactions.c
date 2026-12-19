@@ -70,7 +70,7 @@ item_naming_classification(
             ru_inan_acc(nm);
             Sprintf(onamebuf, "%s %s%s%s", ren ? "Переименовать" : "Назвать",
                     the_unique_obj(obj) ? "" : (g == 'f') ? "эту "
-                    : (g == 'n') ? "это " : "этот ",
+                    : (g == 'n') ? "это " : (g == 'p') ? "эти " : "этот ",
                     nm, ren ? " или убрать имя" : "");
         }
     }
