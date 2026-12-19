@@ -3239,7 +3239,11 @@ disintegrate_arm(struct obj *atmp)
            stops shining _after_ we've been told that it is destroyed */
         if (otmp->lamplit)
             end_burn(otmp, FALSE);
-        urgent_pline("¬аш %s %s в пыль и %s на %s!",
+        char g = ru_name_gender(suit);
+
+        urgent_pline("%s %s %s в пыль и %s на %s!",
+                     (g == 'f') ? "¬аша" : (g == 'n') ? "¬аше"
+                     : (g == 'p') ? "¬аши" : "¬аш",
                      /* suit might be "чешу€ дракона" so vtense() is needed */
                      suit, vtense(suit, "превращаетс€"), vtense(suit, "падает"),
                      surface(u.ux, u.uy));

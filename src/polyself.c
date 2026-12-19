@@ -3306,6 +3306,26 @@ mbodypart_case(struct monst *mon, int part, int cse)
     return pg[i].s[cs] ? pg[i].s[cs] : nom;
 }
 
+/* RU: TRUE if w (l bytes) is the nominative plural of a body part noun
+   and never a singular one: "глаза", "перья" (but not "оружие") */
+boolean
+ru_bp_plural(const char *w, size_t l)
+{
+    const char *p;
+    int i;
+    boolean pl = FALSE;
+
+    for (i = 0; i < SIZE(bp_paradigms); i++) {
+        p = bp_paradigms[i].s[BP_NOM];
+        if (p && strlen(p) == l && !strncmp(p, w, l))
+            return FALSE;
+        p = bp_paradigms[i].p[BP_NOM];
+        if (p && strlen(p) == l && !strncmp(p, w, l))
+            pl = TRUE;
+    }
+    return pl;
+}
+
 /* Case-inflected form of an arbitrary noun; same bp_paradigms[] lookup as
    mbodypart_case() but keyed by the nominative string itself. */
 const char *

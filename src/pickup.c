@@ -3636,30 +3636,29 @@ dotip(void)
     /* assorted other cases */
     if (Is_candle(cobj) && cobj->lamplit) {
         /* note "wax" even for tallow candles to avoid giving away info */
-        spillage = "воск";
+        spillage = "воска";
     } else if ((cobj->otyp == POT_OIL && cobj->lamplit)
                || (cobj->otyp == OIL_LAMP && cobj->age != 0L)
                || (cobj->otyp == MAGIC_LAMP && cobj->spe != 0)) {
-        spillage = "масло";
+        spillage = "масла";
         /* todo: reduce potion's remaining burn timer or oil lamp's fuel */
     } else if (cobj->otyp == CAN_OF_GREASE && cobj->spe > 0) {
         /* charged consumed below */
-        spillage = "жир";
+        spillage = "жира";
     } else if (cobj->otyp == FOOD_RATION || cobj->otyp == CRAM_RATION
                || cobj->otyp == LEMBAS_WAFER) {
-        spillage = "крошки";
+        spillage = "крошек";
     } else if (cobj->oclass == VENOM_CLASS) {
-        spillage = "€д";
+        spillage = "€да";
     }
     if (spillage) {
         buf[0] = '\0';
         if (is_pool(u.ux, u.uy))
-            Sprintf(buf, " и постепенно %s", vtense(spillage, "рассеиваетс€"));
+            Strcpy(buf, " и постепенно рассеиваетс€"); /* "немного ..." */
         else if (is_lava(u.ux, u.uy))
-            Sprintf(buf, " и немедленно %s прочь",
-                    vtense(spillage, "сгорает"));
-        pline("Ќекоторый %s %s на %s%s.", spillage,
-              vtense(spillage, "проливаетс€"), surface(u.ux, u.uy), buf);
+            Strcpy(buf, " и немедленно сгорает");
+        pline("Ќемного %s проливаетс€ на %s%s.", spillage,
+              surface(u.ux, u.uy), buf);
         /* shop usage message comes after the spill message */
         if (cobj->otyp == CAN_OF_GREASE && cobj->spe > 0) {
             consume_obj_charge(cobj, TRUE);
