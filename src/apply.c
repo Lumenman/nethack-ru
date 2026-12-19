@@ -1228,7 +1228,7 @@ use_bell(struct obj **optr)
                                NO_MINVENT | MM_NOMSG)) != 0) {
             You("призываете %s!", a_monnam(mtmp));
             if (!obj_resists(obj, 93, 100)) {
-                pline("%s разбилось вдребезги!", Tobjnam(obj, "have"));
+                pline("%s разбивается вдребезги!", Tobjnam(obj, (char *) 0));
                 useup(obj);
                 *optr = 0;
             } else
@@ -1266,7 +1266,8 @@ use_bell(struct obj **optr)
             wakem = TRUE;
 
         } else if (invoking) {
-            pline("%s издаёт тревожный пронзительный звук...", Tobjnam(obj, "issue"));
+            pline("%s тревожный пронзительный звук...",
+                  Tobjnam(obj, "издаёт"));
             obj->age = svm.moves;
             learno = TRUE;
             wakem = TRUE;
@@ -1374,9 +1375,9 @@ use_candelabrum(struct obj *obj)
     } else {
         if (obj->spe == 7) {
             if (Blind)
-                pline("%s излучает странное тепло!", Tobjnam(obj, "radiate"));
+                pline("%s странное тепло!", Tobjnam(obj, "излучает"));
             else
-                pline("%s светится странным светом!", Tobjnam(obj, "glow"));
+                pline("%s странным светом!", Tobjnam(obj, "светится"));
         }
         obj->known = 1;
     }
@@ -1568,9 +1569,9 @@ splash_lit(struct obj *obj)
 
         if (useeit || uhearit)
             pline("%s %s%s%s.", Yname2(obj),
-                  uhearit ? "crackles" : "",
-                  (uhearit && useeit) ? " and " : "",
-                  useeit ? "flickers" : "");
+                  uhearit ? otense(obj, "трещит") : "",
+                  (uhearit && useeit) ? " и " : "",
+                  useeit ? otense(obj, "мерцает") : "");
         if (!dunk && !snuff)
             return FALSE;
     }
@@ -2658,9 +2659,10 @@ use_grease(struct obj *obj)
         }
     } else {
         if (obj->known)
-            pline("%s пуст.", Tobjnam(obj, "are"));
+            pline("%s пуст%s.", Tobjnam(obj, (char *) 0), ru_obj_end(obj));
         else
-            pline("%s кажется пустым.", Tobjnam(obj, "seem"));
+            pline("%s, похоже, пуст%s.", Tobjnam(obj, (char *) 0),
+                  ru_obj_end(obj));
     }
     update_inventory();
     return ECMD_TIME;
@@ -2775,13 +2777,14 @@ use_stone(struct obj *tstone)
     default:
         switch (objects[obj->otyp].oc_material) {
         case CLOTH:
-            pline("%s теперь немного более отполирован.", Tobjnam(tstone, "look"));
+            pline("%s теперь немного лучше отполирован%s.",
+                  Tobjnam(tstone, (char *) 0), ru_obj_end(tstone));
             return ECMD_TIME;
         case LIQUID:
             if (!obj->known) /* note: not "whetstone" */
                 You("должно быть, думаете, что это мокрый камень, да?");
             else
-                pline("%s теперь немного мокрее.", Tobjnam(tstone, "are"));
+                pline("%s теперь немного мокрее.", Tobjnam(tstone, (char *) 0));
             return ECMD_TIME;
         case WAX:
             streak_color = "восковые";

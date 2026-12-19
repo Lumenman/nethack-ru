@@ -377,8 +377,8 @@ dowrite(struct obj *pen)
     if (objects[new_obj->otyp].oc_name_known || by_descr)
         observe_object(new_obj);
 
-    new_obj = hold_another_object(new_obj, "ќй!  %s выпадает из вашей руки!",
-                                  The(aobjnam(new_obj, "slip")),
+    new_obj = hold_another_object(new_obj, "ќй!  %s из вашей руки!",
+                                  The(aobjnam(new_obj, "выпадает")),
                                   (const char *) 0);
     nhUse(new_obj); /* try to avoid complaint about dead assignment */
     return ECMD_TIME;

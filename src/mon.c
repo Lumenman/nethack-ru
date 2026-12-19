@@ -3413,9 +3413,10 @@ monkilled(
     /* extra message if pet golem is completely destroyed;
        if not visible, this will follow "you have a sad feeling" */
     if (mdef->mtame) {
-        const char *rxt = (how == AD_FIRE && completelyburns(mptr)) ? "roast"
-                          : (how == AD_RUST && completelyrusts(mptr)) ? "rust"
-                            : (how == AD_DCAY && completelyrots(mptr)) ? "rot"
+        /* RU: "May it rust in peace" */
+        const char *rxt = (how == AD_FIRE && completelyburns(mptr)) ? "горит"
+                          : (how == AD_RUST && completelyrusts(mptr)) ? "ржавеет"
+                            : (how == AD_DCAY && completelyrots(mptr)) ? "гниЄт"
                               :  0;
         if (rxt)
             pline("ѕусть %s %s с миром.", noit_mon_nam(mdef), rxt);

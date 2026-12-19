@@ -1631,9 +1631,10 @@ shrink_glob(
                however, always say the bag is lighter for the 'gone' case */
             if (gone || (shrink && topcontnr->owt != old_top_owt)
                 || near_capacity() != go.oldcap)
-                pline("%s %s%s lighter.", Yname2(topcontnr),
+                pline("%s %s%s легче.", Yname2(topcontnr),
                       /* containers also always have quantity 1 */
-                      (topcontnr->owt != old_top_owt) ? "becomes" : "seems",
+                      (topcontnr->owt != old_top_owt) ? "становитс€"
+                                                      : "кажетс€",
                       /* TODO?  maybe also skip "slightly" if description
                          is changing (from "very large" to "large",
                          "large" to "medium", or "medium to "small") */
@@ -2897,16 +2898,18 @@ hornoplenty(
            being included in its formatted name during next message */
         iflags.suppress_price++;
         if (!tipping) {
+            boolean floats = (Is_airlevel(&u.uz) || Is_waterlevel(&u.uz)
+                              || levl[u.ux][u.uy].typ < IRONBARS
+                              || levl[u.ux][u.uy].typ >= ICE);
+
             obj = hold_another_object(obj,
-                                      u.uswallow
-                                        ? "ќй!  %s выскальзывает из ваших рук!"
-                                        : (Is_airlevel(&u.uz)
-                                           || Is_waterlevel(&u.uz)
-                                           || levl[u.ux][u.uy].typ < IRONBARS
-                                           || levl[u.ux][u.uy].typ >= ICE)
-                                          ? "ќй!  %s уплывает от вас!"
-                                          : "ќй!  %s падает на пол!",
-                                      The(aobjnam(obj, "slip")), (char *) 0);
+                                      u.uswallow ? "ќй!  %s из ваших рук!"
+                                      : floats ? "ќй!  %s от вас!"
+                                      : "ќй!  %s на пол!",
+                                      The(aobjnam(obj, u.uswallow ? "выскальзывает"
+                                                       : floats ? "уплывает"
+                                                       : "падает")),
+                                      (char *) 0);
             nhUse(obj);
         } else if (targetbox) {
             add_to_container(targetbox, obj);

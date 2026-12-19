@@ -1226,7 +1226,8 @@ use_crystal_ball(struct obj **optr)
 
         switch (rnd((obj->oartifact || obj->blessed) ? 4 : 5)) {
         case 1:
-            pline("%s слишком сложно для понимания!", Tobjnam(obj, "are"));
+            pline("%s слишком слож%s для понимания!", Tobjnam(obj, (char *) 0),
+                  *ru_obj_end(obj) ? ru_obj_end(obj) : "ен");
             break;
         case 2:
             pline("%s сбивает вас с толку!", Tobjnam(obj, (char *) 0));

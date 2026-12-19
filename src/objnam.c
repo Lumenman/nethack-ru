@@ -2897,6 +2897,17 @@ otense(struct obj *otmp, const char *verb)
     return buf;
 }
 
+/* RU: ending of a short adjective or participle agreeing with an item:
+   "пуст" + "", "а", "о", "ы" ("банка пуста", "кинжалы приварены") */
+const char *
+ru_obj_end(struct obj *otmp)
+{
+    char g = (is_plural(otmp) || pair_of(otmp) || otmp->oclass == VENOM_CLASS)
+                 ? 'p' : ru_name_gender(xname(otmp));
+
+    return (g == 'f') ? "а" : (g == 'n') ? "о" : (g == 'p') ? "ы" : "";
+}
+
 /* RU: third person singular of a Russian present-tense verb phrase, the
    reverse of ru_verb_plural(): "чешутся" -> "чешется", "светятся" ->
    "светится"; a singular verb is returned unchanged */
