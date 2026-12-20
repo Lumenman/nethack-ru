@@ -721,7 +721,7 @@ topten(int how, time_t when)
 #ifdef LOGFILE /* used for debugging (who dies of what, where) */
     if (lock_file(LOGFILE, SCOREPREFIX, 10)) {
         if (!(lfile = fopen_datafile(LOGFILE, "a", SCOREPREFIX))) {
-            HUP raw_print("Cannot open log file!");
+            HUP raw_print("Не удаётся открыть журнал игр!");
         } else {
             writeentry(lfile, t0);
             (void) fclose(lfile);
@@ -732,7 +732,7 @@ topten(int how, time_t when)
 #ifdef XLOGFILE
     if (lock_file(XLOGFILE, SCOREPREFIX, 10)) {
         if (!(xlfile = fopen_datafile(XLOGFILE, "a", SCOREPREFIX))) {
-            HUP raw_print("Cannot open extended log file!");
+            HUP raw_print("Не удаётся открыть расширенный журнал игр!");
         } else {
             writexlentry(xlfile, t0, how);
             (void) fclose(xlfile);
@@ -765,7 +765,7 @@ topten(int how, time_t when)
 #endif
 
     if (!rfile) {
-        HUP raw_print("Cannot open record file!");
+        HUP raw_print("Не удаётся открыть файл рекордов!");
         unlock_file(RECORD);
         goto destroywin;
     }
@@ -838,7 +838,7 @@ topten(int how, time_t when)
 #else
         (void) fclose(rfile);
         if (!(rfile = fopen_datafile(RECORD, "w", SCOREPREFIX))) {
-            HUP raw_print("Cannot write record file");
+            HUP raw_print("Не удаётся записать файл рекордов");
             unlock_file(RECORD);
             free_ttlist(tt_head);
             goto destroywin;
@@ -1004,7 +1004,8 @@ outentry(int rank, struct toptenentry *t1, boolean so)
         second_line = FALSE;
     } else {
         /* RU: t1->death starts with a Russian killed_by_prefix[] */
-        if (!strncmp(t1->death, "quit", 4)) {
+        if (!strncmp(t1->death, "quit", 4)
+            || !strncmp(t1->death, "выход из игры", 13)) {
             Strcat(linebuf, fem ? "вышла из игры" : "вышел из игры");
             second_line = FALSE;
         } else if (!strncmp(t1->death, "умер от голода", 14)
@@ -1063,6 +1064,9 @@ outentry(int rank, struct toptenentry *t1, boolean so)
         /* kludge for "quit while already on Charon's boat" */
         if (!strncmp(t1->death, "quit ", 5))
             Strcat(linebuf, t1->death + 4);
+        /* RU: "выход из игры в лодке Харона" */
+        else if (!strncmp(t1->death, "выход из игры ", 14))
+            Strcat(linebuf, t1->death + 13);
     }
     Strcat(linebuf, ".");
 
@@ -1091,8 +1095,11 @@ outentry(int rank, struct toptenentry *t1, boolean so)
             bp = linebuf + hppos - 1;
         /* special case: if about to wrap in the middle of maximum
            dungeon depth reached, wrap in front of it instead */
-        if (bp > linebuf + 5 && !strncmp(bp - 5, " [мак", 5))
-            bp -= 5;
+        if (bp > linebuf + 7 && !strncmp(bp - 7, " [макс.", 7))
+            bp -= 7;
+        /* RU: nor between "уровень" and its number */
+        else if (bp > linebuf + 8 && !strncmp(bp - 8, " уровень", 8))
+            bp -= 8;
         if (*bp != ' ')
             Strcpy(linebuf3, bp);
         else
@@ -1240,7 +1247,7 @@ prscore(int argc, char **argv)
 
     rfile = fopen_datafile(RECORD, "r", SCOREPREFIX);
     if (!rfile) {
-        raw_print("Cannot open record file!");
+        raw_print("Не удаётся открыть файл рекордов!");
         return;
     }
 
@@ -1323,15 +1330,15 @@ prscore(int argc, char **argv)
                 (void) outentry(rank, t1, FALSE);
         }
     } else {
-        Sprintf(pbuf, "Cannot find any %sentries for ",
-                current_ver ? "current " : "");
+        Sprintf(pbuf, "Нет записей%s для ",
+                current_ver ? " текущей версии" : "");
         if (playerct < 1) {
-            Strcat(pbuf, "you");
+            Strcat(pbuf, "вас");
         } else {
             /* minor bug: 'nethack -s -u ziggy' will say "any of"
                even though the '-u' doesn't indicate multiple names */
             if (playerct > 1)
-                Strcat(pbuf, "any of ");
+                Strcat(pbuf, "кого-либо из ");
             for (i = 0; i < playerct; i++) {
                 /* accept '-u name' and '-uname' as well as just 'name'
                    so skip '-u' for the none-found feedback */
@@ -1362,9 +1369,10 @@ prscore(int argc, char **argv)
         if (strlen(pbuf) < BUFSZ - 1)
             Strcat(pbuf, ".");
         raw_print(pbuf);
-        raw_printf("Usage: %s -s [-v] <playertypes> [maxrank] [playernames]",
+        raw_printf(
+            "Использование: %s -s [-v] <типы игроков> [мест] [имена игроков]",
                    gh.hname);
-        raw_printf("Player types are: [-p role] [-r race]");
+        raw_printf("Типы игроков: [-p роль] [-r раса]");
     }
     free_ttlist(tt_head);
 #ifdef AMIGA

@@ -1231,7 +1231,7 @@ really_done(int how)
         if (u.uhp < 1) {
             how = DIED;
             u.umortality++; /* skipped above when how==QUIT */
-            Strcpy(svk.killer.name, "выход с игры на лодке ’арона");
+            Strcpy(svk.killer.name, "выход из игры в лодке ’арона");
         }
     }
     if (how == ESCAPED || how == PANICKED)
