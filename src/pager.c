@@ -952,6 +952,15 @@ checkfile(
                 Strcpy(newstr, mon_en_name(&mons[mnum], NEUTRAL));
                 dbase_str = lcase(newstr);
             }
+            /* ... or a typed Russian artifact name ("экскалибур") */
+            if (*dbase_str & 0x80)
+                for (i = 1; *artiname(i); i++)
+                    if (artifact_en_name(i)
+                        && !strcmpi(dbase_str, artiname(i))) {
+                        Strcpy(newstr, artifact_en_name(i));
+                        dbase_str = lcase(newstr);
+                        break;
+                    }
         }
     }
 
