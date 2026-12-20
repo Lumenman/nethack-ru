@@ -22,7 +22,7 @@ for n in range(12):
         s = b.screen()
         top = s.split('\n')[0]
         msgs.append(top)
-        if 'Die?' in s:
+        if 'Умереть?' in s:
             K('y', 'die yes', quiet=1.0)
         elif '[ynq]' in s or '[yn]' in s or '[ynaq]' in s:
             S('question'); K('y' if 'Покажи' in s or 'показ' in s.lower() else 'n', quiet=1.0)

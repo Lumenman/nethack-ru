@@ -405,9 +405,14 @@ ohitmon(
                             mhim(mtmp));
                 hit(distant_name(otmp, mshot_xname), mtmp, how);
             }
-        } else if (verbose && !gm.mtarget)
-            pline("%s%s ïîğàæ¸í%s", (otmp->otyp == EGG) ? "Øë¸ï!  " : "",
-                  Monnam(mtmp), exclam(damage));
+        } else if (verbose && !gm.mtarget) {
+            char g = mon_name_gender(mon_pmname(mtmp));
+
+            pline("%s%s %s%s", (otmp->otyp == EGG) ? "Øë¸ï!  " : "",
+                  Monnam(mtmp), (g == 'f') ? "ïîğàæåíà"
+                                : (g == 'n') ? "ïîğàæåíî" : "ïîğàæ¸í",
+                  exclam(damage));
+        }
 
         if (otmp->opoisoned && is_poisonable(otmp)) {
             if (resists_poison(mtmp)) {
@@ -438,7 +443,7 @@ ohitmon(
                 pline_The("Ñåğåáğî îáæèãàåò %s!",
                           flesh ? fleshbuf : m_name);
             } else if (verbose && !gm.mtarget) {
-                pline("%s îáëÿíîéêîâà!", flesh ? "Åãî ïëîòü" : "Îíî");
+                pline(flesh ? "Åãî ïëîòü îáîææåíà!" : "Åãî îáæèãàåò!");
             }
         }
         if (otmp->otyp == ACID_VENOM && cansee(mtmp->mx, mtmp->my)) {

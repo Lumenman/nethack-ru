@@ -16,7 +16,7 @@ def settle(title, yn='y', n=20):
     for _ in range(n):
         s = b.screen()
         t = s.split('\n')[0]
-        if 'Die?' in t:
+        if 'Умереть?' in t:
             K('n', quiet=0.8)
         elif '[yn' in t or '[ynq' in t:
             msgs.append('ANSWER %s: %s' % (yn, t)); K(yn, quiet=0.6)

@@ -2482,8 +2482,7 @@ potion_dip(struct obj *obj, struct obj *potion)
 
             /* KMH, conduct */
             if (!u.uconduct.polypiles++)
-                livelog_printf(LL_CONDUCT, "превратил %s первым предметом",
-                               uhis());
+                livelog_printf(LL_CONDUCT, "впервые превратил предмет");
 
             obj = poly_obj(obj, STRANGE_OBJECT);
 

@@ -87,7 +87,7 @@ def pagemsg(title):
         s = b.screen()
         lines = s.split('\n')
         msgs.append(lines[0])
-        if 'Die? [yn]' in s:  # wizard mode keeps the hero alive on Enter
+        if 'Умереть? [yn]' in s:  # wizard mode keeps the hero alive on Enter
             S(title + ' *'); K(CR, quiet=0.7)
         elif '--More--' in s or 'Дальше' in lines[0] or '(конец)' in s or '(end)' in s:
             for ln in lines[1:]:  # a page of a text window
@@ -108,8 +108,8 @@ def unstick():
         lines = b.screen().split('\n')
         if lines[0].startswith('Назовите'):
             msgs.append('UNSTICK ' + lines[0]); K('\x1b', quiet=0.5)
-        elif 'Die? [yn]' in b.screen():
-            msgs.append('UNSTICK Die?'); K(CR, quiet=0.7)
+        elif 'Умереть? [yn]' in b.screen():
+            msgs.append('UNSTICK Умереть?'); K(CR, quiet=0.7)
         elif 'Чего вы желаете' in lines[0]:
             msgs.append('UNSTICK ' + lines[0]); K('5000 gold pieces' + CR, quiet=0.8); M()
         else:
@@ -122,7 +122,7 @@ def settle(title='settle'):
         unstick()
         pagemsg(title)
         s = b.screen()
-        if not open_prompt(s) and 'Die? [yn]' not in s:
+        if not open_prompt(s) and 'Умереть? [yn]' not in s:
             return
 
 
