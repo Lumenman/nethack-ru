@@ -3719,10 +3719,15 @@ xkilled(
         if (!unique_corpstat(mdat)) {
             boolean mname = has_mgivenname(mtmp);
 
-            livelog_printf(LL_KILLEDPET, "убил %s%s%s верного %s",
-                           mname ? MGIVENNAME(mtmp) : "",
-                           mname ? ", " : "",
-                           uhis(), pmname(mdat, Mgender(mtmp)));
+            const char *pm = pmname(mdat, Mgender(mtmp));
+            boolean fem = (mon_name_gender(pm) == 'f');
+
+            /* RU: "убил своего верного котёнка (Мурзик)" */
+            livelog_printf(LL_KILLEDPET, "убил %s %s%s%s%s",
+                           fem ? "свою верную" : "своего верного",
+                           mon_gen_nom(pm, BP_ACC),
+                           mname ? " (" : "", mname ? MGIVENNAME(mtmp) : "",
+                           mname ? ")" : "");
         }
     } else if (mtmp->mpeaceful)
         adjalign(-5);

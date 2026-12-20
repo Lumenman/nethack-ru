@@ -359,10 +359,10 @@
     MONSYM(55, '\'', GOLEM, S_GOLEM, "голем")
     MONSYM(56, '&', DEMON, S_DEMON, "старший демон")
     /* fish */
-    MONSYM(57, ';', EEL, S_EEL,  "sea monster")
+    MONSYM(57, ';', EEL, S_EEL,  "морское чудовище")
     /* reptiles */
-    MONSYM(58, ':', LIZARD, S_LIZARD, "lizard")
-    MONSYM(59, '~', WORM_TAIL, S_WORM_TAIL, "long worm tail")
+    MONSYM(58, ':', LIZARD, S_LIZARD, "ящерица")
+    MONSYM(59, '~', WORM_TAIL, S_WORM_TAIL, "хвост длинного червя")
     MONSYM(60, ']', MIMIC_DEF, S_MIMIC_DEF, "мимик")
 
 #undef MONSYM

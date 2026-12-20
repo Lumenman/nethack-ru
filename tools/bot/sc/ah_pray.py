@@ -20,7 +20,7 @@ def settle(force, title, n=20):
         t = s.split('\n')[0]
         if 'Заставить' in t:
             K(force, quiet=0.6)
-        elif 'Die?' in t:
+        elif 'Умереть?' in t:
             S(title + ' die'); K('n', quiet=0.8)
         elif 'уверены' in t:
             K('y', quiet=0.6)

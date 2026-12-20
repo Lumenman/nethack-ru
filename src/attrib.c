@@ -926,7 +926,7 @@ from_what(
      * Restrict the source of the attributes just to debug mode for now
      */
     if (wizard) {
-        static NEARDATA const char because_of[] = " because of %s";
+        static NEARDATA const char because_of[] = " из-за %s";
 
         if (propidx >= 0) {
             char *p;
@@ -962,19 +962,19 @@ from_what(
                 Strcpy(buf, " из-за вашей формы существа");
             else if (propidx == FAST && Very_fast)
                 Sprintf(buf, because_of,
-                        ((HFast & TIMEOUT) != 0L) ? "a potion or spell"
+                        ((HFast & TIMEOUT) != 0L) ? "зелья или заклинания"
                           : ((EFast & W_ARMF) != 0L && uarmf->dknown
                              && objects[uarmf->otyp].oc_name_known)
-                              ? ysimple_name(uarmf) /* speed boots */
-                                : EFast ? "worn equipment"
-                                  : something);
+                              ? ru_name_gen(ysimple_name(uarmf)) /* speed boots */
+                                : EFast ? "надетого снаряжения"
+                                  : "чего-то");
             else if (wizard
                      && (obj = what_gives(&u.uprops[propidx].extrinsic)) != 0)
                 Sprintf(buf, because_of, obj->oartifact
                                              ? bare_artifactname(obj)
-                                             : ysimple_name(obj));
+                                             : ru_name_gen(ysimple_name(obj)));
             else if (propidx == BLINDED && Blindfolded_only)
-                Sprintf(buf, because_of, ysimple_name(ublindf));
+                Sprintf(buf, because_of, ru_name_gen(ysimple_name(ublindf)));
             else if (propidx == BLINDED && u.ucreamed
                      && BlindedTimeout == (long) u.ucreamed
                      && !EBlinded && !(HBlinded & ~TIMEOUT))
@@ -1000,12 +1000,12 @@ from_what(
             case INVIS:
                 if (u.uprops[INVIS].blocked & W_ARMC)
                     Sprintf(buf, because_of,
-                            ysimple_name(uarmc)); /* mummy wrapping */
+                            ru_name_gen(ysimple_name(uarmc))); /* mummy wrapping */
                 break;
             case CLAIRVOYANT:
                 if (wizard && (u.uprops[CLAIRVOYANT].blocked & W_ARMH))
                     Sprintf(buf, because_of,
-                            ysimple_name(uarmh)); /* cornuthaum */
+                            ru_name_gen(ysimple_name(uarmh))); /* cornuthaum */
                 break;
             }
         }

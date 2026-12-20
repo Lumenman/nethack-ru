@@ -6,7 +6,7 @@ L = W('pick-axe'); K('d'); K(L); M()
 K('\x07'); K('hostile дварф' + CR, 'gen'); M()
 K('h'); M(); K('l'); M()
 for i in range(12):
-    if 'Die?' in b.screen():
+    if 'Умереть?' in b.screen():
         K('n'); M()
     K('ms', quiet=0.3); M()
 K(':', 'look end'); M()

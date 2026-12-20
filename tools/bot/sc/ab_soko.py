@@ -19,7 +19,7 @@ seen = set()
 for n in range(int(os.environ.get('NHSTEPS', '300'))):
     if not b.alive():
         break
-    if 'Die?' in b.screen():
+    if 'Умереть?' in b.screen():
         K('n', quiet=0.3); M()
     d = random.choice('hjklhjklyubn')
     K(d, quiet=0.15)
@@ -29,7 +29,7 @@ for n in range(int(os.environ.get('NHSTEPS', '300'))):
         seen.add(top)
         S('step %d %s' % (n, d))
     if '[yn' in s:  # wizard mode: refuse to die, agree to the rest
-        K('n' if 'Die?' in s else 'y', quiet=0.3)
+        K('n' if 'Умереть?' in s else 'y', quiet=0.3)
     M()
 K(':', 'look end'); M()
 K('\x0f', 'overview'); M()

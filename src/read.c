@@ -2742,8 +2742,8 @@ do_class_genocide(void)
                     if (!ll_done++) {
                         if (!num_genocides())
                             livelog_printf(LL_CONDUCT | LL_GENOCIDE,
-                                     "совершил %s первый геноцид (класс %c)",
-                                           uhis(), def_monsyms[class].sym);
+                                     "совершил первый геноцид (класс %c)",
+                                           def_monsyms[class].sym);
                         else
                             livelog_printf(LL_GENOCIDE, "уничтожил класс %c",
                                            def_monsyms[class].sym);
