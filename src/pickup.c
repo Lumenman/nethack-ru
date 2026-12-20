@@ -1854,9 +1854,11 @@ pickup_object(
         } else if (!obj->spe && !obj->cursed) {
             obj->spe = 1;
         } else {
-            pline("Свиток%s %s в пыль, когда вы %s %s.", plur(obj->quan),
-                      otense(obj, "Превращается"), telekinesis ? "Поднимает" : "Поднимает",
-                      (obj->quan == 1L) ? "Его" : "Их");
+            pline("%s в пыль, когда вы %s %s.",
+                  (obj->quan == 1L) ? "Свиток превращается"
+                                    : "Свитки превращаются",
+                  telekinesis ? "притягиваете" : "поднимаете",
+                  (obj->quan == 1L) ? "его" : "их");
             trycall(obj);
             useupf(obj, obj->quan);
             return 1; /* tried to pick something up and failed, but
