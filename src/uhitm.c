@@ -6252,8 +6252,8 @@ that_is_a_mimic(
 
             if (M_AP_TYPE(mtmp) == M_AP_FURNITURE
                 || (M_AP_TYPE(mtmp) == M_AP_OBJECT && sym == S_trapped_chest))
-                Snprintf(fmtbuf, sizeof fmtbuf, "Ётот %s на самом деле %%s!",
-                         defsyms[sym].explanation);
+                Snprintf(fmtbuf, sizeof fmtbuf, "%s Ч на самом деле %%s!",
+                         The(defsyms[sym].explanation));
         } else if (glyph_is_object(glyph)) {
             boolean fakeobj;
             const char *otmp_name;
@@ -6262,9 +6262,8 @@ that_is_a_mimic(
             fakeobj = object_from_map(glyph, x, y, &otmp);
             otmp_name = (otmp && otmp->otyp != STRANGE_OBJECT)
                         ? simpleonames(otmp) : "странный предмет";
-            Snprintf(fmtbuf, sizeof fmtbuf, "%s %s %s %%s!",
-                     (otmp && is_plural(otmp)) ? "“е" : "Ётот",
-                     otmp_name, otmp ? otense(otmp, "Ч") : "Ч");
+            Snprintf(fmtbuf, sizeof fmtbuf, "%s Ч на самом деле %%s!",
+                     The(otmp_name));
             if (fakeobj && otmp) {
                 otmp->where = OBJ_FREE; /* object_from_map set to OBJ_FLOOR */
                 dealloc_obj(otmp);
@@ -6276,7 +6275,8 @@ that_is_a_mimic(
             assert(mndx >= LOW_PM && mndx <= HIGH_PM);
             mtmp_name = pmname(&mons[mndx], Mgender(mtmp));
             Snprintf(fmtbuf, sizeof fmtbuf,
-                     "ѕодождите! Ётот %s на самом деле %%s!", mtmp_name);
+                     "ѕодождите! %s Ч на самом деле %%s!",
+                     The(mtmp_name));
         }
 
         /* cloned Wiz starts out mimicking some other monster and
@@ -6296,7 +6296,7 @@ that_is_a_mimic(
     }
 
     if (what) {
-        int i = (omit_wait && !strncmp(fmtbuf, "Wait!  ", 7)) ? 7 : 0;
+        int i = (omit_wait && !strncmp(fmtbuf, "ѕодождите! ", 11)) ? 11 : 0;
 
         pline(&fmtbuf[i], what);
     }
@@ -6395,7 +6395,7 @@ flash_hits_mon(
 
         /* if glyph has changed then hero saw something happen */
         if (glyph_at(mx, my) != oldglyph) {
-            pline("Ётот %s на самом деле %s%c", whatbuf,
+            pline("%s Ч на самом деле %s%c", The(whatbuf),
                   /* y_monnam()+a_monnam() */
                   x_monnam(mtmp, mtmp->mtame ? ARTICLE_YOUR : ARTICLE_A,
                            (char *) 0, 0, FALSE),
