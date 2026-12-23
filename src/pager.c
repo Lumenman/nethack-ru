@@ -948,6 +948,10 @@ checkfile(
             /* ... or a typed Russian monster name */
             if (i == NUM_OBJECTS
                 && (mnum = name_to_mon(dbase_str, &mgend)) >= LOW_PM
+                /* a rank title ("כוהט") has its own keys in data.base,
+                   unless it is the role's name too ("נûצאנü") */
+                && (title_to_mon(dbase_str, (int *) 0, (int *) 0) != mnum
+                    || !strcmpi(dbase_str, pmname(&mons[mnum], mgend)))
                 && mon_en_name(&mons[mnum], NEUTRAL)) {
                 Strcpy(newstr, mon_en_name(&mons[mnum], NEUTRAL));
                 dbase_str = lcase(newstr);

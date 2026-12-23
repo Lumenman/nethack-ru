@@ -97,6 +97,17 @@ ALIAS = {
     'strange object': ['странный предмет'],
     'player': ['игрок'],
     'win': ['победа'],
+    # everyday words that are nobody's full name in the game
+    'unicorn': ['единорог'], 'dragon': ['дракон'], 'golem': ['голем'],
+    'elemental': ['элементаль'], 'centaur': ['кентавр'], 'naga': ['нага'],
+    'mummy': ['мумия'], 'zombie': ['зомби'], 'nymph': ['нимфа'],
+    'mold': ['плесень'], 'fungus': ['гриб'], 'mimic': ['мимикрия'],
+    'gargoyle': ['гаргулья'], 'rat': ['крыса'], 'spider': ['паук'],
+    'worm': ['червь'], 'ant': ['муравей'], 'bee': ['пчела'],
+    'beetle': ['жук'], 'cat': ['кошка'], 'prisoner': ['пленник'],
+    'imp': ['бес'], 'gloves': ['перчатки'], 'boots': ['сапоги'],
+    'shoes': ['ботинки'], 'shield': ['щит'], 'cloak': ['плащ'],
+    'lantern': ['фонарь'], 'meat': ['мясо'],
     # monster classes as farlook explains them (defsym.h)
     'apelike creature': ['обезьяноподобное существо'],
     'bat or bird': ['летучая мышь или птица'],

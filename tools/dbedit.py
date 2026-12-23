@@ -10,7 +10,8 @@ PATH, WIDTH = 'dat/data.base', 68
 def refill(lines, i, j):
     """Refill lines[i:j] and go on until the old line breaks fit again."""
     n = j
-    ends = lambda k: (k >= len(lines) or not lines[k].strip() or lines[k][1:2].isspace()
+    ends = lambda k: (k >= len(lines) or not lines[k][:1].isspace() or not lines[k].strip()
+                      or lines[k][1:2].isspace()
                       or lines[k].lstrip().startswith(('[', '«'))
                       or len(lines[k - 1].strip()) < 46)
     words = ' '.join(l.strip() for l in lines[i:j]).split(' ')
@@ -65,6 +66,8 @@ def selftest():
     assert all(len(l) <= WIDTH + 1 for l in got.split('\n'))
     got, bad = apply(src, [('v', 'раз строка', 'РАЗ\nстрока')])
     assert bad == 0 and got.endswith('\tстрока РАЗ\n\tстрока два')
+    got, _ = apply('k\n\t[ ' + 'Слово ' * 10 + ']\nv\n\tтекст', [('k', 'Слово ]', 'Слово и ещё одно длинное ]')])
+    assert '\nv\n' in got  # the next entry's key stays on its own line
     assert apply(src, [('v', 'нет такого', '')])[1] == 1
     print('selftest ok')
 
