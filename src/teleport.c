@@ -1246,7 +1246,7 @@ level_tele(void)
                            for something like this, but we don't want
                            fumbling or already full pack to interfere */
                         amu = addinv(amu);
-                        prinv("Endgame prerequisite:", amu, 0L);
+                        prinv("”словие финала:", amu, 0L);
                     }
                 }
                 force_dest = TRUE;
@@ -1266,8 +1266,8 @@ level_tele(void)
             display_nhwindow(WIN_MESSAGE, FALSE);
             You("перестаЄте существовать.");
             if (gi.invent)
-                Your("вещи с глухим стуком падают на %s.",
-                     surface(u.ux, u.uy));
+                Your("¬аши вещи с глухим стуком падают на %s.",
+                     surface_case(u.ux, u.uy, BP_ACC));
             svk.killer.format = NO_KILLER_PREFIX;
             Strcpy(svk.killer.name, "покончил с собой");
             done(DIED);
@@ -1920,9 +1920,10 @@ control_mon_tele(
         return FALSE;
 
     pline(" уда телепортировать %s на (<%d,%d>)?",
-          noit_mon_nam(mon), mon->mx, mon->my);
+          monnam_case(noit_mon_nam(mon), mon, BP_ACC), mon->mx, mon->my);
     /* getpos '?' will show "Move the cursor to <where to teleport Foo>:" */
-    Sprintf(tcbuf, "куда телепортировать %s", noit_mon_nam(mon));
+    Sprintf(tcbuf, "куда телепортировать %s",
+            monnam_case(noit_mon_nam(mon), mon, BP_ACC));
     if (getpos(cc_p, FALSE, tcbuf) >= 0 && !u_at(cc_p->x, cc_p->y)) {
         if (via_rloc
               ? rloc_pos_ok(cc_p->x, cc_p->y, mon)

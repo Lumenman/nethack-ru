@@ -240,7 +240,7 @@ query_classes(
                     if (*where)
                         There("нет %c %s.", sym, where);
                     else
-                        You("нет %c.", sym);
+                        pline("У вас нет %c.", sym);
                     not_everything = TRUE;
                 }
             }
@@ -306,8 +306,9 @@ rider_corpse_revival(struct obj *obj, boolean remotely)
     if (!obj || obj->otyp != CORPSE || !is_rider(&mons[obj->corpsenm]))
         return FALSE;
 
-    pline("У вашего %s труп внезапно шевелится...",
-          remotely ? "попытка взять" : "коснуться");
+    pline(remotely
+              ? "Труп внезапно шевелится от вашей попытки взять его..."
+              : "Труп внезапно шевелится от вашего прикосновения...");
     (void) revive_corpse(obj);
     exercise(A_WIS, FALSE);
     return TRUE;
@@ -1180,11 +1181,11 @@ query_objlist(const char *qstr,        /* query string */
                 /* this isn't actually possible; fake item representing
                    hero is only included for look here (':'), not pickup,
                    and that's PICK_NONE so we can't get here from there */
-                You_cant("поднимитесь сами!");
+                You_cant("поднять себя!");
                 continue;
             }
             if (engulfer_minvent && curr->owornmask != 0L) {
-                You_cant("поднимите %s.", ysimple_name(curr));
+                You_cant("поднять это: оно надето на том, кто вас глотает.");
                 continue;
             }
             if (mi->count == -1L || mi->count > curr->quan)
@@ -1824,7 +1825,7 @@ pickup_object(
         return 0;
     } else if (obj->where == OBJ_MINVENT && obj->owornmask != 0L
                && engulfing_u(obj->ocarry)) {
-        You_cant("поднимите %s.", ysimple_name(obj));
+        You_cant("поднять это: оно надето на том, кто вас глотает.");
         return 0;
     } else if (obj->oartifact && !touch_artifact(obj, &gy.youmonst)) {
         return 0;
@@ -2109,7 +2110,7 @@ do_loot_cont(
         else
 #endif
         if (cobj->lknown)
-            pline("%s заперто.", The(xname(cobj)));
+            pline("%s заперт.", The(xname(cobj)));
         else
             pline("Хмм, %s оказывается запертым.", the(xname(cobj)));
         cobj->lknown = 1;
@@ -2155,7 +2156,8 @@ do_loot_cont(
     if (cobj->otyp == BAG_OF_TRICKS) {
         int tmp;
 
-        You("осторожно откройте %s...", the(xname(cobj)));
+        You("осторожно открываете %s...",
+            ru_name_case(xname(cobj), BP_ACC));
         pline("Оно обзаводится огромным набором зубов и кусает вас!");
         tmp = rnd(10);
         losehp(Maybe_Half_Phys(tmp), "плотоядного мешка", KILLED_BY_AN);
@@ -2201,7 +2203,7 @@ doloot_core(void)
         return ECMD_OK;
     }
     if (nohands(gy.youmonst.data)) {
-        You("нет рук!"); /* not `body_part(HAND)' */
+        pline("У вас нет рук!"); /* not `body_part(HAND)' */
         return ECMD_OK;
     }
     if (Confusion) {
@@ -2291,7 +2293,7 @@ doloot_core(void)
                 c = 'y';
         }
     } else if (IS_GRAVE(levl[cc.x][cc.y].typ)) {
-        You("нужно раскопать могилу, чтобы эффективно её ограбить...");
+        You("должны раскопать могилу, чтобы эффективно её ограбить...");
     }
 
     /*
@@ -2308,7 +2310,7 @@ doloot_core(void)
             goto lootcont;
         if (u.dz < 0) {
             You("%s для ограбления на %s.", dont_find_anything,
-                ceiling(cc.x, cc.y));
+                ceiling_case(cc.x, cc.y, BP_PREP));
             return ECMD_TIME;
         }
         mtmp = m_at(cc.x, cc.y);
@@ -2334,7 +2336,7 @@ doloot_core(void)
                              prev_inquiry ? "иначе " : "", mon_nam_case(mtmp, BP_INS));
                     return (timepassed ? ECMD_TIME : ECMD_OK);
                 } else {
-                    You("нужно быть у контейнера, чтобы его ограбить.");
+                    pline("Вам нужно быть у контейнера, чтобы его ограбить.");
                 }
             } else {
                 You("%s %s%sздесь для ограбления.", dont_find_anything,
@@ -2423,7 +2425,8 @@ reverse_loot(void)
             if (!rn2(10))
                 levl[x][y].looted = T_LOOTED;
         } else {
-            You("бросьте %s.", doname(goldob));
+            You("бросаете %s.",
+                ru_name_case(doname(goldob), BP_ACC));
             dropx(goldob);
         }
     }
@@ -2448,8 +2451,8 @@ loot_mon(struct monst *mtmp, int *passed_info, boolean *prev_loot)
         if (passed_info)
             *passed_info = 1;
         Sprintf(qbuf, "Хотите снять седло с %s?",
-                x_monnam(mtmp, ARTICLE_THE, (char *) 0,
-                         SUPPRESS_SADDLE, FALSE));
+                monnam_case(x_monnam(mtmp, ARTICLE_THE, (char *) 0,
+                                     SUPPRESS_SADDLE, FALSE), mtmp, BP_GEN));
         if ((c = yn_function(qbuf, ynqchars, 'n', TRUE)) == 'y') {
             if (nolimbs(gy.youmonst.data)) {
                 You_cant("сделать это без конечностей."); /* not body_part(HAND) */
@@ -2457,8 +2460,8 @@ loot_mon(struct monst *mtmp, int *passed_info, boolean *prev_loot)
             }
             if (otmp->cursed) {
                 You("не можете.  Седло, кажется, приклеено к %s.",
-                    x_monnam(mtmp, ARTICLE_THE, (char *) 0,
-                             SUPPRESS_SADDLE, FALSE));
+                    monnam_case(x_monnam(mtmp, ARTICLE_THE, (char *) 0,
+                                         SUPPRESS_SADDLE, FALSE), mtmp, BP_DAT));
                 /* the attempt costs you time */
                 return 1;
             }
@@ -2581,7 +2584,8 @@ in_container(struct obj *obj)
         return 0;
     } else if ((obj->otyp == LOADSTONE) && obj->cursed) {
         set_bknown(obj, 1);
-        pline("Камень%s не покинет вас.", plur(obj->quan));
+        pline("%s", (obj->quan == 1L) ? "Камень не покинет вас."
+                                      : "Камни не покинут вас.");
         return 0;
     } else if (obj->otyp == AMULET_OF_YENDOR
                || obj->otyp == CANDELABRUM_OF_INVOCATION
@@ -2622,8 +2626,9 @@ in_container(struct obj *obj)
     if (obj->otyp == ICE_BOX || Is_box(obj) || obj->otyp == BOULDER
         || (obj->otyp == STATUE && bigmonst(&mons[obj->corpsenm]))) {
         /* consumes multiple obufs but not enough to overwrite the result */
-        Strcpy(buf, the(xname(obj)));
-        You("не помещается %s в %s.", buf, the(xname(gc.current_container)));
+        Strcpy(buf, Yname2(obj));
+        pline("%s не %s в %s.", buf, otense(obj, "помещается"),
+            ru_name_case(xname(gc.current_container), BP_ACC));
         return 0;
     }
 
@@ -2701,7 +2706,8 @@ in_container(struct obj *obj)
 
     if (gc.current_container) {
         Strcpy(buf, the(xname(gc.current_container)));
-        You("положите %s в %s.", doname(obj), buf);
+        You("кладёте %s в %s.", ru_name_case(doname(obj), BP_ACC),
+            ru_name_case(buf, BP_ACC));
 
         /* gold in container always needs to be added to credit */
         if (floor_container && obj->oclass == COIN_CLASS)
@@ -2955,7 +2961,7 @@ boolean
 u_handsy(void)
 {
     if (nohands(gy.youmonst.data)) {
-        You("нет рук!"); /* not `body_part(HAND)' */
+        pline("У вас нет рук!"); /* not `body_part(HAND)' */
         return FALSE;
     } else if (!freehand()) {
         You("не имеете свободной %s.", body_part_case(HAND, BP_GEN));
@@ -3008,11 +3014,12 @@ use_container(
     if (obj->olocked) {
         pline("%s заперт%s.", Tobjnam(obj, (char *) 0), ru_obj_end(obj));
         if (held)
-            You("нужно положить его, чтобы открыть.");
+            You("должны положить его, чтобы открыть.");
         return ECMD_OK;
     } else if (obj->otrapped) {
         if (held)
-            You("откройте %s...", the(xname(obj)));
+            You("открываете %s...",
+                ru_name_case(xname(obj), BP_ACC));
         (void) chest_trap(obj, HAND, FALSE);
         /* even if the trap fails, you've used up this turn */
         if (gm.multi >= 0) { /* in case we didn't become paralyzed */
@@ -3167,7 +3174,8 @@ use_container(
     }
 
     if ((loot_in || stash_one) && !inokay) {
-        You("у вас нет ничего%s, чтобы %s.", gi.invent ? " иначе" : "",
+        pline("У вас нет ничего%s, что можно %s.",
+              gi.invent ? " другого" : "",
             stash_one ? "спрятать" : "положить");
         loot_in = stash_one = FALSE;
     }
@@ -3457,7 +3465,8 @@ in_or_out_menu(
         add_menu(win, &nul_glyphinfo, &any, menuselector[any.a_int], 0,
                  ATR_NONE, clr, buf, MENU_ITEMFLAGS_NONE);
         any.a_int = 6; /* 's' */
-        Sprintf(buf, "спрятать один предмет в %s", thesimpleoname(obj));
+        Sprintf(buf, "спрятать один предмет в %s",
+                ru_name_case(thesimpleoname(obj), BP_PREP));
         add_menu(win, &nul_glyphinfo, &any, menuselector[any.a_int], 0,
                  ATR_NONE, clr, buf, MENU_ITEMFLAGS_NONE);
     }
@@ -3759,7 +3768,7 @@ tipcontainer(struct obj *box) /* or bag */
         if (targetbox)
             pline("%s в %s.",
                   box->cobj->nobj ? "Предметы катятся" : "Предмет катится",
-                  the(xname(targetbox)));
+                  ru_name_case(xname(targetbox), BP_ACC));
         else
             pline("%s наружу%c",
               box->cobj->nobj ? "Предметы проливаются" : "Предмет проливается",
@@ -3823,7 +3832,8 @@ tipcontainer(struct obj *box) /* or bag */
                     doaltarobj(otmp);
                 } else if (!terse) {
                     pline("%s %s на %s.", Doname2(otmp),
-                          otense(otmp, "бросить"), surface(ox, oy));
+                          otense(otmp, "бросает"),
+                          surface_case(ox, oy, BP_ACC));
                 } else {
                     pline("%s%c", doname(otmp), nobj ? ',' : '.');
                     iflags.last_msg = PLNMSG_OBJNAM_ONLY;
@@ -3986,7 +3996,7 @@ tipcontainer_checks(
     }
 
     if (box->olocked) {
-        pline("%s заперто.", upstart(thesimpleoname(box)));
+        pline("%s заперт.", upstart(thesimpleoname(box)));
         return TIPCHECK_LOCKED;
 
     } else if (box->otrapped) {
@@ -4056,7 +4066,8 @@ tipcontainer_checks(
 
     } else if (!allowempty && !Has_contents(box)) {
         box->cknown = 1;
-        pline("%s пуст.", upstart(thesimpleoname(box)));
+        pline("В %s пусто.",
+              ru_name_case(thesimpleoname(box), BP_PREP));
         return TIPCHECK_EMPTY;
 
     }

@@ -526,7 +526,7 @@ dofire(void)
                 cmdq_add_ec(CQ_CANNED, dofire);
                 return ECMD_OK; /* haven't taken any time yet */
             } else {
-                You("нет приготовленных снарядов.");
+                pline("У вас нет приготовленных снарядов.");
             }
         } else {
             autoquiver();
@@ -537,7 +537,7 @@ dofire(void)
                 prinv("Вы приготовили:", obj, 0L);
                 uquiver->owornmask |= W_QUIVER;
             } else {
-                You("нет ничего подходящего для колчана.");
+                pline("У вас нет ничего подходящего для колчана.");
             }
         }
     }
@@ -616,7 +616,7 @@ hitfloor(
         doaltarobj(obj);
     } else if (verbosely) {
         const char *verb = (obj->otyp == WAN_STRIKING) ? "ударяет" : "попадает";
-        const char *surf = surface(u.ux, u.uy);
+        const char *surf = surface_case(u.ux, u.uy, BP_ACC);
         struct trap *t = t_at(u.ux, u.uy);
 
         /* describe something that might keep the object where it is
@@ -815,7 +815,8 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
             You("врезаетесь в железные прутья.  Ой!");
         } else if ((obj = sobj_at(BOULDER, x, y)) != 0) {
             why = "удар о валун";
-            You("ударяетесь о %s.  Ой!", xname(obj));
+            You("ударяетесь о %s.  Ой!",
+                ru_name_case(xname(obj), BP_ACC));
         }  else if (!may_pass) {
             /* did we hit a no-dig non-wall position? */
             why = "касание края вселенной";
@@ -959,7 +960,8 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
             return TRUE;
         } else {
             if (ttmp->tseen)
-                You("проходите прямо над %s.", an(trapname(ttmp->ttyp, FALSE)));
+                You("проходите прямо над %s.",
+                    trap_case(trapname(ttmp->ttyp, FALSE), BP_INS));
         }
     }
     if (--*range < 0) /* make sure our range never goes negative */
@@ -1024,7 +1026,8 @@ mhurtle_step(genericptr_t arg, coordxy x, coordxy y)
     }
     if ((mtmp = m_at(x, y)) != 0 && mtmp != mon) {
         if (canseemon(mon) || canseemon(mtmp))
-            pline("%s ударяется о %s.", Monnam(mon), a_monnam(mtmp));
+            pline("%s ударяется о %s.", Monnam(mon),
+                  mon_nam_case(mtmp, BP_ACC));
         wakeup(mtmp, !svc.context.mon_moving);
         /* check whether 'mon' is turned to stone by touching 'mtmp' */
         if (touch_petrifies(mtmp->data)
@@ -1086,7 +1089,7 @@ hurtle(int dx, int dy, int range, boolean verbose)
         nomul(0);
         return;
     } else if (u.utrap) {
-        You("привязаны к %s.",
+        You("не можете сдвинуться: %s держит вас.",
             (u.utraptype == TT_WEB) ? "паутина"
             : (u.utraptype == TT_LAVA) ? hliquid("лава")
               : (u.utraptype == TT_INFLOOR) ? surface(u.ux, u.uy)
@@ -1260,7 +1263,8 @@ toss_up(struct obj *obj, boolean hitsroof)
         action = "взлетает в"; /* into "the sky" or "the water above" */
     } else if (hitsroof) {
         if (breaktest(obj)) {
-            pline("%s ударяется о %s.", Doname2(obj), ceiling(u.ux, u.uy));
+            pline("%s ударяется о %s.", Doname2(obj),
+                  ceiling_case(u.ux, u.uy, BP_ACC));
             breakmsg(obj, !Blind);
             /* crackable armor will return True for breaktest() but will
                usually return False for breakobj() */
@@ -1271,12 +1275,13 @@ toss_up(struct obj *obj, boolean hitsroof)
             }
             return FALSE;
         }
-        action = "ударяется";
+        action = "ударяется в";
     } else {
-        action = "почти попадает";
+        action = "почти попадает в";
     }
-    pline("%s %s %s, затем падает обратно на ваш %s.", Doname2(obj),
-          action, ceiling(u.ux, u.uy), body_part_case(HEAD, BP_ACC));
+    pline("%s %s %s, затем падает обратно на вашу %s.", Doname2(obj),
+          action, ceiling_case(u.ux, u.uy, BP_ACC),
+          body_part_case(HEAD, BP_ACC));
 
     /* object now hits you */
 
@@ -1399,7 +1404,7 @@ toss_up(struct obj *obj, boolean hitsroof)
             svk.killer.format = KILLED_BY;
             /* what goes up... */
             Strcpy(svk.killer.name, "элементарная физика");
-            You("превращается в камень.");
+            You("превращаетесь в камень.");
             if (obj)
                 dropy(obj); /* bypass most of hitfloor() */
             gt.thrownobj = 0;  /* now either gone or on floor */
@@ -1576,8 +1581,9 @@ throwit(
                aklys must we wielded as primary to return when thrown */
             && iflags.returning_missile
             && !impaired) {
-            pline("%s %s и возвращается в вашу руку!", Tobjnam(obj, "попадает"),
-                  ceiling(u.ux, u.uy));
+            pline("%s в %s и возвращается в вашу руку!",
+                  Tobjnam(obj, "попадает"),
+                  ceiling_case(u.ux, u.uy, BP_ACC));
             obj = return_throw_to_inv(obj, wep_mask, twoweap, oldslot);
         } else if (u.dz < 0) {
             (void) toss_up(obj, rn2(5) && !Underwater);
@@ -1723,15 +1729,17 @@ throwit(
                     int dmg = rn2(2);
 
                     if (!dmg) {
-                        pline(Blind ? "%s приземляется %s ваш %s."
-                                    : "%s обратно к вам, приземляясь %s ваш %s.",
+                        pline(Blind ? "%s приземляется %s%s."
+                                    : "%s обратно к вам, приземляясь %s%s.",
                               Blind ? Something : Tobjnam(obj, "возвращается"),
-                              Levitation ? "под" : "у",
-                              body_part_case(FOOT, BP_ACC | BP_PLURAL));
+                              Levitation ? "под ваши " : "у ваших ",
+                              body_part_case(FOOT, Levitation
+                                                      ? (BP_ACC | BP_PLURAL)
+                                                      : (BP_GEN | BP_PLURAL)));
                     } else {
                         dmg += rnd(3);
-                        pline(Blind ? "%s ваш %s!"
-                                    : "%s обратно к вам, ударяя ваш %s!",
+                        pline(Blind ? "%s вашу %s!"
+                                    : "%s обратно к вам, ударяя вашу %s!",
                               Tobjnam(obj, Blind ? "попадает" : "летит"),
                               body_part_case(ARM, BP_ACC));
                         if (obj->oartifact)
@@ -1801,7 +1809,8 @@ throwit(
         obj_no_longer_held(obj);
         if (mon && mon->isshk && is_pick(obj)) {
             if (cansee(gb.bhitpos.x, gb.bhitpos.y))
-                pline("%s хватает %s.", Monnam(mon), the(xname(obj)));
+                pline("%s хватает %s.", Monnam(mon),
+                      ru_name_case(xname(obj), BP_ACC));
             if (*u.ushops || obj->unpaid)
                 check_shop_obj(obj, gb.bhitpos.x, gb.bhitpos.y, FALSE);
             (void) mpickobj(mon, obj); /* may merge and free obj */
@@ -2083,10 +2092,12 @@ thitmonst(
             tmiss(obj, mon, FALSE);
             return 0;
         } else if (mon->mtame) {
-            pline("%s ловит и роняет %s.", Monnam(mon), the(xname(obj)));
+            pline("%s ловит и роняет %s.", Monnam(mon),
+                  ru_name_case(xname(obj), BP_ACC));
             return 0;
         } else {
-            pline("%s ловит %s.", Monnam(mon), the(xname(obj)));
+            pline("%s ловит %s.", Monnam(mon),
+                  ru_name_case(xname(obj), BP_ACC));
             return gem_accept(mon, obj);
         }
     }
@@ -2101,7 +2112,8 @@ thitmonst(
         mon->mstrategy &= ~STRAT_WAITMASK;
 
         if (mon->mcanmove) {
-            pline("%s ловит %s.", Some_Monnam(mon), the(xname(obj)));
+            pline("%s ловит %s.", Some_Monnam(mon),
+                  ru_name_case(xname(obj), BP_ACC));
             /* leader will keep tossed invocation item after you've done the
                invocation and it's become unnecessary for completion.. */
             if ((u.uevent.invoked && objects[obj->otyp].oc_unique
@@ -2683,8 +2695,9 @@ throw_gold(struct obj *obj)
     if (u.dz) {
         if (u.dz < 0 && !Is_airlevel(&u.uz) && !Underwater
             && !Is_waterlevel(&u.uz)) {
-            pline("Золото ударяется о %s, затем падает обратно на ваш %s.",
-                      ceiling(u.ux, u.uy), body_part_case(HEAD, BP_ACC));
+            pline("Золото ударяется о %s, затем падает обратно на вашу %s.",
+                      ceiling_case(u.ux, u.uy, BP_ACC),
+                      body_part_case(HEAD, BP_ACC));
             /* some self damage? */
             if (uarmh)
                 pline("К счастью, на вас надето %s!",
@@ -2722,7 +2735,8 @@ throw_gold(struct obj *obj)
     if (flooreffects(obj, gb.bhitpos.x, gb.bhitpos.y, "падает"))
         return ECMD_TIME;
     if (u.dz > 0)
-        pline("Золото ударяется о %s.", surface(gb.bhitpos.x, gb.bhitpos.y));
+        pline("Золото ударяется о %s.",
+              surface_case(gb.bhitpos.x, gb.bhitpos.y, BP_ACC));
     place_object(obj, gb.bhitpos.x, gb.bhitpos.y);
     if (*u.ushops)
         sellobj(obj, gb.bhitpos.x, gb.bhitpos.y);

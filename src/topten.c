@@ -811,8 +811,11 @@ topten(int how, time_t when)
                     char pbuf[BUFSZ];
 
                     Sprintf(pbuf,
-                         "Вы не побили свой предыдущий результат в %ld очков.",
-                            t1->points);
+                         "Вы не побили свой предыдущий результат в %ld %s.",
+                            t1->points,
+                            (ru_num_form(t1->points) == 0) ? "очко"
+                              : (ru_num_form(t1->points) == 1) ? "очка"
+                                                               : "очков");
                     topten_print(pbuf);
                     topten_print("");
                 }
@@ -1241,7 +1244,7 @@ prscore(int argc, char **argv)
            : Strlen(argv[1]);
     if (ln < 2 || (strncmp(argv[1], "-s", 2)
                    && strcmp(argv[1], "--scores"))) {
-        raw_printf("prscore: bad arguments (%d)", argc);
+        raw_printf("prscore: неверные аргументы (%d)", argc);
         return;
     }
 
@@ -1421,7 +1424,7 @@ get_rnd_toptenentry(void)
 
     rfile = fopen_datafile(RECORD, "r", SCOREPREFIX);
     if (!rfile) {
-        impossible("Cannot open record file!");
+        impossible("Не удаётся открыть файл рекордов!");
         return NULL;
     }
 

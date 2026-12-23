@@ -60,7 +60,7 @@ const char *
 fingers_or_gloves(boolean check_gloves, int cse)
 {
     return ((check_gloves && uarmg)
-            ? gloves_simple_name(uarmg) /* "перчатки" or "рукавицы" */
+            ? noun_case(gloves_simple_name(uarmg), cse)
             : body_part_case(FINGER, cse | BP_PLURAL));
 }
 
@@ -621,9 +621,10 @@ wielding_corpse(
     if (touch_petrifies(&mons[obj->corpsenm]) && !Stone_resistance) {
         char kbuf[BUFSZ], hbuf[BUFSZ];
 
-        You("%s %s голым %s.",
+        You("%s %s голыми %s.",
             (how && is_gloves(how)) ? "теперь держите" : "держите",
-            corpse_xname(obj, (const char *) 0, CXN_ARTICLE),
+            ru_name_case(corpse_xname(obj, (const char *) 0, CXN_NORMAL),
+                         BP_ACC),
             body_part_case(HAND, BP_INS | BP_PLURAL));
         /* "снимая" ought to be "снимая" but that makes the
            tombstone text more likely to be truncated */
@@ -899,7 +900,7 @@ Armor_on(void)
     if (artifact_light(uarm) && !uarm->lamplit) {
         begin_burn(uarm, FALSE);
         if (!Blind)
-            pline("%s %s светом %s!",
+            pline("%s %s сиять %s!",
                   Yname2(uarm), otense(uarm, "начинает"),
                   arti_light_description(uarm));
     }
@@ -1783,13 +1784,13 @@ armor_or_accessory_off(struct obj *obj)
         why[0] = what[0] = '\0';
         if (obj != uskin) {
             if (uarmc)
-                Strcat(what, cloak_simple_name(uarmc));
+                Strcat(what, cloak_case(uarmc, BP_ACC));
             if ((obj == uarmu) && uarm) {
                 if (uarmc)
                     Strcat(what, " и ");
-                Strcat(what, suit_simple_name(uarm));
+                Strcat(what, suit_case(uarm, BP_ACC));
             }
-            Snprintf(why, sizeof why, " не сняв сначала ваш %s",
+            Snprintf(why, sizeof why, ", не сняв сначала %s",
                      what);
         } else {
             Strcpy(why, "; она вросла");
@@ -2070,7 +2071,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
 
     if (welded(uwep) && bimanual(uwep) && (is_suit(otmp) || is_shirt(otmp))) {
         if (noisy)
-            You("не можете сделать это, держа ваш %s.",
+            You("не можете сделать это, держа в руках %s.",
                 is_sword(uwep) ? c_sword : c_weapon);
         return 0;
     }
@@ -2078,7 +2079,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
     if (is_helmet(otmp)) {
         if (uarmh) {
             if (noisy)
-                already_wearing(an(helm_simple_name(uarmh)));
+                already_wearing(helm_case(uarmh, BP_ACC));
             err++;
         } else if (Upolyd && has_horns(gy.youmonst.data) && !is_flimsy(otmp)) {
             /* (flimsy exception matches polyself handling) */
@@ -2097,10 +2098,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
             err++;
         } else if (uwep && bimanual(uwep)) {
             if (noisy)
-                You("не можете носить щит, держа двуручное %s.",
-                    is_sword(uwep) ? c_sword : (uwep->otyp == BATTLE_AXE)
-                                                   ? c_axe
-                                                   : c_weapon);
+                You("не можете носить щит, держа двуручное оружие.");
             err++;
         } else if (u.twoweap) {
             if (noisy)
@@ -2115,7 +2113,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
             err++;
         } else if (Upolyd && slithy(gy.youmonst.data)) {
             if (noisy)
-                You("нет ног..."); /* not body_part(FOOT) */
+                pline("У вас нет ног..."); /* not body_part(FOOT) */
             err++;
         } else if (Upolyd && gy.youmonst.data->mlet == S_CENTAUR) {
             /* break_armor() pushes boots off for centaurs, so don't let
@@ -2123,7 +2121,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
                makeplural(body_part(FOOT)) would yield "задние копыта" here,
                which sounds odd, so use hard-coded "копыта" */
             if (noisy)
-                You("слишком много копыт, чтобы носить %s.", c_boots);
+                pline("У вас слишком много копыт, чтобы носить %s.", c_boots);
             err++;
         } else if (u.utrap
                    && (u.utraptype == TT_BEARTRAP || u.utraptype == TT_INFLOOR
@@ -2137,7 +2135,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
                 if (noisy)
                     Your("%s застряли в %s!",
                          body_part_case(FOOT, BP_NOM | BP_PLURAL),
-                         surface(u.ux, u.uy));
+                         surface_ru(u.ux, u.uy));
             } else { /*TT_BURIEDBALL*/
                 if (noisy)
                     Your("%s привязаны к закопанному шару!",
@@ -2154,7 +2152,7 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
         } else if (welded(uwep)) {
             if (noisy)
                 You("не можете надеть перчатки поверх вашего %s.",
-                    is_sword(uwep) ? c_sword : c_weapon);
+                    is_sword(uwep) ? "меча" : "оружия");
             err++;
         } else if (Glib) {
             /* prevent slippery bare fingers from transferring to
@@ -2173,9 +2171,9 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
                     already_wearing(an(c_shirt));
             } else {
                 if (noisy)
-                    You_cant("надеть это поверх вашего %s.",
-                             (uarm && !uarmc) ? c_armor
-                                              : cloak_simple_name(uarmc));
+                    You_cant("надеть это поверх %s.",
+                             (uarm && !uarmc) ? "брони"
+                                              : cloak_case(uarmc, BP_GEN));
             }
             err++;
         } else
@@ -2183,14 +2181,15 @@ canwearobj(struct obj *otmp, long *mask, boolean noisy)
     } else if (is_cloak(otmp)) {
         if (uarmc) {
             if (noisy)
-                already_wearing(an(cloak_simple_name(uarmc)));
+                already_wearing(cloak_case(uarmc, BP_ACC));
             err++;
         } else
             *mask = W_ARMC;
     } else if (is_suit(otmp)) {
         if (uarmc) {
             if (noisy)
-                You("не можете надеть броню поверх %s.", cloak_simple_name(uarmc));
+                You("не можете надеть броню поверх %s.",
+                    cloak_case(uarmc, BP_GEN));
             err++;
         } else if (uarm) {
             if (noisy)
@@ -2242,7 +2241,7 @@ accessory_or_armor_on(struct obj *obj)
             if (u.ualignbase[A_CURRENT] == u.ualignbase[A_ORIGINAL])
                 You("едва избегаете потери всех шансов на вашу цель.");
             else /* converted */
-                You("внезапно вас охватывает стыд, и вы передумываете.");
+                pline("Внезапно вас охватывает стыд, и вы передумываете.");
             u.ublessed = 0; /* lose your god's protection */
             makeknown(obj->otyp);
             disp.botl = TRUE; /* for AC after zeroing u.ublessed */
@@ -2334,7 +2333,8 @@ accessory_or_armor_on(struct obj *obj)
             }
         } else if (eyewear) {
             if (!has_head(gy.youmonst.data)) {
-                You("нет головы, чтобы надеть %s.", ansimpleoname(obj));
+                pline("У вас нет головы, чтобы надеть %s.",
+                      ru_name_case(ansimpleoname(obj), BP_ACC));
                 return ECMD_OK;
             }
 
@@ -2454,7 +2454,7 @@ dowear(void)
     if (uarm && uarmu && uarmc && uarmh && uarms && uarmg && uarmf
         && uleft && uright && uamul && ublindf) {
         /* 'W' message doesn't mention accessories */
-        You("уже надет полный комплект брони.");
+        pline("На вас уже надет полный комплект брони.");
         return ECMD_OK;
     }
     otmp = getobj("надеть", wear_ok, GETOBJ_NOFLAGS);
@@ -2755,13 +2755,13 @@ select_off(struct obj *otmp)
     /* special glove checks */
     if (otmp == uarmg) {
         if (welded(uwep)) {
-            You("не можете снять ваши %s, держа это %s.",
+            You("не можете снять ваши %s, держа в руках %s.",
                 c_gloves, is_sword(uwep) ? c_sword : c_weapon);
             set_bknown(uwep, 1);
             return 0;
         } else if (Glib) {
             pline("%s %s слишком скользкие, чтобы снять их.",
-                  uarmg->unpaid ? "Труп" : "Ваш", /* simplified Shk_Your() */
+                  uarmg->unpaid ? "Неоплаченные" : "Ваши", /* RU: gloves are plural */
                   gloves_simple_name(uarmg));
             return 0;
         }
@@ -2775,8 +2775,8 @@ select_off(struct obj *otmp)
                       body_part_case(FOOT, BP_ACC));
             return 0;
         } else if (u.utrap && u.utraptype == TT_INFLOOR) {
-            You("застряли в %s и не можете вытащить вашу %s.",
-                surface(u.ux, u.uy),
+            You("застряли в %s и не можете вытащить ваши %s.",
+                surface_ru(u.ux, u.uy),
                 body_part_case(FOOT, BP_ACC | BP_PLURAL));
             return 0;
         }
@@ -2785,20 +2785,21 @@ select_off(struct obj *otmp)
     if (otmp == uarm || otmp == uarmu) {
         why = 0; /* the item which prevents disrobing */
         if (uarmc && uarmc->cursed) {
-            Sprintf(buf, "снять ваш %s", cloak_simple_name(uarmc));
+            Sprintf(buf, "снять %s", cloak_case(uarmc, BP_ACC));
             why = uarmc;
         } else if (otmp == uarmu && uarm && uarm->cursed) {
-            Sprintf(buf, "снять ваш %s", c_suit);
+            Sprintf(buf, "снять %s", suit_case(uarm, BP_ACC));
             why = uarm;
         } else if (welded(uwep) && bimanual(uwep)) {
-            Sprintf(buf, "освободить ваш %s",
+            Sprintf(buf, "выпустить из рук %s",
                     is_sword(uwep) ? c_sword : (uwep->otyp == BATTLE_AXE)
                                                    ? c_axe
                                                    : c_weapon);
             why = uwep;
         }
         if (why) {
-            You("не можете %s, чтобы снять %s.", buf, the(xname(otmp)));
+            You("не можете %s, чтобы снять %s.", buf,
+                ru_name_case(xname(otmp), BP_ACC));
             set_bknown(why, 1);
             return 0;
         }
@@ -2870,7 +2871,7 @@ do_takeoff(void)
                         : "приготовили второе оружие");
     } else if (doff->what == W_QUIVER) {
         setuqwep((struct obj *) 0);
-        You("больше не приготовлено боеприпасов.");
+        pline("У вас больше не приготовлено боеприпасов.");
     } else if (doff->what == WORN_ARMOR) {
         otmp = uarm;
         if (!cursed(otmp))
@@ -3029,8 +3030,9 @@ better_not_take_that_off(struct obj *otmp)
     if (corpse
         && !u_safe_from_fatal_corpse(corpse, st_corpse | st_petrifies)) {
         Snprintf(buf, sizeof buf,
-            "Снять ваш %s, несмотря на то что несёте мёртвого %s?",
-                 gloves_simple_name(otmp), obj_pmname(corpse));
+            "Снять ваши %s, несмотря на то что несёте труп %s?",
+                 gloves_simple_name(otmp),
+                 mon_gen_nom(obj_pmname(corpse), BP_GEN));
         return (paranoid_ynq(TRUE, buf, FALSE) != 'y');
     }
     return FALSE;
@@ -3056,7 +3058,7 @@ doddoremarm(void)
         return ECMD_OK;
     } else if (!uwep && !uswapwep && !uquiver && !uamul && !ublindf
                && !uleft && !uright && !wearing_armor()) {
-        You("ничего не надето.");
+        pline("На вас ничего не надето.");
         return ECMD_OK;
     }
 
@@ -3239,9 +3241,12 @@ disintegrate_arm(struct obj *atmp)
      */
 
     if ((otmp = maybe_destroy_armor(uarmc, atmp, &resistedc)) != 0) {
-        urgent_pline("Ваш %s рассыпается и превращается в пыль!",
-                     /* cloak/robe/apron/smock (ID'd apron)/wrapping */
-                     cloak_simple_name(otmp));
+        const char *cloak = cloak_simple_name(otmp);
+        char g = ru_name_gender(cloak);
+
+        urgent_pline("%s %s рассыпается и превращается в пыль!",
+                     (g == 'f') ? "Ваша" : (g == 'n') ? "Ваше" : "Ваш",
+                     cloak);
     } else if (!resistedc
              && (otmp = maybe_destroy_armor(uarm, atmp, &resistedsuit)) != 0) {
         const char *suit = suit_simple_name(otmp);
@@ -3257,13 +3262,14 @@ disintegrate_arm(struct obj *atmp)
                      : (g == 'p') ? "Ваши" : "Ваш",
                      /* suit might be "чешуя дракона" so vtense() is needed */
                      suit, vtense(suit, "превращается"), vtense(suit, "падает"),
-                     surface(u.ux, u.uy));
+                     surface_case(u.ux, u.uy, BP_ACC));
     } else if (!resistedc && !resistedsuit
              && (otmp = maybe_destroy_armor(uarmu, atmp, &resisted)) != 0) {
-        urgent_pline("Ваш %s рассыпается на мелкие нити и разваливается!",
+        urgent_pline("Ваша %s рассыпается на мелкие нити и разваливается!",
                      shirt_simple_name(otmp)); /* always "рубашка" */
     } else if ((otmp = maybe_destroy_armor(uarmh, atmp, &resisted)) != 0) {
-        urgent_pline("Ваш %s превращается в пыль и уносится!",
+        urgent_pline("%s %s превращается в пыль и уносится!",
+                     hard_helmet(otmp) ? "Ваш" : "Ваша",
                      helm_simple_name(otmp)); /* "шлем" or "шляпа" */
     } else if ((otmp = maybe_destroy_armor(uarmg, atmp, &resisted)) != 0) {
         urgent_pline("Ваши %s исчезают!", gloves_simple_name(otmp));

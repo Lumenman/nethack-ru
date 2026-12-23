@@ -2354,8 +2354,8 @@ mfndpos(
                  */
                 if ((ttmp = t_at(nx, ny)) != 0) {
                     if (ttmp->ttyp >= TRAPNUM || ttmp->ttyp == 0) {
-                        impossible("A monster looked at a very strange trap"
-                                   " of type %d.",
+                        impossible("ћонстр увидел очень странную ловушку"
+                                   " типа %d.",
                                    ttmp->ttyp);
                             continue;
                     }
@@ -3367,8 +3367,8 @@ monstone(struct monst *mdef)
     mondead(mdef);
     if (wasinside) {
         if (digests(mdef->data))
-            You("%s через отверстие в новом %s.",
-                u_locomotion("jump"), xname(otmp));
+            You("%s через отверстие в %s.", u_locomotion("jump"),
+                ru_name_case(xname(otmp), BP_PREP));
     }
     return;
 }
@@ -3630,7 +3630,8 @@ xkilled(
             gz.zombify = FALSE; /* reset */
             if (burycorpse && cadaver && cansee(x, y) && !mtmp->minvis
                 && cadaver->where == OBJ_BURIED && !nomsg) {
-                pline("%s труп оказываетс€ похоронен.", mhis_up(mtmp));
+                pline("%s труп оказываетс€ похороненным.",
+                      mhis_up(mtmp));
             }
         }
     }
@@ -4199,13 +4200,8 @@ peacefuls_respond(struct monst *mtmp)
                         const char *gasp = maybe_gasp(mon);
 
                         if (gasp) {
-                            if (!strncmpi(gasp, "gasp", 4)) {
-                                Sprintf(buf, "%s хватает воздух", Monnam(mon));
-                                needpunct = TRUE;
-                            } else {
-                                Sprintf(buf, "%s громко восклицает!",
-                                        Monnam(mon));
-                            }
+                            Sprintf(buf, "%s хватает воздух", Monnam(mon));
+                            needpunct = TRUE;
                             exclaimed = TRUE;
                         }
                     }
@@ -5092,7 +5088,8 @@ wiz_force_cham_form(struct monst *mon)
     int monclass, len, tryct, mndx = NON_PM;
 
     /* construct prompt in pieces */
-    Sprintf(pprompt, "ѕревратить %s", noit_mon_nam(mon));
+    Sprintf(pprompt, "ѕревратить %s",
+            monnam_case(noit_mon_nam(mon), mon, BP_ACC));
     Sprintf(parttwo, " @ %s в кого?",
             coord_desc((int) mon->mx, (int) mon->my, buf,
                        (iflags.getpos_coords != GPCOORDS_NONE)
@@ -5113,8 +5110,8 @@ wiz_force_cham_form(struct monst *mon)
     do {
         if (tryct == TRYLIMIT - 1) { /* first retry */
             /* change "into what?" to "into what kind of monster?" */
-            if (strlen(pprompt) + sizeof " kind of monster" - 1 < QBUFSZ)
-                Strcpy(eos(pprompt) - 1, " kind of monster?");
+            if (strlen(pprompt) + sizeof " (вид монстра)?" - 1 < QBUFSZ)
+                Strcpy(eos(pprompt) - 1, " (вид монстра)?");
         }
 #undef TRYLIMIT
         monclass = 0;
@@ -5297,7 +5294,7 @@ newcham(
             seenorsensed = canspotmon(mtmp);
     int hpn, hpd, mndx, tryct;
     struct permonst *olddata = mtmp->data;
-    char *p, oldname[BUFSZ], l_oldname[BUFSZ];
+    char *p, oldname[BUFSZ];
 
     /* Riders are immune to polymorph and green slime
        (but apparent Rider might actually be a doppelganger) */
@@ -5324,11 +5321,6 @@ newcham(
                         (char *) 0, SUPPRESS_SADDLE, FALSE));
         oldname[0] = highc(oldname[0]);
     }
-    /* we need this one whether msg is true or not */
-    Strcpy(l_oldname, x_monnam(mtmp, ARTICLE_THE, (char *) 0,
-                               has_mgivenname(mtmp) ? SUPPRESS_SADDLE : 0,
-                               FALSE));
-
     /* mdat = 0 -> caller wants a random monster shape */
     if (mdat == 0) {
         /* select_newcham_form() loops when resorting to random but
@@ -5431,15 +5423,15 @@ newcham(
                         Sprintf(msgtrail, ", превратившись в %s",
                                 noname_monnam(mtmp, ARTICLE_NONE));
                     } else if (digests(mdat)) {
-                        Strcpy(msgtrail, "'s stomach");
+                        Strcpy(msgtrail, " из брюха чудовища");
                     } else {
                         msgtrail[0] = '\0';
                     }
                     /* Do this even if msg is FALSE */
-                    You("%s %s%s!",
+                    You("%s%s!",
                         (amorphous(olddata) || is_whirly(olddata))
-                            ? "выходит из" : "вырываетс€ из",
-                        l_oldname, msgtrail);
+                            ? "выбираетесь наружу" : "вырываетесь наружу",
+                        msgtrail);
                     msg = FALSE; /* message has been given */
                     mtmp->mhp = 1; /* almost dead */
                 }
@@ -5496,7 +5488,7 @@ newcham(
     possibly_unwield(mtmp, polyspot); /* might lose use of weapon */
     mon_break_armor(mtmp, polyspot);
     if (!(mtmp->misc_worn_check & W_ARMG))
-        mselftouch(mtmp, "No longer petrify-resistant, ",
+        mselftouch(mtmp, "Ѕольше не защищЄн от окаменени€, ",
                    !svc.context.mon_moving);
     check_gear_next_turn(mtmp);
 

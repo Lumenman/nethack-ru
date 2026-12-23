@@ -256,7 +256,7 @@ make_vomiting(long xtime, boolean talk)
             You_feel("что теперь не так тошно.");
 }
 
-static const char vismsg[] = "на миг словно %s, но сейчас оно %s.";
+static const char vismsg[] = "на миг кажется, что зрение %s, но оно вновь %s.";
 static const char eyemsg[] = "%s на миг %s.";
 
 void
@@ -292,9 +292,11 @@ make_blinded(long xtime, boolean talk)
                 eyes = body_part(EYE);
                 if (eyecount(gy.youmonst.data) != 1)
                     eyes = makeplural(eyes);
-                Your(eyemsg, eyes, vtense(eyes, "чешутся"));
+                Your(eyemsg, eyes,
+                     (eyecount(gy.youmonst.data) == 1) ? "чешется" : "чешутся");
             } else { /* Eyes of the Overworld */
-                Your(vismsg, "проясниться", Hallucination ? "печальнее" : "нормальным");
+                Your(vismsg, "прояснится",
+                     Hallucination ? "печальное" : "нормальное");
             }
         }
     }
@@ -318,9 +320,12 @@ make_blinded(long xtime, boolean talk)
                 eyes = body_part(EYE);
                 if (eyecount(gy.youmonst.data) != 1)
                     eyes = makeplural(eyes);
-                Your(eyemsg, eyes, vtense(eyes, "дёргаются"));
+                Your(eyemsg, eyes,
+                     (eyecount(gy.youmonst.data) == 1) ? "дёргается"
+                                                       : "дёргаются");
             } else { /* Eyes of the Overworld */
-                Your(vismsg, "тускнеть", Hallucination ? "счастливее" : "нормальным");
+                Your(vismsg, "потускнеет",
+                     Hallucination ? "счастливое" : "нормальное");
             }
         }
     }
@@ -406,7 +411,8 @@ make_hallucinated(
 
                 if (eyecount(gy.youmonst.data) != 1)
                     eyes = makeplural(eyes);
-                Your(eyemsg, eyes, vtense(eyes, "чешутся"));
+                Your(eyemsg, eyes,
+                     (eyecount(gy.youmonst.data) == 1) ? "чешется" : "чешутся");
             } else { /* Grayswandir */
                 Your(vismsg, "расплющиться", "нормальным");
             }
@@ -473,8 +479,8 @@ void
 self_invis_message(void)
 {
     pline("%s %s.",
-          Hallucination ? "Клёво, чувак!  Ты"
-                        : "Ого!  Внезапно, ты",
+          Hallucination ? "Клёво, чувак!  Вы"
+                        : "Ого!  Внезапно вы",
           See_invisible ? "можете видеть себя насквозь"
                         : "не можете себя видеть");
 }
@@ -605,13 +611,13 @@ dodrink(void)
     }
     otmp->in_use = TRUE; /* you've opened the stopper */
 
-    if (objdescr_is(otmp, "milky")
+    if (objdescr_is(otmp, "молочный")
         && !(svm.mvitals[PM_GHOST].mvflags & G_GONE)
         && !rn2(POTION_OCCUPANT_CHANCE(svm.mvitals[PM_GHOST].born))) {
         ghost_from_bottle();
         useup(otmp);
         return ECMD_TIME;
-    } else if (objdescr_is(otmp, "smoky")
+    } else if (objdescr_is(otmp, "дымчатый")
                && !(svm.mvitals[PM_DJINNI].mvflags & G_GONE)
                && !rn2(POTION_OCCUPANT_CHANCE(svm.mvitals[PM_DJINNI].born))) {
         djinni_from_bottle(otmp);
@@ -736,8 +742,7 @@ peffect_water(struct obj *otmp)
             pline("Жжётся, как %s!", hliquid("acid"));
             exercise(A_CON, FALSE);
             if (ismnum(u.ulycn)) {
-                Your("родство с %s исчезает!",
-                     makeplural(mons[u.ulycn].pmnames[NEUTRAL]));
+                You("больше не %s!", mons[u.ulycn].pmnames[NEUTRAL]);
                 if (gy.youmonst.data == &mons[u.ulycn])
                     you_unwere(FALSE);
                 set_ulycn(NON_PM); /* cure lycanthropy */
@@ -897,7 +902,7 @@ peffect_paralysis(struct obj *otmp)
         else
             Your("%s примёрзли к %s!",
                  body_part_case(FOOT, BP_NOM | BP_PLURAL),
-                 surface(u.ux, u.uy));
+                 surface_case(u.ux, u.uy, BP_DAT));
         nomul(-(rn1(10, 25 - 12 * bcsign(otmp))));
         gm.multi_reason = "заморожен зельем";
         gn.nomovemsg = You_can_move_again;
@@ -1109,7 +1114,8 @@ peffect_gain_level(struct obj *otmp)
                     return;
                 }
             }
-            You("поднимаетесь вверх, сквозь %s!", ceiling(u.ux, u.uy));
+            You("поднимаетесь вверх, сквозь %s!",
+                ceiling_case(u.ux, u.uy, BP_ACC));
             goto_level(&newlevel, FALSE, FALSE, FALSE);
         } else {
             You("испытываете тревожное чувство.");
@@ -1209,7 +1215,7 @@ peffect_levitation(struct obj *otmp)
 
             You("ударяетесь %s о %s.",
                 body_part_case(HEAD, BP_INS),
-                ceiling(u.ux, u.uy));
+                ceiling_case(u.ux, u.uy, BP_ACC));
             losehp(Maybe_Half_Phys(dmg), "удара головой о потолок",
                    KILLED_BY);
             gp.potion_nothing = 0; /* not nothing after all */
@@ -1280,7 +1286,7 @@ peffect_oil(struct obj *otmp)
              * extra damage, but drinking potions in that form isn't
              * possible so there's no need to try to handle that.
              */
-            You("обжигаете своё %s.", body_part_case(FACE, BP_PREP));
+            You("обжигаете своё %s.", body_part_case(FACE, BP_ACC));
             /* fire damage */
             vulnerable = !Fire_resistance || Cold_resistance;
             losehp(d(vulnerable ? 4 : 2, 4),
@@ -2402,8 +2408,8 @@ dip_into(void)
         return ECMD_CANCEL;
 
     /* "What do you want to dip into <the potion>? [abc or ?*] " */
-    Snprintf(qbuf, sizeof qbuf, "окунуть в %s%s",
-             is_plural(potion) ? "одна из " : "", thesimpleoname(potion));
+    Snprintf(qbuf, sizeof qbuf, "окунуть в %s",
+             ru_name_case(thesimpleoname(potion), BP_ACC));
     obj = getobj(qbuf, dip_ok, GETOBJ_PROMPT);
     if (!obj)
         return ECMD_CANCEL;
@@ -2538,9 +2544,14 @@ potion_dip(struct obj *obj, struct obj *potion)
             }
         }
         /* [N of] the {obj(s)} mix(es) with [one of] {the potion}... */
-        pline("%s %s %s с %s%s...", qbuf, simpleonames(obj),
-              otense(obj, "смешивается"), (potion->quan > 1L) ? "одна из " : "",
-              thesimpleoname(potion));
+        if (potion->quan > 1L)
+            pline("%s %s %s с частью %s...", qbuf, simpleonames(obj),
+                  otense(obj, "смешивается"),
+                  ru_name_case(thesimpleoname(potion), BP_GEN));
+        else
+            pline("%s %s %s с %s...", qbuf, simpleonames(obj),
+                  otense(obj, "смешивается"),
+                  ru_name_case(thesimpleoname(potion), BP_INS));
         /* get rid of 'dippee' before potential perm_invent updates */
         useup(potion); /* now gone */
         /* Mixing potions is dangerous...
@@ -2596,7 +2607,8 @@ potion_dip(struct obj *obj, struct obj *potion)
            been made in order to get the merge result for both cases;
            as a consequence, mixing while Fumbling drops the mixture */
         freeinv(obj);
-        hold_potion(obj, "Вы роняете %s!", doname(obj), (const char *) 0);
+        hold_potion(obj, "Вы роняете %s!",
+                    ru_name_case(doname(obj), BP_ACC), (const char *) 0);
         return ECMD_TIME;
     }
 
@@ -2655,7 +2667,7 @@ potion_dip(struct obj *obj, struct obj *potion)
         if (potion->lamplit) { /* burning */
             fire_damage(obj, TRUE, u.ux, u.uy);
         } else if (potion->cursed) {
-            pline("Проливается и покрывает ваше %s маслом",
+            pline("Проливается и покрывает ваши %s маслом",
                       fingers_or_gloves(TRUE, BP_ACC));
             make_glib((int) (Glib & TIMEOUT) + d(2, 10));
         } else if (obj->oclass != WEAPON_CLASS && !is_weptool(obj)) {
@@ -2712,7 +2724,8 @@ potion_dip(struct obj *obj, struct obj *potion)
             pline("%s %s.", Yname2(obj), otense(obj, "полна"));
             potion->in_use = FALSE; /* didn't go poof */
         } else {
-            You("наполняете %s маслом.", yname(obj));
+            You("наполняете %s маслом.",
+                ru_name_case(yname(obj), BP_ACC));
             check_unpaid(potion);        /* Yendorian Fuel Tax */
             /* burns more efficiently in a lamp than in a bottle;
                diluted potion provides less benefit but we don't attempt

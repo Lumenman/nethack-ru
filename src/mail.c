@@ -274,8 +274,8 @@ md_stop(coord *stopp,  /* stopping position (we fill it in) */
 }
 
 /* Let the mail daemon have a larger vocabulary. */
-staticfn NEARDATA const char *mail_text[] = { "Gangway!", "Look out!",
-                                            "Pardon me!" };
+staticfn NEARDATA const char *mail_text[] = { "Дорогу!", "Берегись!",
+                                            "Простите!" };
 #define md_exclamations() (mail_text[rn2(3)])
 
 /*
@@ -372,7 +372,7 @@ md_rush(struct monst *md,
             SetVoice(md, 0, 80, 0);
             verbalize("Тут слишком тесно.  Я пошёл.");
         } else {
-            pline("%s.", Never_mind);
+            pline("%s", Never_mind);
         }
         remove_monster(fx, fy);
 
@@ -431,7 +431,7 @@ newmail(struct mail_info *info)
         if (!m_next2u(md)) {
             if (!Deaf) {
                 SetVoice(md, 0, 80, 0);
-                verbalize("Catch!");
+                verbalize("Ловите!");
             } else {
                 /* don't bother with nonverbal alternative ... */
                 ;
@@ -522,7 +522,7 @@ readmail(struct obj *otmp UNUSED)
         if (i == 0) {
             recipient = DEVTEAM_EMAIL;
             delivery = subst_delivery;
-        } else if (strstri(junk_templates[i], "web site")) {
+        } else if (strstr(junk_templates[i], "сайт")) {
             recipient = DEVTEAM_URL;
             delivery = subst_delivery;
         } else {
@@ -643,8 +643,7 @@ read_simplemail(const char *mbox, boolean adminmsg)
             endpunct = ".";
 
         if (adminmsg) {
-            urgent_pline("The voice of %s booms through the caverns:",
-                         curline);
+            urgent_pline("Голос гремит по пещерам (%s):", curline);
         } else {
             pline("Это сообщение от '%s'.", curline);
             pline("Текст:");
@@ -778,7 +777,7 @@ readmail(struct obj *otmp)
     if (!cmd || !*cmd)
         cmd = "SPAWN";
 
-    Sprintf(qbuf, "System command (%s)", cmd);
+    Sprintf(qbuf, "Системная команда (%s)", cmd);
     getlin(qbuf, buf);
     if (*buf != '\033') {
         for (p = eos(buf); p > buf; *p = '\0')

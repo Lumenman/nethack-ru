@@ -420,14 +420,16 @@ moverock_core(coordxy sx, coordxy sy)
                not levitating) */
             if (Blind)
                 feel_location(sx, sy);
-            You("не хватает рычагов, чтобы сдвинуть %s.", the(xname(otmp)));
+            pline("¬ам не на что оперетьс€, чтобы сдвинуть %s.",
+                ru_name_case(xname(otmp), BP_ACC));
             /* Give them a chance to climb over it? */
             return -1;
         }
         if (verysmall(gy.youmonst.data) && !u.usteed) {
             if (Blind)
                 feel_location(sx, sy);
-            pline("¬ы слишком малы, чтобы сдвинуть этот %s.", xname(otmp));
+            pline("¬ы слишком малы, чтобы сдвинуть %s.",
+                  ru_name_case(xname(otmp), BP_ACC));
             return cannot_push(otmp, sx, sy);
         }
         if (isok(rx, ry) && !IS_OBSTRUCTED(levl[rx][ry].typ)
@@ -460,7 +462,8 @@ moverock_core(coordxy sx, coordxy sy)
                 if (Blind)
                     feel_location(sx, sy);
                 if (canspotmon(mtmp)) {
-                    pline("— той стороны %s.", a_monnam(mtmp));
+                    pline("— той стороны %s.",
+                          a_monnam(mtmp));
                     deliver_part1 = TRUE;
                 } else {
                     Soundeffect(se_monster_behind_boulder, 50);
@@ -520,7 +523,7 @@ moverock_core(coordxy sx, coordxy sy)
                                  "kablooey", rather cartoonish descriptions
                                  of the sound of an explosion, but give it
                                  even when deaf if hero sees the explosion */
-                              (!Deaf || !Blind) ? "KAABLAMM!!"
+                              (!Deaf || !Blind) ? "ЅјЅј’!!"
                               /* use an alternate exclamation when feeling
                                  the floor/ground/whatever shake (or maybe
                                  a weak shockwave if levitating or flying) */
@@ -871,7 +874,7 @@ dosinkfall(void)
         selftouch("ѕада€, вы");
         for (obj = svl.level.objects[u.ux][u.uy]; obj; obj = obj->nexthere)
             if (obj->oclass == WEAPON_CLASS || is_weptool(obj)) {
-                You("падаете на %s.", doname(obj));
+                You("падаете на %s.", ru_name_case(doname(obj), BP_ACC));
                 losehp(Maybe_Half_Phys(rnd(3)), fell_on_sink,
                        NO_KILLER_PREFIX);
                 exercise(A_CON, FALSE);
@@ -1624,11 +1627,13 @@ trapmove(
             if ((u.utrap & 0xff) == 0) {
                 u.utrap = 0;
                 if (u.usteed)
-                    You("выводите %s на край %s.", steedname,
-                        hliquid("lava"));
+                    You("выводите %s на край %s.", monnam_case(x_monnam(u.usteed, ARTICLE_NONE, (char *) 0,
+                                             SUPPRESS_SADDLE, FALSE),
+                                    u.usteed, BP_ACC),
+                        hliquid("лавы"));
                 else
                     You("подт€гиваетесь к краю %s.",
-                        hliquid("lava"));
+                        hliquid("лавы"));
             }
         }
         u.umoved = TRUE;
@@ -1723,13 +1728,14 @@ notice_mon(struct monst *mtmp)
             mtmp->mspotted = TRUE;
             set_msg_xy(mtmp->mx, mtmp->my);
             You("%s %s.", canseemon(mtmp) ? "видите" : "замечаете",
-                x_monnam(mtmp,
+                monnam_case(x_monnam(mtmp,
                      mtmp->mtame ? ARTICLE_YOUR
                      : (!has_mgivenname(mtmp)
                         && !type_is_pname(mtmp->data)) ? ARTICLE_A
                      : ARTICLE_NONE,
-                     (mtmp->mpeaceful && !mtmp->mtame) ? "peaceful" : 0,
-                     has_mgivenname(mtmp) ? SUPPRESS_SADDLE : 0, FALSE));
+                     (mtmp->mpeaceful && !mtmp->mtame) ? "мирный" : 0,
+                     has_mgivenname(mtmp) ? SUPPRESS_SADDLE : 0, FALSE),
+                            mtmp, BP_ACC));
         } else if (!spot) {
             mtmp->mspotted = FALSE;
         }
@@ -2109,8 +2115,8 @@ domove_fight_web(coordxy x, coordxy y)
             Strcpy(uwepbuf, weapon_descr(uwep));
             Strcpy(scndbuf, u.twoweap ? weapon_descr(uswapwep) : "");
             onewep = !*scndbuf || !strcmp(uwepbuf, scndbuf);
-            if (!strcmpi(uwepbuf, "armor") || !strcmpi(uwepbuf, "food")
-                || !strcmpi(uwepbuf, "venom")) { /* as-is */
+            if (!strcmpi(uwepbuf, "доспехи") || !strcmpi(uwepbuf, "еда")
+                || !strcmpi(uwepbuf, "€ды")) { /* as-is */
                 /* non-weapon item wielded, of a type where an() would
                    result in weird phrasing; dual wield not possible */
                 uwepstr = uwepbuf;
@@ -2126,8 +2132,11 @@ domove_fight_web(coordxy x, coordxy y)
                 scndstr = (uswapwep->quan == 1L) ? an(scndbuf)
                                                  : makeplural(scndbuf);
             }
-            You_cant("разрезать паутину %s%s%s!", uwepstr,
-                     !onewep ? " или " : "", !onewep ? scndstr : "");
+            Strcpy(uwepbuf, ru_name_case(uwepstr, BP_INS));
+            if (!onewep)
+                Strcpy(scndbuf, ru_name_case(scndstr, BP_INS));
+            You_cant("разрезать паутину %s%s%s!", uwepbuf,
+                     !onewep ? " или " : "", !onewep ? scndbuf : "");
             return TRUE;
 
         /* weapon is ok; check whether hit is successful */
@@ -2461,7 +2470,7 @@ slippery_ice_fumbling(void)
     struct monst *iceskater = u.usteed ? u.usteed : &gy.youmonst;
 
     if (on_ice) {
-        if ((uarmf && objdescr_is(uarmf, "snow boots"))
+        if ((uarmf && objdescr_is(uarmf, "снежные ботинки"))
             || resists_cold(iceskater) || Flying
             || is_floater(iceskater->data) || is_clinger(iceskater->data)
             || is_whirly(iceskater->data)) {
@@ -2514,7 +2523,7 @@ avoid_moving_on_trap(coordxy x, coordxy y, boolean msg)
         if (msg && flags.mention_walls) {
             set_msg_xy(x, y);
             You("останавливаетесь перед %s.",
-                an(trapname(trap->ttyp, FALSE)));
+                trap_case(trapname(trap->ttyp, FALSE), BP_INS));
         }
         return TRUE;
     }
@@ -2544,7 +2553,7 @@ avoid_moving_on_liquid(
         if (msg && flags.mention_walls) {
             set_msg_xy(x, y);
             You("останавливаетесь у кра€ %s.",
-                hliquid(is_pool(x,y) ? "water" : "lava"));
+                hliquid(is_pool(x, y) ? "воды" : "лавы"));
         }
         return TRUE;
     }
@@ -3308,16 +3317,16 @@ pooleffects(
                 You("выскакиваете в воздушный пузырь.");
                 iflags.last_msg = PLNMSG_BACK_ON_GROUND;
             } else if (is_lava(u.ux, u.uy)) {
-                You("покидаете %s...", hliquid("water")); /* oops! */
+                You("покидаете %s...", hliquid("воду")); /* oops! */
             } else {
                 back_on_ground(FALSE);
             }
         } else if (Is_waterlevel(&u.uz)) {
             still_inwater = TRUE;
         } else if (Levitation) {
-            You("выскакиваете из %s, как пробка!", hliquid("water"));
+            You("выскакиваете из %s, как пробка!", hliquid("воды"));
         } else if (Flying) {
-            You("вылетаете из %s.", hliquid("water"));
+            You("вылетаете из %s.", hliquid("воды"));
         } else if (Wwalking) {
             You("медленно поднимаетесь над поверхностью.");
         } else {
@@ -3489,15 +3498,14 @@ spoteffects(boolean pick)
                 ;
             } else if (hard_helmet(uarmh)) {
                 pline("≈го удар скользит по вашему %s.",
-                      helm_simple_name(uarmh));
+                      helm_case(uarmh, BP_DAT));
             } else if (u.uac + 3 <= rnd(20)) {
-                You("чуть не задеты %s!",
-                    x_monnam(mtmp, ARTICLE_A, "падающего", 0, TRUE));
+                pline("—верху вас чуть не задевает %s!",
+                      a_monnam(mtmp));
             } else {
                 int dmg;
 
-                You("задеты %s!",
-                    x_monnam(mtmp, ARTICLE_A, "падающего", 0, TRUE));
+                pline("—верху вас задевает %s!", a_monnam(mtmp));
                 dmg = d(4, 6);
                 if (Half_physical_damage)
                     dmg = (dmg + 1) / 2;
@@ -3509,7 +3517,9 @@ spoteffects(boolean pick)
                 pline("%s спрыгивает к вам с потолка.", Amonnam(mtmp));
             else if (mtmp->mpeaceful) {
                 You("застаЄте врасплох %s!",
-                    Blind && !sensemon(mtmp) ? something : a_monnam(mtmp));
+                    Blind && !sensemon(mtmp)
+                        ? something
+                        : monnam_case(a_monnam(mtmp), mtmp, BP_ACC));
                 mtmp->mpeaceful = 0;
             } else
                 pline("%s атакует вас врасплох!", Amonnam(mtmp));
@@ -3871,7 +3881,7 @@ pickup_checks(void)
         if (Wwalking || is_floater(gy.youmonst.data)
             || is_clinger(gy.youmonst.data) || (Flying && !Breathless)) {
             You("не можете нырнуть в %s, чтобы подобрать вещи.",
-                hliquid("water"));
+                hliquid("воду"));
             return 0;
         } else if (!Underwater) {
             You_cant("даже увидеть дно, не говор€ уже о том, чтобы подобрать %s.", something);
@@ -3896,9 +3906,9 @@ pickup_checks(void)
         else if (IS_SINK(lev->typ))
             pline("¬одопровод соедин€ет его с полом.");
         else if (IS_GRAVE(lev->typ))
-            You("не нужен надгробный камень. ѕока.");
+            pline("¬ам не нужен надгробный камень. ѕока.");
         else if (IS_FOUNTAIN(lev->typ))
-            You("могли бы попить из %s...", hliquid("water"));
+            You("могли бы попить из %s...", hliquid("воды"));
         else if (IS_DOOR(lev->typ) && (lev->doormask & D_ISOPEN))
             pline("ќна не снимаетс€ с петель.");
         else if (IS_ALTAR(lev->typ))
@@ -3920,15 +3930,15 @@ pickup_checks(void)
         } else if (Blind) {
             You("не можете ничего здесь достать.");
         } else {
-            const char *surf = surface(u.ux, u.uy);
+            const char *surf = surface_case(u.ux, u.uy, BP_GEN);
 
             if (traphere) {
                 if (traphere->ttyp == HOLE)
-                    surf = "край €мы";
+                    surf = "кра€ €мы";
                 else if (traphere->ttyp == TRAPDOOR)
-                    surf = "люк";
+                    surf = "люка";
             }
-            You("не можете достать %s.", surf);
+            You("не можете дот€нутьс€ до %s.", surf);
         }
         return 0;
     }
@@ -4502,7 +4512,7 @@ dump_weights(void)
             weightlist[cnt].unique = ((mons[i].geno & G_UNIQ) != 0);
             Snprintf(nmbuf, sizeof nmbuf, "%07u", weightlist[cnt].wt);
             cm = CapitalMon(mons[i].pmnames[NEUTRAL]);
-            Snprintf(&nmbuf[7], sizeof nmbuf - 7, "%s%s", "the body of ",
+            Snprintf(&nmbuf[7], sizeof nmbuf - 7, "%s%s", "тело ",
                      (cm)                     ? the(mons[i].pmnames[NEUTRAL])
                      : weightlist[cnt].unique ? mons[i].pmnames[NEUTRAL]
                                               : an(mons[i].pmnames[NEUTRAL]));

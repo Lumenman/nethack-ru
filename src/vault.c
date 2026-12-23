@@ -308,7 +308,7 @@ find_guard_dest(struct monst *guard, coordxy *rx, coordxy *ry)
  incr_radius:
         ;
     }
-    impossible("Not a single corridor on this level?");
+    impossible("Ни одного коридора на этом уровне?");
     tele();
     return FALSE;
 }
@@ -442,8 +442,8 @@ invault(void)
         }
         spotted = canspotmon(guard);
         if (spotted) {
-            pline("Внезапно входит один из %s Хранилища!",
-                  makeplural(pmname(guard->data, Mgender(guard))));
+            pline("Внезапно входит %s Хранилища!",
+                  pmname(guard->data, Mgender(guard)));
             newsym(guard->mx, guard->my);
         } else {
             pline("Кто-то ещё вошёл в Хранилище.");
@@ -873,12 +873,16 @@ gd_letknow(struct monst *grd)
                     m_carrying(grd, TIN_WHISTLE)
                         ? "пронзительный звук свистка стража"
                         : "гневные крики");
-    else
-        You(um_dist(grd->mx, grd->my, 2)
-                ? "видите, как приближается %s."
-                : "сталкиваетесь лицом к лицу с %s.",
-            /* "an angry guard" */
-            x_monnam(grd, ARTICLE_A, "сердитый", 0, FALSE));
+    else {
+        char gbuf[BUFSZ];
+
+        Strcpy(gbuf, x_monnam(grd, ARTICLE_A, "сердитый", 0, FALSE));
+        if (um_dist(grd->mx, grd->my, 2))
+            You("видите, как приближается %s.", gbuf);
+        else
+            You("сталкиваетесь лицом к лицу с %s.",
+                monnam_case(gbuf, grd, BP_INS));
+    }
 }
 
 /*
@@ -1215,8 +1219,9 @@ paygd(boolean silently)
 
     if (u.uinvault) {
         if (!silently)
-            Your("%ld %s уходят в Волшебное хранилище памяти.",
-                 umoney, currency(umoney));
+            Your("%ld %s %s в Волшебное хранилище памяти.",
+                 umoney, currency(umoney),
+                 (umoney == 1L) ? "уходит" : "уходят");
         gdx = u.ux;
         gdy = u.uy;
     } else {
@@ -1228,7 +1233,7 @@ paygd(boolean silently)
             pline("%s возвращает ваше золото в хранилище.", Monnam(grd));
         gdx = svr.rooms[EGD(grd)->vroom].lx + rn2(2);
         gdy = svr.rooms[EGD(grd)->vroom].ly + rn2(2);
-        Sprintf(buf, "Крезу: вот золото, изъятое у %s-%s.",
+        Sprintf(buf, "Крезу: вот золото, изъятое у вора по имени %s (%s).",
                 svp.plname,
                 pmname(&mons[u.umonster], flags.female ? FEMALE : MALE));
         make_grave(gdx, gdy, buf);

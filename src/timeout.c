@@ -142,8 +142,12 @@ stoned_dialogue(void)
         char buf[BUFSZ];
 
         Strcpy(buf, stoned_texts[SIZE(stoned_texts) - i]);
-        if (nolimbs(gy.youmonst.data) && strstri(buf, "limbs"))
-            (void) strsubst(buf, "limbs", "extremities");
+        if (nolimbs(gy.youmonst.data)) {
+            (void) strsubst(buf, "Ваши конечности коченеют",
+                            "Ваше тело коченеет");
+            (void) strsubst(buf, "Ваши конечности превратились",
+                            "Ваше тело превратилось");
+        }
         urgent_pline("%s", buf);
     }
     switch ((int) i) {
@@ -330,9 +334,11 @@ sickness_dialogue(void)
 
         Strcpy(buf, sickness_texts[SIZE(sickness_texts) - i]);
         /* change the message slightly for food poisoning */
-        if ((u.usick_type & SICK_NONVOMITABLE) == 0)
-            (void) strsubst(buf, "illness", "sickness");
-        if (Hallucination && strstri(buf, "Death's door")) {
+        if ((u.usick_type & SICK_NONVOMITABLE) == 0) {
+            (void) strsubst(buf, "Ваша болезнь", "Ваше отравление");
+            (void) strsubst(buf, "серьёзна", "серьёзно");
+        }
+        if (Hallucination && strstri(buf, "порога Смерти")) {
             /* youmonst: for Hallucination, mhe()'s mon argument isn't used */
             Strcpy(pronounbuf, mhe(&gy.youmonst));
             Sprintf(eos(buf), "  %s приглашает вас внутрь.",
@@ -384,8 +390,8 @@ static NEARDATA const char *const slime_texts[] = {
     "Вы становитесь слегка %s.",   /* 5 */
     "Ваши конечности становятся студенистыми.",   /* 4 */
     "Ваша кожа начинает отслаиваться.", /* 3 */
-    "Вы превращаетесь в %s.",       /* 2 */
-    "Вы стали %s."             /* 1 */
+    "Вы уже почти %s.",       /* 2 */
+    "Вы теперь %s."             /* 1 */
 };
 
 staticfn void
@@ -408,8 +414,9 @@ slime_dialogue(void)
         char buf[BUFSZ];
 
         Strcpy(buf, slime_texts[SIZE(slime_texts) - i - 1L]);
-        if (nolimbs(gy.youmonst.data) && strstri(buf, "limbs"))
-            (void) strsubst(buf, "limbs", "extremities");
+        if (nolimbs(gy.youmonst.data))
+            (void) strsubst(buf, "Ваши конечности становятся студенистыми",
+                            "Ваше тело становится студенистым");
 
         if (strchr(buf, '%')) {
             if (i == 4L) {  /* "you are turning green" */
@@ -874,7 +881,8 @@ nh_timeout(void)
                     svc.context.warntype.speciesidx = NON_PM;
                     if (wptr)
                         You("больше не предупреждаетесь о %s.",
-                            makeplural(wptr->pmnames[NEUTRAL]));
+                            mon_gen_nom(pmname(wptr, NEUTRAL),
+                                        BP_PREP | BP_PLURAL));
                 }
                 break;
             case PASSES_WALLS:
@@ -1611,7 +1619,7 @@ burn_object(anything *arg, long timeout)
                               many ? "свечей" : "свечи");
                         break;
                     case OBJ_FLOOR:
-                        You_see("Пламя %s подсвечника гаснет.",
+                        You_see("пламя %s подсвечника гаснет.",
                                 many ? "свечей" : "свечи");
                         break;
                     }
@@ -2128,10 +2136,14 @@ wiz_timeout_queue(void)
     }
     if (svl.level.flags.stasis_until >= svm.moves) {
         putstr(win, 0, "");
-        Sprintf(buf, "Уровень блокирует телепортацию на %ld %s.",
-                svl.level.flags.stasis_until - svm.moves + 1L,
-                (svl.level.flags.stasis_until - svm.moves > 0L)
-                  ? "ходов" : "ход");
+        {
+            long turns = svl.level.flags.stasis_until - svm.moves + 1L;
+            int nf = ru_num_form(turns);
+
+            Sprintf(buf, "Уровень блокирует телепортацию на %ld %s.",
+                    turns,
+                    (nf == 1) ? "хода" : (nf == 2) ? "ходов" : "ход");
+        }
         putstr(win, 0, buf);
     }
     display_nhwindow(win, FALSE);

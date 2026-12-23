@@ -74,8 +74,8 @@ throne_sit_effect(void)
             (void) adjattrib(rn2(A_MAX), 1, FALSE);
             break;
         case 3:
-            pline("¬ас бьЄт электрическим разр€дом%s!",
-                  (Shock_resistance) ? "" : " сильно");
+            pline("¬ас бьЄт %sэлектрическим разр€дом!",
+                  (Shock_resistance) ? "" : "мощным ");
             losehp(Shock_resistance ? rnd(6) : rnd(30), "электрического кресла",
                    KILLED_BY_AN);
             exercise(A_CON, FALSE);
@@ -366,7 +366,7 @@ lay_an_egg(void)
               : "—амцы");
         return ECMD_OK;
     } else if (u.uhunger < (int) objects[EGG].oc_nutrition) {
-        You("недостаточно энергии, чтобы снести €йцо.");
+        pline("¬ам не хватает сил, чтобы снести €йцо.");
         return ECMD_OK;
     } else if (eggs_in_water(gy.youmonst.data)) {
         if (!(Underwater || Is_waterlevel(&u.uz))) {
@@ -450,7 +450,8 @@ dosit(void)
             if (slithy(gy.youmonst.data))
                 You("сворачиваетесь вокруг %s.", ru_name_case(the(xname(obj)), BP_GEN));
             else
-                You("садитесь на %s.", the(xname(obj)));
+                You("садитесь на %s.",
+                    ru_name_case(xname(obj), BP_ACC));
             if (obj->otyp == CORPSE && amorphous(&mons[obj->corpsenm]))
                 pline("Ёто м€гкое...");
             else if (obj->otyp == CREAM_PIE) {
@@ -484,7 +485,7 @@ dosit(void)
                 u.utrap += rn1(10, 5);
             } else if (u.utraptype == TT_LAVA) {
                 /* Must have fire resistance or they'd be dead already */
-                You("садитесь в %s!", hliquid("lava"));
+                You("садитесь в %s!", hliquid("лаву"));
                 if (Slimed)
                     burn_away_slime();
                 u.utrap += rnd(4);
@@ -492,7 +493,7 @@ dosit(void)
                        KILLED_BY); /* lava damage */
             } else if (u.utraptype == TT_INFLOOR
                        || u.utraptype == TT_BURIEDBALL) {
-                You_cant("maneuver to sit!");
+                You_cant("пошевелитьс€, чтобы сесть!");
                 u.utrap++;
             }
         } else {
@@ -510,7 +511,7 @@ dosit(void)
             You("садитесь на илистое дно.");
     } else if (is_pool(u.ux, u.uy) && !eggs_in_water(gy.youmonst.data)) {
  in_water:
-        You("садитесь в %s.", hliquid("water"));
+        You("садитесь в %s.", hliquid("воду"));
         if (Upolyd && u.umonnum == PM_GREMLIN) {
             if (split_mon(&gy.youmonst, (struct monst *) 0)) {
                 if (levl[u.ux][u.uy].typ == FOUNTAIN)
@@ -525,8 +526,10 @@ dosit(void)
         }
     } else if (IS_SINK(typ)) {
         You(sit_message, defsyms[S_sink].explanation);
-        Your("%s намокает.",
-             humanoid(gy.youmonst.data) ? "€годицы" : "нижн€€ сторона");
+        if (humanoid(gy.youmonst.data))
+            Your("€годицы намокают.");
+        else
+            Your("нижн€€ сторона намокает.");
     } else if (IS_ALTAR(typ)) {
         You(sit_message, defsyms[S_altar].explanation);
         altar_wrath(u.ux, u.uy);
@@ -538,7 +541,7 @@ dosit(void)
         You(sit_message, "лестницу");
     } else if (is_lava(u.ux, u.uy)) {
         /* must be WWalking */
-        You(sit_message, hliquid("лава"));
+        You(sit_message, hliquid("лаву"));
         burn_away_slime();
         if (likes_lava(gy.youmonst.data)) {
             pline("%s тЄпла€.", The(hliquid("lava")));
@@ -559,7 +562,7 @@ dosit(void)
     } else if (lays_eggs(gy.youmonst.data)) {
         return lay_an_egg();
     } else {
-        pline("¬ам весело сидеть на %s?", surface(u.ux, u.uy));
+        pline("¬ам весело сидеть на %s?", surface_ru(u.ux, u.uy));
     }
     return ECMD_TIME;
 }

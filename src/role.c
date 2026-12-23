@@ -1626,7 +1626,7 @@ build_plselection_prompt(
     if (num_post_attribs) {
         if (gr.role_pa[BP_RACE]) {
             (void) promptsep(eos(buf), num_post_attribs);
-            Strcat(buf, "расу");
+            Strcat(buf, "раса");
         }
         if (gr.role_pa[BP_ROLE]) {
             (void) promptsep(eos(buf), num_post_attribs);
@@ -1719,9 +1719,9 @@ plnamesuffix(void)
 void
 role_selection_prolog(int which, winid where)
 {
-    static const char NEARDATA choosing[] = " choosing now",
-                               not_yet[] = " not yet specified",
-                               rand_choice[] = " random";
+    static const char NEARDATA choosing[] = " Ч выбор",
+                               not_yet[] = " Ч не указано",
+                               rand_choice[] = " Ч случайно";
     char buf[BUFSZ];
     int r, c, gend, a, allowmask;
 
@@ -1762,11 +1762,11 @@ role_selection_prolog(int which, winid where)
     /* [g and a don't constrain anything sufficiently
        to narrow something done to a single choice] */
 
-    Sprintf(buf, "%12s ", "name:");
+    Sprintf(buf, "%12s ", "им€:");
     Strcat(buf, (which == RS_NAME) ? choosing
                 : !*svp.plname ? not_yet : svp.plname);
     putstr(where, 0, buf);
-    Sprintf(buf, "%12s ", "role:");
+    Sprintf(buf, "%12s ", "класс:");
     assert(which == RS_ROLE || r == ROLE_NONE || r == ROLE_RANDOM
            || IndexOkT(r, roles));
     Strcat(buf, (which == RS_ROLE) ? choosing
@@ -1783,7 +1783,7 @@ role_selection_prolog(int which, winid where)
             Sprintf(eos(buf), "/%s", roles[r].name.f);
     }
     putstr(where, 0, buf);
-    Sprintf(buf, "%12s ", "race:");
+    Sprintf(buf, "%12s ", "раса:");
     assert(which == RS_RACE || c == ROLE_NONE || c == ROLE_RANDOM
            || IndexOkT(c, races));
     Strcat(buf, (which == RS_RACE) ? choosing
@@ -1791,13 +1791,13 @@ role_selection_prolog(int which, winid where)
                   : (c == ROLE_RANDOM) ? rand_choice
                     : races[c].noun);
     putstr(where, 0, buf);
-    Sprintf(buf, "%12s ", "gender:");
+    Sprintf(buf, "%12s ", "пол:");
     Strcat(buf, (which == RS_GENDER) ? choosing
                 : (gend == ROLE_NONE) ? not_yet
                   : (gend == ROLE_RANDOM) ? rand_choice
                     : genders[gend].adj);
     putstr(where, 0, buf);
-    Sprintf(buf, "%12s ", "alignment:");
+    Sprintf(buf, "%12s ", "мировоззр.:");
     Strcat(buf, (which == RS_ALGNMNT) ? choosing
                 : (a == ROLE_NONE) ? not_yet
                   : (a == ROLE_RANDOM) ? rand_choice
@@ -1826,7 +1826,7 @@ role_menu_extra(int which, winid where, boolean preselect)
     c = flags.initrace;
     switch (which) {
     case RS_NAME:
-        what = "name";
+        what = "им€";
         break;
     case RS_ROLE:
         what = "класс";
@@ -1835,7 +1835,7 @@ role_menu_extra(int which, winid where, boolean preselect)
             if (i != f && !gr.rfilter.roles[i])
                 break;
         if (i == SIZE(roles) - 1) {
-            constrainer = "filter";
+            constrainer = "настройки";
             forcedvalue = "класс";
         }
         break;
@@ -1854,8 +1854,8 @@ role_menu_extra(int which, winid where, boolean preselect)
                                   == races[f].selfmask)) {
                 /* if there is only one race choice available due to user
                    options disallowing others, race menu entry is disabled */
-                constrainer = "filter";
-                forcedvalue = "расу";
+                constrainer = "настройки";
+                forcedvalue = "раса";
             }
         }
         break;
@@ -1871,12 +1871,12 @@ role_menu_extra(int which, winid where, boolean preselect)
                 gend = 1; /* genders[female] */
             if (gend >= 0) {
                 constrainer = "класс";
-                forcedvalue = genders[gend].adj;
+                forcedvalue = (gend == 1) ? "женщина" : "мужчина";
             } else if (f >= 0 && ((allowmask & ~gr.rfilter.mask)
                                   == genders[f].allow)) {
                 /* if there is only one gender choice available due to user
                    options disallowing other, gender menu entry is disabled */
-                constrainer = "filter";
+                constrainer = "настройки";
                 forcedvalue = "пол";
             }
         }
@@ -1911,11 +1911,11 @@ role_menu_extra(int which, winid where, boolean preselect)
             && (ROLE_ALIGNMASK & ~gr.rfilter.mask) == aligns[f].allow) {
             /* if there is only one alignment choice available due to user
                options disallowing others, algn menu entry is disabled */
-            constrainer = "filter";
+            constrainer = "настройки";
             forcedvalue = "мировоззрение";
         }
         if (a >= 0)
-            forcedvalue = aligns[a].adj;
+            forcedvalue = aligns[a].noun;
         break;
     }
 
@@ -1923,7 +1923,7 @@ role_menu_extra(int which, winid where, boolean preselect)
     if (constrainer) {
         any.a_int = 0;
         /* use four spaces of padding to fake a grayed out menu choice */
-        Sprintf(buf, "%4s%s вынуждает %s", "", constrainer, forcedvalue);
+        Sprintf(buf, "%4s«адано (%s): %s", "", constrainer, forcedvalue);
         add_menu_str(where, buf);
     } else if (what) {
         any.a_int = RS_menu_arg(which);

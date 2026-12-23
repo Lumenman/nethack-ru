@@ -110,12 +110,12 @@ mon_yells(struct monst *mon, const char *shout)
             /* Sidenote on "A watchman angrily waves her arms!"
              * Female being called watchman is correct (career name).
              */
-            pline_mon(mon, "%s angrily %s %s %s!",
+            pline_mon(mon, "%s сердито %s %s!",
                 Amonnam(mon),
-                nolimbs(mon->data) ? "shakes" : "waves",
-                mhis(mon),
-                nolimbs(mon->data) ? mbodypart(mon, HEAD)
-                                   : makeplural(mbodypart(mon, ARM)));
+                nolimbs(mon->data) ? "трясёт" : "машет",
+                nolimbs(mon->data)
+                    ? mbodypart_case(mon, HEAD, BP_INS)
+                    : mbodypart_case(mon, ARM, BP_INS | BP_PLURAL));
     } else {
         if (canspotmon(mon)) {
             pline_mon(mon, "%s кричит:", Amonnam(mon));
@@ -1548,9 +1548,10 @@ postmov(
             if ((here->doormask & (D_LOCKED | D_CLOSED)) != 0
                 && amorphous(ptr)) {
                 if (flags.verbose && canseemon(mtmp))
-                    pline_mon(mtmp, "%s %s under the door.", YMonnam(mtmp),
+                    pline_mon(mtmp, "%s %s под дверью.", YMonnam(mtmp),
                               (ptr == &mons[PM_FOG_CLOUD]
-                               || ptr->mlet == S_LIGHT) ? "flows" : "oozes");
+                               || ptr->mlet == S_LIGHT) ? "просачивается"
+                                                       : "сочится");
             } else if ((here->doormask & D_LOCKED) != 0 && can_unlock) {
                 /* like the vampshift hack, there are sequencing
                    issues when the monster is moved to the door's spot

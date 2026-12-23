@@ -205,7 +205,7 @@ money2u(struct monst *mon, long amount)
 
     if (!merge_choice(gi.invent, mongold)
             && inv_cnt(FALSE) >= invlet_basic) {
-        You("не найдётся места для золота!");
+        pline("У вас не найдётся места для золота!");
         dropy(mongold);
     } else {
         addinv(mongold);
@@ -1941,7 +1941,8 @@ dopay(void)
             }
             You("пытаетесь задобрить %s, отдавая %s 1000 золотых.",
                 canspotmon(shkp)
-                    ? x_monnam(shkp, ARTICLE_THE, "разгневанный", 0, FALSE)
+                    ? monnam_case(x_monnam(shkp, ARTICLE_THE, "разгневанный",
+                                           0, FALSE), shkp, BP_ACC)
                     : shkname(shkp),
                 noit_mhim(shkp));
             pay(1000L, shkp);
@@ -2140,8 +2141,8 @@ pay_billed_items(
             } else { /* buy_container() failed... */
                 if (boxbag_result == 2)    /* ... but didn't explain why */
                     verbalize("Вам нужно убрать неоплаченные предметы из "
-                              " того %s и купить их отдельно.",
-                              simpleonames(otmp));
+                              "%s и купить их отдельно.",
+                              ru_name_case(simpleonames(otmp), BP_GEN));
                 buy = PAY_CANT;
             }
         } else {
@@ -2240,7 +2241,7 @@ dopayobj(
 
     if (!obj->unpaid && !bp->useup
         && !(Has_contents(obj) && unpaid_cost(obj, COST_CONTENTS))) {
-        impossible("Paid object on bill??");
+        impossible("Оплаченный предмет в счёте??");
         return PAY_BUY;
     }
     if (itemize && insufficient_funds(shkp, obj, 0L)) {
@@ -3697,10 +3698,10 @@ splitbill(struct obj *obj, struct obj *otmp)
         return;
     }
     if (bp->bquan < otmp->quan) {
-        impossible("Negative quantity on bill??");
+        impossible("Отрицательное количество в счёте??");
     }
     if (bp->bquan == otmp->quan) {
-        impossible("Zero quantity on bill??");
+        impossible("Нулевое количество в счёте??");
     }
     bp->bquan -= otmp->quan;
 
@@ -4310,7 +4311,7 @@ doinvbill(
          bp < end_bp; bp++) {
         obj = bp_to_obj(bp);
         if (!obj) {
-            impossible("Bad shopkeeper administration.");
+            impossible("Плохое управление магазином.");
             goto quit;
         }
         if (bp->useup || bp->bquan > obj->quan) {
@@ -5515,7 +5516,9 @@ price_quote(struct obj *first_obj)
                     (otmp->quan) > 1L ? " за штуку" : "");
         }
         Sprintf(buf, "%s%s, %s", contentsonly ? the_contents_of : "",
-                doname(otmp), price);
+                contentsonly ? ru_name_case(doname(otmp), BP_GEN)
+                             : doname(otmp),
+                price);
         putstr(tmpwin, 0, buf), cnt++;
     }
     if (cnt > 1) {
@@ -5529,7 +5532,8 @@ price_quote(struct obj *first_obj)
             /* print cost in slightly different format, so can't reuse buf;
                cost and contentsonly are already set up */
             Sprintf(buf, "%s%s", contentsonly ? the_contents_of : "",
-                    doname(first_obj));
+                    contentsonly ? ru_name_case(doname(first_obj), BP_GEN)
+                                 : doname(first_obj));
             SetVoice(shkp, 0, 80, 0);
             verbalize("%s, цена %ld %s%s%s", upstart(buf), cost,
                       currency(cost), (first_obj->quan > 1L) ? " за штуку" : "",

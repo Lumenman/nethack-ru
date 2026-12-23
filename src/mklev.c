@@ -1667,7 +1667,7 @@ find_branch_room(coord *mp)
         croom = generate_stairs_find_room();
         assert(croom != NULL); /* Null iff nroom==0 which won't get here */
         if (!somexyspace(croom, mp))
-            impossible("Can't place branch!");
+            impossible("Не удаётся разместить ветвь!");
     }
     return croom;
 }
@@ -2252,7 +2252,7 @@ generate_stairs(void)
     /* generate_stairs_find_room() returns Null if nroom == 0, but that
        should never happen for a rooms+corridors style level */
     static const char
-        gen_stairs_panic[] = "generate_stairs: failed to find a room! (%d)";
+        gen_stairs_panic[] = "generate_stairs: не удалось найти комнату! (%d)";
     struct mkroom *croom;
     coord pos;
 

@@ -76,9 +76,9 @@ get_mplname(struct monst *mtmp, char *nam)
 
     devnam = dev_name();
     if (!devnam)
-        Strcpy(nam, fmlkind ? "Eve" : "Adam");
+        Strcpy(nam, fmlkind ? "Ева" : "Адам");
     else if (fmlkind && !!strcmp(devnam, "Janet"))
-        Strcpy(nam, rn2(2) ? "Maud" : "Eve");
+        Strcpy(nam, rn2(2) ? "Магда" : "Ева");
     else
         Strcpy(nam, devnam);
 
@@ -86,7 +86,7 @@ get_mplname(struct monst *mtmp, char *nam)
         mtmp->female = 1;
     else
         mtmp->female = 0;
-    Strcat(nam, " the ");
+    Strcat(nam, " ");
     Strcat(nam, rank_of((int) mtmp->m_lev, monsndx(mtmp->data),
                         (boolean) mtmp->female));
 }
@@ -371,7 +371,7 @@ mplayer_talk(struct monst *mtmp)
         return; /* will drop to humanoid talk */
 
     SetVoice(mtmp, 0, 80, 0);
-    verbalize("Talk? -- %s", mtmp->data == &mons[gu.urole.mnum]
+    verbalize("Поговорим? -- %s", mtmp->data == &mons[gu.urole.mnum]
                                 ? same_class_msg[rn2(3)]
                                 : other_class_msg[rn2(3)]);
 }

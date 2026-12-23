@@ -1449,7 +1449,7 @@ do_screen_description(
                        && u_at(cc.x, cc.y))
                     : (sym == def_monsyms[S_HUMAN].sym && !flags.showrace))
             && !(Race_if(PM_HUMAN) || Race_if(PM_ELF)) && !Upolyd)
-            found += append_str(out_str, "you"); /* tack on "or you" */
+            found += append_str(out_str, "вы"); /* tack on "or you" */
     }
 
     /* Now check for objects */
@@ -1529,9 +1529,9 @@ do_screen_description(
     }
     if ((glyph && glyph_is_unexplored(glyph))
         || (looked && sym == gs.showsyms[SYM_UNEXPLORED + SYM_OFF_X])) {
-        x_str = "unexplored";
+        x_str = "неисследовано";
         if (submerged)
-            x_str = "land"; /* replace "unexplored" */
+            x_str = "суша"; /* replace "unexplored" */
         if (!found) {
             Sprintf(out_str, "%s%s", prefix, x_str);
             *firstmatch = x_str;
@@ -2555,7 +2555,7 @@ staticfn boolean whatdoes_cond(char *, struct wd_stack_frame *, int *, int);
 staticfn boolean
 whatdoes_cond(char *buf, struct wd_stack_frame *stack, int *depth, int lnum)
 {
-    const char badstackfmt[] = "cmdhlp: too many &%c directives at line %d.";
+    const char badstackfmt[] = "cmdhlp: слишком много директив &%c в строке %d.";
     boolean newcond, neg, gotopt;
     char *p, *q, act = buf[1];
     int np = 0;
@@ -3022,7 +3022,7 @@ setopt_cmd(char *outbuf)
         Sprintf(eos(outbuf), "%s%.31s", (*cmdnm != '#') ? "#" : "", cmdnm);
 
         /* since there's no key bound to #optionsfull, include 'm O' */
-        Strcat(outbuf, "\' or \'");
+        Strcat(outbuf, "\' или \'");
         /* m prefix plus #options */
         key = cmd_from_func(do_reqmenu);
         if (key) {

@@ -275,7 +275,7 @@ expels(
 
             blast[0] = '\0';
             if (!attk) {
-                impossible("Swallower has no engulfing attack?");
+                impossible("У глотающего нет атаки поглощения?");
             } else {
                 if (is_whirly(mdat)) {
                     switch (attk->adtyp) {
@@ -555,7 +555,7 @@ mattacku(struct monst *mtmp)
             coord cc; /* maybe we need a unexto() function? */
             struct obj *obj;
 
-            You("падаете с %s!", ceiling(u.ux, u.uy));
+            You("падаете с %s!", ceiling_case(u.ux, u.uy, BP_GEN));
             /* take monster off map now so that its location
                is eligible for placing hero; we assume that a
                removed monster remembers its old spot <mx,my> */
@@ -596,8 +596,8 @@ mattacku(struct monst *mtmp)
 
             obj = which_armor(mtmp, WORN_HELMET);
             if (hard_helmet(obj)) {
-                Your("удар соскальзывает с %s %s.", s_suffix(mon_nam(mtmp)),
-                     helm_simple_name(obj));
+                Your("Ваш удар соскальзывает с %s %s.", helm_case(obj, BP_GEN),
+                     mon_nam_case(mtmp, BP_GEN));
             } else {
                 if (3 + find_mac(mtmp) <= rnd(20)) {
                     pline("%s поражён падающим колючником (это вы)!",
@@ -637,12 +637,12 @@ mattacku(struct monst *mtmp)
                     if (gy.youmonst.data->mlet == S_EEL
                         || u.umonnum == PM_TRAPPER)
                         pline(
-                             "Подожди, %s!  Здесь прячется скрытый %s по имени %s!",
+                             "Подожди, %s!  Здесь прячется %s по имени %s!",
                               m_monnam(mtmp),
                               pmname(gy.youmonst.data, Ugender), svp.plname);
                     else
                         pline(
-                          "Подожди, %s!  Здесь прячется скрытый %s по имени %s под %s!",
+                          "Подожди, %s!  Здесь прячется %s по имени %s под %s!",
                               m_monnam(mtmp),
                               pmname(gy.youmonst.data, Ugender),
                               svp.plname,
@@ -688,8 +688,8 @@ mattacku(struct monst *mtmp)
                   ? "пытается вас поднять"
                   : "тревожит вас");
         else /* see note about m_monnam() above */
-            pline("Подожди, %s!  Этот %s на самом деле %s по имени %s!", m_monnam(mtmp),
-                  mimic_obj_name(&gy.youmonst),
+            pline("Подожди, %s!  На самом деле это не %s, а %s по имени %s!",
+                  m_monnam(mtmp), mimic_obj_name(&gy.youmonst),
                   an(pmname(&mons[u.umonnum], Ugender)), svp.plname);
         if (gm.multi < 0) { /* this should always be the case */
             char buf[BUFSZ];
@@ -1061,15 +1061,24 @@ u_slip_free(
        protection might fail (33% chance) when the armor is cursed */
     if (obj && (obj->greased || obj->otyp == OILSKIN_CLOAK)
         && (!obj->cursed || rn2(3))) {
-        pline_mon(mtmp, "%s %s с ваших %s %s!", Monnam(mtmp),
-              (mattk->adtyp == AD_WRAP) ? "соскальзывает"
-                                        : "хватает вас, но не может удержать",
-              obj->greased ? "смазанных" : "скользких",
-              /* avoid "slippery slippery cloak"
-                 for undiscovered oilskin cloak */
-              (obj->greased || objects[obj->otyp].oc_name_known)
-                  ? xname(obj)
-                  : cloak_simple_name(obj));
+        {
+            char nbuf[BUFSZ];
+            const char *name
+                = (obj->greased || objects[obj->otyp].oc_name_known)
+                      ? xname(obj)
+                      : cloak_simple_name(obj);
+
+            /* "в смазке" avoids gender agreement; also avoids
+               "slippery slippery cloak" for undiscovered oilskin */
+            Snprintf(nbuf, sizeof nbuf, "%s%s", name,
+                     obj->greased ? " в смазке" : "");
+            pline_mon(mtmp, "%s %s, и %s соскальзывает с вас!",
+                      Monnam(mtmp),
+                      (mattk->adtyp == AD_WRAP)
+                          ? "хватает вас"
+                          : "хватает вас, но не может удержать",
+                      nbuf);
+        }
 
         if (obj->greased && !rn2(2)) {
             pline("Смазка стирается.");
@@ -1174,7 +1183,7 @@ hitmu(struct monst *mtmp, struct attack *mattk)
                 /* mtmp might be invisible with hero unable to see same */
                 if (!strcmp(Amonbuf, "It")) /* note: not strcmpi() */
                     Strcpy(Amonbuf, Something);
-                pline("%s был спрятан под %s!", Amonbuf, what);
+                pline("%s скрывается под %s!", Amonbuf, what);
             }
             newsym(mtmp->mx, mtmp->my);
         }
@@ -1311,12 +1320,9 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
         newsym(mtmp->mx, mtmp->my);
         /* 5.0: dismount for all engulfers, not just for purple worms */
         if (u.usteed) {
-            char buf[BUFSZ];
-
-            Strcpy(buf, mon_nam(u.usteed));
             urgent_pline("%s бросается вперёд и стаскивает вас с %s!",
                          Some_Monnam(mtmp),
-                         buf);
+                         mon_nam_case(u.usteed, BP_GEN));
             dismount_steed(DISMOUNT_ENGULFED);
         } else {
             urgent_pline("%s %s!", Monnam(mtmp),
@@ -1476,7 +1482,7 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
             pline("Воздух вокруг вас потрескивает от электричества.");
             if (Shock_resistance) {
                 shieldeff(u.ux, u.uy);
-                You("кажется, невредимы.");
+                You("остаётесь невредимы.");
                 monstseesu(M_SEEN_ELEC);
                 ugolemeffects(AD_ELEC, tmp);
                 tmp = 0;
@@ -1567,7 +1573,7 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
                          : "изгнаны");
         if (flags.verbose
             && (digests(mtmp->data) && Slow_digestion))
-            pline("Похоже, %s не нравится ваш вкус.", mon_nam(mtmp));
+            pline("Похоже, %s не нравится ваш вкус.", mon_nam_case(mtmp, BP_DAT));
         expels(mtmp, mtmp->data, FALSE);
     }
     return M_ATTK_HIT;
@@ -1617,7 +1623,7 @@ explmu(
                 if (!Blind)
                     Your1(vision_clears);
             } else if (flags.verbose)
-                You("складывается впечатление, что оно было не слишком ярким.");
+                pline("Складывается впечатление, что оно было не слишком ярким.");
         }
         break;
     case AD_HALU:
@@ -1633,7 +1639,7 @@ explmu(
             kill_agr = FALSE; /* already killed (maybe lifesaved) */
             chg =
                 make_hallucinated(HHallucination + (long) tmp, FALSE, 0L);
-            You("%s.", chg ? "вы перепуганы" : "кажется, не затронуты");
+            You("%s.", chg ? "перепуганы" : "остаётесь не затронуты");
         }
         break;
     default:
@@ -1641,7 +1647,7 @@ explmu(
         break;
     }
     if (not_affected) {
-        You("кажется, не затронуты этим.");
+        You("остаётесь не затронуты этим.");
         ugolemeffects((int) mattk->adtyp, tmp);
     }
     if (kill_agr && !DEADMONSTER(mtmp))
@@ -1980,7 +1986,8 @@ doseduce(struct monst *mon)
 
     if (mon->mcan || mon->mspec_used) {
         pline_mon(mon, "%s ведёт себя так, будто у %s %sголовная боль.",
-                  Monnam(mon), mhe(mon), mon->mcan ? "сильная " : "");
+                  Monnam(mon), mon_nam_case(mon, BP_GEN),
+                  mon->mcan ? "сильная " : "");
         return 0;
     }
     if (unresponsive()) {
@@ -2075,7 +2082,8 @@ doseduce(struct monst *mon)
                    but trying to figure that out in advance in order to use
                    alternate wording is not worth the effort */
                 pline("%s заменяет %s на %s.",
-                      Who, yname(uright), yname(ring));
+                      Who, ru_name_case(yname(uright), BP_ACC),
+                      ru_name_case(yname(ring), BP_ACC));
                 Ring_gone(uright);
                 /* ring removal might cause loss of levitation which could
                    drop hero onto trap that transports hero somewhere else */
@@ -2085,7 +2093,8 @@ doseduce(struct monst *mon)
             } else if (uleft && uleft->otyp != RIN_ADORNMENT) {
                 /* see "replaces" note above */
                 pline("%s заменяет %s на %s.",
-                      Who, yname(uleft), yname(ring));
+                      Who, ru_name_case(yname(uleft), BP_ACC),
+                      ru_name_case(yname(ring), BP_ACC));
                 Ring_gone(uleft);
                 if (u.utotype || !m_next2u(mon))
                     return 1;
@@ -2103,14 +2112,14 @@ doseduce(struct monst *mon)
                  : naked ? "шепчет нежности вам на ухо"
                    : "шепчет вам на ухо",
                  naked ? "" : ", помогая вам раздеться");
-    mayberem(mon, Who, uarmc, cloak_simple_name(uarmc));
+    mayberem(mon, Who, uarmc, cloak_case(uarmc, BP_ACC));
     if (!uarmc)
-        mayberem(mon, Who, uarm, suit_simple_name(uarm));
+        mayberem(mon, Who, uarm, suit_case(uarm, BP_ACC));
     mayberem(mon, Who, uarmf, "ботинки");
     if (!tried_gloves)
         mayberem(mon, Who, uarmg, "перчатки");
     mayberem(mon, Who, uarms, "щит");
-    mayberem(mon, Who, uarmh, helm_simple_name(uarmh));
+    mayberem(mon, Who, uarmh, helm_case(uarmh, BP_ACC));
     if (!uarmc && !uarm)
         mayberem(mon, Who, uarmu, "рубашку");
 
@@ -2156,7 +2165,7 @@ doseduce(struct monst *mon)
     /* by this point you have discovered mon's identity, blind or not... */
     urgent_pline(
              "Время замирает, пока вы с %s лежите в объятиях друг друга...",
-                 noit_mon_nam(mon));
+                 mon_nam_case(mon, BP_INS));
     /* 3.6.1: a combined total for charisma plus intelligence of 35-1
        used to guarantee successful outcome; now total maxes out at 32
        as far as deciding what will happen; chance for bad outcome when
@@ -2210,7 +2219,7 @@ doseduce(struct monst *mon)
         } /* switch */
     } else {
         mon->mspec_used = rnd(100); /* monster is worn out */
-        You("кажется, получили больше удовольствия, чем %s...", noit_mon_nam(mon));
+        You("получили, кажется, больше удовольствия, чем %s...", noit_mon_nam(mon));
         switch (rn2(5)) {
         case 0:
             You_feel("себя полностью реализованным.");
@@ -2226,7 +2235,8 @@ doseduce(struct monst *mon)
             disp.botl = TRUE;
             break;
         case 2:
-            You("всегда будете помнить %s...", noit_mon_nam(mon));
+            You("всегда будете помнить %s...",
+                monnam_case(noit_mon_nam(mon), mon, BP_ACC));
             (void) adjattrib(A_WIS, 1, TRUE);
             exercise(A_WIS, TRUE);
             disp.botl = TRUE;
@@ -2319,7 +2329,7 @@ mayberem(struct monst *mon,
         char hairbuf[BUFSZ];
 
         Sprintf(hairbuf, "дать мне провести пальцами по вашим %s",
-                body_part_case(HAIR, BP_PREP));
+                body_part_case(HAIR, BP_DAT));
         SetVoice(mon, 0, 80, 0);
         verbalize("Снимите с себя %s; %s.", str,
                   (obj == uarm)
@@ -2454,7 +2464,7 @@ passiveum(
                   /* temporary? hack for sequencing issue:  "your acid"
                      looks strange coming immediately after player has
                      been told that hero has reverted to normal form */
-                  !Upolyd ? "" : "вашей ", hliquid("кислота"));
+                  !Upolyd ? "" : "вашей ", hliquid("кислотой"));
             if (resists_acid(mtmp)) {
                 pline_mon(mtmp, "%s не затронут.", Monnam(mtmp));
                 tmp = 0;

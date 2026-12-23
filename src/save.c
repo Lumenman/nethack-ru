@@ -61,7 +61,7 @@ dosave(void)
 
             /* make sure they see the Saving message */
             display_nhwindow(WIN_MESSAGE, TRUE);
-            exit_nhwindows("Be seeing you...");
+            exit_nhwindows("До встречи...");
             nh_terminate(EXIT_SUCCESS);
         } else
             docrt();
@@ -151,7 +151,7 @@ dosave0(void)
     dotrow = 2;
     curs(WIN_MAP, 1, 1);
     if (!WINDOWPORT(X11))
-        putstr(WIN_MAP, 0, "Saving:");
+        putstr(WIN_MAP, 0, "Сохранение:");
 #endif
     nhfp->mode = WRITING | FREEING;
     store_version(nhfp);
@@ -381,7 +381,7 @@ savestateinlock(void)
 
         Sfi_int(nhfp, &hpid, "gamestate-hackpid");
         if (svh.hackpid != hpid) {
-            Sprintf(whynot, "Level #0 pid (%d) doesn't match ours (%d)!",
+            Sprintf(whynot, "PID уровня #0 (%d) не совпадает с нашим (%d)!",
                     hpid, svh.hackpid);
             goto giveup;
         }

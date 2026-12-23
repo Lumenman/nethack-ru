@@ -472,7 +472,7 @@ parse_sym_line(char *buf, int which_set)
             gc.chosen_symset_start = FALSE;
             return 1;
         }
-        config_error_add("No \"finish\"");
+        config_error_add("Отсутствует \"finish\"");
         return 0;
     }
     /* skip '=' and space which follows, if any */
@@ -494,7 +494,7 @@ parse_sym_line(char *buf, int which_set)
 #endif
     }
     if (!symp && !is_glyph && !enhanced_unavailable) {
-        config_error_add("Unknown sym keyword");
+        config_error_add("Неизвестное ключевое слово sym");
         return 0;
     }
     if (symp) {

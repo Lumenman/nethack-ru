@@ -877,8 +877,8 @@ mon_wield_item(struct monst *mon)
                 if (obj->otyp == PICK_AXE) {
                     pline("Поскольку оружие %s %s,", mhis(mon),
                           welded_buf);
-                    pline("%s не может применять это %s.", mon_nam(mon),
-                          xname(obj));
+                    pline("%s не может применять %s.", Monnam(mon),
+                          ru_name_case(xname(obj), BP_ACC));
                 } else {
                     pline_mon(mon, "%s пытается применить %s.",
                               Monnam(mon), doname(obj));
@@ -1390,7 +1390,10 @@ enhance_weapon_skill(void)
         Strcpy(buf, (to_advance > 0) ? "Выберите навык для улучшения:"
                                      : "Текущие навыки:");
         if (wizard && !speedy)
-            Sprintf(eos(buf), "  (%d слотов доступно)", u.weapon_slots);
+            Sprintf(eos(buf), "  (%d %s доступно)", u.weapon_slots,
+                    (u.weapon_slots == 1) ? "слот"
+                      : (ru_num_form(u.weapon_slots) == 1) ? "слота"
+                        : "слотов");
         end_menu(win, buf);
         n = select_menu(win, to_advance ? PICK_ONE : PICK_NONE, &selected);
         destroy_nhwindow(win);
@@ -1402,7 +1405,7 @@ enhance_weapon_skill(void)
             for (n = i = 0; i < P_NUM_SKILLS; i++) {
                 if (can_advance(i, speedy)) {
                     if (!speedy)
-                        You_feel("что могли бы быть более опасным!");
+                        You_feel("что могли бы быть более опасными!");
                     n++;
                     break;
                 }
@@ -1551,7 +1554,7 @@ int
 weapon_hit_bonus(struct obj *weapon)
 {
     int type, wep_type, skill, bonus = 0;
-    static const char bad_skill[] = "weapon_hit_bonus: bad skill %d";
+    static const char bad_skill[] = "weapon_hit_bonus: неверный навык %d";
 
     wep_type = weapon_type(weapon);
     /* use two weapon skill only if attacking with one of the wielded weapons

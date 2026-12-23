@@ -55,7 +55,7 @@ staticfn boolean get_valid_polearm_position(coordxy, coordxy);
 staticfn boolean find_poleable_mon(coord *);
 
 static const char
-    no_elbow_room[] = "don't have enough elbow-room to maneuver.";
+    no_elbow_room[] = "не хватает места, чтобы развернуться.";
 
 void
 do_blinding_ray(struct obj *obj)
@@ -98,7 +98,8 @@ use_camera(struct obj *obj)
             mbodypart_case(u.ustuck, STOMACH, BP_ACC));
     } else if (u.dz) {
         You("фотографируете %s.",
-            (u.dz > 0) ? surface(u.ux, u.uy) : ceiling(u.ux, u.uy));
+            (u.dz > 0) ? surface_case(u.ux, u.uy, BP_ACC)
+                       : ceiling_case(u.ux, u.uy, BP_ACC));
     } else if (!u.dx && !u.dy) {
         /* TODO:  we ought to have a "selfie" joke here... */
         (void) zapyourself(obj, TRUE);
@@ -135,9 +136,9 @@ use_towel(struct obj *obj)
             if (!ublindf) {
                 old = u.ucreamed;
                 u.ucreamed += rn1(10, 3);
-                pline("Фу!  На вашей %s %s грязи!",
+                pline("Фу!  На %s %s!",
                       body_part_case(FACE, BP_PREP),
-                      (old ? "стало больше" : "теперь появилось"));
+                      (old ? "стало больше грязи" : "появилась грязь"));
                 make_blinded(BlindedTimeout + (long) u.ucreamed - old, TRUE);
             } else {
                 const char *what;
@@ -166,9 +167,10 @@ use_towel(struct obj *obj)
 
     if (Glib) {
         make_glib(0);
-        You("вытираете свою %s.",
-            !uarmg ? body_part_case(HAND, BP_ACC)
-                   : gloves_simple_name(uarmg));
+        if (!uarmg)
+            You("вытираете свою %s.", body_part_case(HAND, BP_ACC));
+        else
+            You("вытираете свои %s.", gloves_simple_name(uarmg));
         if (is_wet_towel(obj))
             dry_a_towel(obj, -1, drying_feedback);
         return ECMD_TIME;
@@ -275,9 +277,11 @@ its_dead(coordxy rx, coordxy ry, int *resp)
                     corpse = nxtobj(corpse, CORPSE, TRUE);
             } while (corpse && !reviver);
         }
-        You("определяете, что %s несчастное существо%s %s%s мертво.",
-            one ? (here ? "this" : "that") : (here ? "these" : "those"),
-            one ? "" : "s", one ? "" : "", reviver ? " в основном" : "");
+        You("определяете, что %s несчастн%s существ%s %s%s.",
+            one ? (here ? "это" : "то") : (here ? "эти" : "те"),
+            one ? "ое" : "ые", one ? "о" : "а",
+            reviver ? "в основном " : "",
+            one ? "мертво" : "мертвы");
         return TRUE;
 
     } else { /* statue */
@@ -480,7 +484,8 @@ use_whistle(struct obj *obj)
     if (!can_blow(&gy.youmonst)) {
         You("не можете использовать свисток.");
     } else if (Underwater) {
-        You("пускаете пузыри сквозь %s.", yname(obj));
+        You("пускаете пузыри сквозь %s.",
+            ru_name_case(yname(obj), BP_ACC));
     } else {
         if (Deaf)
             You_feel("щекотание воздуха на %s.",
@@ -822,33 +827,36 @@ use_leash_core(struct obj *obj, struct monst *mtmp, coord *cc, int spotmon)
     if (!spotmon && !glyph_is_invisible(levl[cc->x][cc->y].glyph)) {
         /* for the unleash case, we don't verify whether this unseen
            monster is the creature attached to the current leash */
-        You("не можете %sпривязать что-то.", obj->leashmon ? "от" : "");
+        You("не можете %s что-то.",
+            obj->leashmon ? "отвязать" : "привязать");
         /* trying again will work provided the monster is tame
            (and also that it doesn't change location by retry time) */
         map_invisible(cc->x, cc->y);
     } else if (!mtmp->mtame) {
-        pline("%s %s привязан!", Monnam(mtmp),
-              (!obj->leashmon) ? "не может быть" : "не");
+        if (!obj->leashmon)
+            pline("Не удаётся привязать поводок к %s.",
+                  spotmon ? mon_nam_case(mtmp, BP_DAT) : "нему");
+        else
+            pline("%s уже на поводке.", Monnam(mtmp));
     } else if (!obj->leashmon) {
         /* applying a leash which isn't currently in use */
         if (mtmp->mleashed) {
-            pline("Этот %s уже привязан.",
-                  spotmon ? l_monnam(mtmp) : "существо");
+            pline("Поводок уже привязан к %s.",
+                  spotmon ? mon_nam_case(mtmp, BP_DAT) : "существу");
         } else if (unsolid(mtmp->data)) {
             pline("Поводок просто соскользнёт.");
         } else if (nolimbs(mtmp->data) && !has_head(mtmp->data)) {
             pline("У %s нет конечностей, на которые наделся бы поводок.",
-                  Monnam(mtmp));
+                  mon_nam_case(mtmp, BP_GEN));
         } else if (!leashable(mtmp)) {
             char lmonbuf[BUFSZ];
 
             if (cc->x != mtmp->mx || cc->y != mtmp->my) {
                 Sprintf(lmonbuf, "хвост %s", mon_gen(mtmp, BP_GEN));
-                pline("Поводок не наденется на %s%s.", spotmon ? "ваш " : "",
-                      lmonbuf);
+                pline("Поводок не наденется на %s.", lmonbuf);
             } else {
-                pline("Поводок не наденется на %s%s.", spotmon ? "вашу " : "",
-                      l_monnam(mtmp));
+                pline("Поводок не наденется на %s.",
+                      spotmon ? mon_nam_case(mtmp, BP_ACC) : "него");
             }
         } else {
             You("накидываете поводок на %s.",
@@ -1018,6 +1026,7 @@ staticfn int
 use_mirror(struct obj *obj)
 {
     const char *mirror, *uvisage;
+    char mbuf[BUFSZ];
     struct monst *mtmp;
     unsigned how_seen;
     char mlet;
@@ -1038,15 +1047,15 @@ use_mirror(struct obj *obj)
     }
     if (!u.dx && !u.dy && !u.dz) {
         if (!useeit) {
-            You_cant("видеть свою %s %s.", uvisage,
-                     body_part_case(FACE, BP_ACC));
+            You_cant("видеть своё %s.", body_part_case(FACE, BP_ACC));
         } else {
             if (u.umonnum == PM_FLOATING_EYE) {
                 if (Free_action) {
                     You("на миг застываете под своим взглядом.");
                 } else {
                     if (Hallucination)
-                        pline("Ого!  %s смотрит в ответ!", mirror);
+                        pline("Ого!  %s смотрит в ответ!",
+                              upstart(strcpy(mbuf, mirror)));
                     else
                         pline("Ой!  Вы заморозили себя!");
                     if (!Hallucination || !rn2(4)) {
@@ -1064,9 +1073,9 @@ use_mirror(struct obj *obj)
             } else if (Hallucination) {
                 You(look_str, ru_color(hcolor((char *) 0), 'p', BP_INS));
             } else if (Sick) {
-                You(look_str, "измождённо");
+                You(look_str, "измождённым");
             } else if (u.uhs >= WEAK) {
-                You(look_str, "истощённо");
+                You(look_str, "истощённым");
             } else if (Upolyd) {
                 You("выглядите как %s.", an(pmname(&mons[u.umonnum], Ugender)));
             } else {
@@ -1112,14 +1121,14 @@ use_mirror(struct obj *obj)
     mlet = mtmp->data->mlet;
     if (mtmp->msleeping) {
         if (vis)
-            pline("%s слишком устал, чтобы смотреть на вашу %s.", Monnam(mtmp),
-                  mirror);
+            pline("%s слишком устал, чтобы смотреть в ваше %s.",
+                  Monnam(mtmp), mirror);
     } else if (!mtmp->mcansee) {
         if (vis)
             pline("%s сейчас ничего не видит.", Monnam(mtmp));
     } else if (invis_mirror && !perceives(mtmp->data)) {
         if (vis)
-            pline("%s не замечает вашей %s.", Monnam(mtmp), mirror);
+            pline("%s не замечает ваше %s.", Monnam(mtmp), mirror);
         /* infravision doesn't produce an image in the mirror */
     } else if ((how_seen & SEENMON) == MONSEEN_INFRAVIS) {
         if (vis) /* (redundant) */
@@ -1128,7 +1137,7 @@ use_mirror(struct obj *obj)
         /* some monsters do special things */
     } else if (mlet == S_VAMPIRE || mlet == S_GHOST || is_vampshifter(mtmp)) {
         if (vis)
-            pline("У %s нет отражения.", Monnam(mtmp));
+            pline("У %s нет отражения.", mon_nam_case(mtmp, BP_GEN));
     } else if (monable && mtmp->data == &mons[PM_MEDUSA]) {
         if (mon_reflects(mtmp, "Взгляд отражён %s %s!", BP_INS))
             return ECMD_TIME;
@@ -1157,7 +1166,7 @@ use_mirror(struct obj *obj)
             pline("%s любуется собой в вашем %s.", Monnam(mtmp), mirror);
             pline("%s берёт его!", upstart(strcpy(buf, mhe(mtmp))));
         } else
-            pline("Оно крадёт вашу %s!", mirror);
+            pline("Оно крадёт ваше %s!", mirror);
         setnotworn(obj); /* in case mirror was wielded */
         freeinv(obj);
         (void) mpickobj(mtmp, obj);
@@ -1187,10 +1196,9 @@ use_mirror(struct obj *obj)
         else if ((mtmp->minvis && !perceives(mtmp->data))
                  /* redundant: can't get here if these are true */
                  || !haseyes(mtmp->data) || gn.notonhead || !mtmp->mcansee)
-            pline("%s, похоже, не замечает своё отражение.", Monnam(mtmp),
-                  mhis(mtmp));
+            pline("%s, похоже, не замечает своё отражение.", Monnam(mtmp));
         else
-            pline("%s игнорирует своё отражение.", Monnam(mtmp), mhis(mtmp));
+            pline("%s игнорирует своё отражение.", Monnam(mtmp));
     }
     return ECMD_TIME;
 #undef SEENMON
@@ -1208,7 +1216,7 @@ use_bell(struct obj **optr)
                         && !On_stairs(u.ux, u.uy));
 
     Hero_playnotes(obj_to_instr(obj), "C", 100);
-    You("звоните в %s.", the(xname(obj)));
+    You("звоните в %s.", ru_name_case(xname(obj), BP_ACC));
 
     if (Underwater || (u.uswallow && ordinary)) {
         pline("Но звук приглушён.");
@@ -1226,7 +1234,8 @@ use_bell(struct obj **optr)
             && !(svm.mvitals[PM_MOUNTAIN_NYMPH].mvflags & G_GONE)
             && (mtmp = makemon(mkclass(S_NYMPH, 0), u.ux, u.uy,
                                NO_MINVENT | MM_NOMSG)) != 0) {
-            You("призываете %s!", a_monnam(mtmp));
+            You("призываете %s!",
+                monnam_case(a_monnam(mtmp), mtmp, BP_ACC));
             if (!obj_resists(obj, 93, 100)) {
                 pline("%s разбивается вдребезги!", Tobjnam(obj, (char *) 0));
                 useup(obj);
@@ -1490,15 +1499,13 @@ snuff_candle(struct obj *otmp)
 
     if ((candle || otmp->otyp == CANDELABRUM_OF_INVOCATION)
         && otmp->lamplit) {
-        char buf[BUFSZ];
         coordxy x, y;
         boolean many = candle ? (otmp->quan > 1L) : (otmp->spe > 1);
 
         (void) get_obj_location(otmp, &x, &y, 0);
         if (otmp->where == OBJ_MINVENT ? cansee(x, y) : !Blind)
-            pline("%s%sсвеч%s пламя%s погашено.", Shk_Your(buf, otmp),
-                  (candle ? "" : "подсвечника "), (many ? "s'" : "'s"),
-                  (many ? "s are" : " is"));
+            pline("Пламя %s гаснет.",
+                  candle ? (many ? "свечей" : "свечи") : "подсвечника");
         end_burn(otmp, TRUE);
         return TRUE;
     }
@@ -1625,9 +1632,8 @@ catch_lit(struct obj *obj)
             /* if it catches while you have it, then it's your tough luck */
             check_unpaid(obj);
             SetVoice(shkp, 0, 80, 0);
-            verbalize("Это, конечно, в дополнение к стоимости %s %s.",
-                      yname(obj),
-                      (obj->quan == 1L) ? "itself" : "themselves");
+            verbalize("Это, конечно, в дополнение к стоимости %s.",
+                      yname(obj));
             bill_dummy_object(obj);
         }
         begin_burn(obj, FALSE);
@@ -1640,7 +1646,6 @@ catch_lit(struct obj *obj)
 staticfn void
 use_lamp(struct obj *obj)
 {
-    char buf[BUFSZ];
     const char *lamp = (obj->otyp == OIL_LAMP
                         || obj->otyp == MAGIC_LAMP) ? "светильник"
                        : (obj->otyp == BRASS_LANTERN) ? "фонарь"
@@ -1654,7 +1659,7 @@ use_lamp(struct obj *obj)
 
     if (obj->lamplit) {
         if (lamp) /* lamp or lantern */
-            pline("%s%s теперь погашен.", Shk_Your(buf, obj), lamp);
+            pline("%s гаснет.", Yname2(obj));
         else
             You("гасите %s.", yname(obj));
         end_burn(obj, TRUE);
@@ -1675,13 +1680,14 @@ use_lamp(struct obj *obj)
             else
                 pline("%s", nothing_seems_to_happen);
         } else {
-            pline("В этом %s нет масла.", xname(obj));
+            pline("В %s нет масла.",
+                  ru_name_case(xname(obj), BP_PREP));
         }
         return;
     }
     if (obj->cursed && !rn2(2)) {
         if ((obj->otyp == OIL_LAMP || obj->otyp == MAGIC_LAMP) && !rn2(3)) {
-            pline("Лампа опрокидывается и заливает вашу %s маслом.",
+            pline("Лампа опрокидывается и заливает ваши %s маслом.",
                       fingers_or_gloves(TRUE, BP_ACC));
             make_glib((int) (Glib & TIMEOUT) + d(2, 10));
         } else if (!Blind) {
@@ -1693,7 +1699,7 @@ use_lamp(struct obj *obj)
     } else {
         if (lamp) { /* lamp or lantern */
             check_unpaid(obj);
-            pline("%s%s теперь зажжён.", Shk_Your(buf, obj), lamp);
+            pline("%s загорается.", Yname2(obj));
         } else { /* candle(s) */
             pline("Пламя %s горит%s", obj_case(obj, BP_GEN),
                   Blind ? "." : " ярко!");
@@ -1817,7 +1823,7 @@ dorub(void)
         }
     }
     if (obj != uwep) {
-        if (wield_tool(obj, "rub")) {
+        if (wield_tool(obj)) {
             cmdq_add_ec(CQ_CANNED, dorub);
             cmdq_add_key(CQ_CANNED, obj->invlet);
             return ECMD_TIME;
@@ -2061,7 +2067,7 @@ jump(int magic) /* 0=Physical, otherwise skill level */
         pline("Вам не хватает сил, чтобы прыгнуть!");
         return ECMD_OK;
     } else if (!magic && Wounded_legs) {
-        legs_in_no_shape("прыжка", u.usteed != 0);
+        legs_in_no_shape("прыгнуть", u.usteed != 0);
         return ECMD_OK;
     } else if (u.usteed && u.utrap) {
         pline("%s застрял в ловушке.", Monnam(u.usteed));
@@ -2104,7 +2110,7 @@ jump(int magic) /* 0=Physical, otherwise skill level */
                 deltrap(t_at(u.ux, u.uy));
                 break;
             case TT_LAVA:
-                You("вытаскиваете себя над %s!", hliquid("lava"));
+                You("вытаскиваете себя над %s!", hliquid("лавой"));
                 cc.x = u.ux, cc.y = u.uy; /* take u_at() 'if' below */
                 break;
             case TT_BURIEDBALL:
@@ -2196,7 +2202,7 @@ use_tinning_kit(struct obj *obj)
      * moves, we've got to deal with decaying corpses...
      */
     if (obj->spe <= 0) {
-        You("похоже, у вас кончились консервные банки.");
+        pline("Похоже, у вас кончились консервные банки.");
         return;
     }
     if (!(corpse = floorfood("законсервировать", 2)))
@@ -2266,7 +2272,7 @@ use_tinning_kit(struct obj *obj)
         (void) hold_another_object(can, "Вы создали, но не можете поднять, %s.",
                                    doname(can), (const char *) 0);
     } else
-        impossible("Tinning failed.");
+        impossible("Консервирование не удалось.");
 }
 
 void
@@ -2528,7 +2534,7 @@ figurine_location_checks(struct obj *obj, coord *cc, boolean quietly)
 
     if (carried(obj) && u.uswallow) {
         if (!quietly)
-            You("здесь недостаточно места.");
+            pline("Здесь недостаточно места.");
         return FALSE;
     }
     x = cc ? cc->x : u.ux;
@@ -2715,7 +2721,8 @@ use_stone(struct obj *tstone)
         return ECMD_CANCEL;
 
     if (obj == tstone && obj->quan == 1L) {
-        You_cant("тереть %s на нём самом.", the(xname(obj)));
+        You_cant("тереть %s на нём самом.",
+                 ru_name_case(xname(obj), BP_ACC));
         return ECMD_OK;
     }
 
@@ -2727,8 +2734,8 @@ use_stone(struct obj *tstone)
         else if (Hallucination)
             pline("Ого, посмотрите на красивые осколки.");
         else
-            pline("Резкий треск разбивает %s%s.",
-                  (obj->quan > 1L) ? "one of " : "", the(xname(obj)));
+            pline("Резкий треск разбивает %s.",
+                  (obj->quan > 1L) ? "один из них" : the(xname(obj)));
         useup(obj);
         return ECMD_TIME;
     }
@@ -2866,8 +2873,8 @@ use_trap(struct obj *otmp)
         what = (levtyp == AIR)
                    ? "в воздухе"
                    : (levtyp == CLOUD)
-                         ? "in a cloud"
-                         : "in this place"; /* Air/Water Plane catch-all */
+                         ? "в облаке"
+                         : "в этом месте"; /* Air/Water Plane catch-all */
     if (what) {
         You_cant("устанавливать ловушку %s!", what);
         reset_trapset();
@@ -2953,7 +2960,8 @@ set_trap(void)
             add_damage(u.ux, u.uy, 0L); /* schedule removal */
         }
         if (!gt.trapinfo.force_bungle)
-            You("заканчиваете установку %s.", the(trapname(ttyp, FALSE)));
+            You("заканчиваете установку %s.",
+                trap_case(trapname(ttyp, FALSE), BP_GEN));
         if (((otmp->cursed || Fumbling) && (rnl(10) > 5))
             || gt.trapinfo.force_bungle)
             dotrap(ttmp,
@@ -2978,7 +2986,7 @@ use_whip(struct obj *obj)
     const char *msg_snap = "Щёлк!";
 
     if (obj != uwep) {
-        if (wield_tool(obj, "lash")) {
+        if (wield_tool(obj)) {
             cmdq_add_ec(CQ_CANNED, doapply);
             cmdq_add_key(CQ_CANNED, obj->invlet);
             return ECMD_TIME;
@@ -3102,7 +3110,7 @@ use_whip(struct obj *obj)
          * if you're confused (and thus off the mark)
          *    - you only end up hitting.
          */
-        const char *wrapped_what = sobj_at(BOULDER, rx, ry) ? "a boulder"
+        const char *wrapped_what = sobj_at(BOULDER, rx, ry) ? "валуна"
                                    : IS_FURNITURE(levl[rx][ry].typ)
                                      ? something : (char *) 0;
 
@@ -3112,7 +3120,7 @@ use_whip(struct obj *obj)
                monster is present, or an unseen big one, use the boulder
                or furniture if available, otherwise attack */
             if (bigmonst(mtmp->data) && canspotmon(mtmp))
-                wrapped_what = strcpy(buf, mon_nam(mtmp));
+                wrapped_what = strcpy(buf, mon_nam_case(mtmp, BP_GEN));
 
             if (!wrapped_what)
                 goto whipattack;
@@ -3168,16 +3176,19 @@ use_whip(struct obj *obj)
 
         if (otmp) {
             char onambuf[BUFSZ];
-            const char *mon_hand;
+            const char *mon_hand, *mon_hand_gen;
             boolean gotit = proficient && (!Fumbling || !rn2(10));
 
             Strcpy(onambuf, cxname(otmp));
             if (gotit) {
                 mon_hand = mbodypart_case(mtmp, HAND, bimanual(otmp)
+                                                           ? BP_DAT | BP_PLURAL
+                                                           : BP_DAT);
+                mon_hand_gen = mbodypart_case(mtmp, HAND, bimanual(otmp)
                                                            ? BP_GEN | BP_PLURAL
                                                            : BP_GEN);
             } else
-                mon_hand = 0; /* lint suppression */
+                mon_hand = mon_hand_gen = 0; /* lint suppression */
 
             You("обматываете хлыст вокруг %s.", ru_name_case(yname(otmp), BP_GEN));
             if (gotit && mwelded(otmp)) {
@@ -3454,7 +3465,7 @@ use_pole(struct obj *obj, boolean autohit)
         return ECMD_OK;
     }
     if (obj != uwep) {
-        if (wield_tool(obj, "swing")) {
+        if (wield_tool(obj)) {
             cmdq_add_ec(CQ_CANNED, doapply);
             cmdq_add_key(CQ_CANNED, obj->invlet);
             return ECMD_TIME;
@@ -3757,7 +3768,7 @@ use_grapple(struct obj *obj)
     }
     if (obj != uwep) {
         /* "cast": grappling hook evolved from slash'em's fishing pole */
-        if (wield_tool(obj, "cast")) {
+        if (wield_tool(obj)) {
             cmdq_add_ec(CQ_CANNED, doapply);
             cmdq_add_key(CQ_CANNED, obj->invlet);
             return ECMD_TIME;
@@ -3801,12 +3812,12 @@ use_grapple(struct obj *obj)
         any.a_int = 1; /* use index+1 (can't use 0) as identifier */
         start_menu(tmpwin, MENU_BEHAVE_STANDARD);
         any.a_int++;
-        Sprintf(buf, "предмет на %s", surface(cc.x, cc.y));
+        Sprintf(buf, "предмет на %s", surface_ru(cc.x, cc.y));
         add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0, ATR_NONE,
                  clr, buf, MENU_ITEMFLAGS_NONE);
         any.a_int++;
         add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0, ATR_NONE,
-                 clr, "a monster", MENU_ITEMFLAGS_NONE);
+                 clr, "монстр", MENU_ITEMFLAGS_NONE);
         any.a_int++;
         Sprintf(buf, "%s", surface(cc.x, cc.y));
         add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0, ATR_NONE, clr,
@@ -3868,7 +3879,7 @@ use_grapple(struct obj *obj)
     /*FALLTHRU*/
     case 3: /* Surface */
         if (IS_AIR(levl[cc.x][cc.y].typ) || is_pool(cc.x, cc.y))
-            pline("Крюк прорезает %s.", surface(cc.x, cc.y));
+            pline("Крюк прорезает %s.", surface_case(cc.x, cc.y, BP_ACC));
         else {
             pline("Вас рывком тянет к %s!", surface(cc.x, cc.y));
             hurtle(sgn(cc.x - u.ux), sgn(cc.y - u.uy), 1, FALSE);
@@ -3925,7 +3936,7 @@ staticfn int
 do_break_wand(struct obj *obj)
 {
 #define BY_OBJECT ((struct monst *) 0)
-    static const char nothing_else_happens[] = "But nothing else happens...";
+    static const char nothing_else_happens[] = "Но больше ничего не происходит...";
     int i;
     coordxy x, y;
     struct monst *mon;
@@ -3938,7 +3949,8 @@ do_break_wand(struct obj *obj)
                           || objdescr_is(obj, "glass"));
 
     if (nohands(gy.youmonst.data)) {
-        You_cant("сломать %s без рук!", yname(obj));
+        You_cant("сломать %s без рук!",
+                 ru_name_case(yname(obj), BP_ACC));
         return ECMD_OK;
     } else if (!freehand()) {
         Your("%s заняты!", body_part_case(HAND, BP_NOM | BP_PLURAL));

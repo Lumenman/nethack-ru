@@ -85,7 +85,7 @@ dowrite(struct obj *pen)
     int spell_knowledge;
 
     if (nohands(gy.youmonst.data)) {
-        You("нужны руки, чтобы писать!");
+        pline("¬ам нужны руки, чтобы писать!");
         return ECMD_OK;
     } else if (Glib) {
         pline("%s выскальзывает из ваших %s.", Tobjnam(pen, (char *) 0),
@@ -105,7 +105,8 @@ dowrite(struct obj *pen)
                  : "свиток";
     if (Blind) {
         if (!paper->dknown) {
-            You("не знаете, пустой ли тот %s или нет.", typeword);
+            You("не знаете, есть ли текст на %s.",
+                ru_name_case(typeword, BP_PREP));
             return ECMD_OK;
         } else if (paper->oclass == SPBOOK_CLASS) {
             /* can't write a magic book while blind */
@@ -116,14 +117,15 @@ dowrite(struct obj *pen)
     }
     observe_object(paper);
     if (paper->otyp != SCR_BLANK_PAPER && paper->otyp != SPE_BLANK_PAPER) {
-        pline("“от %s не пустой!", typeword);
+        pline("Ќа %s уже есть текст!", ru_name_case(typeword, BP_PREP));
         exercise(A_WIS, FALSE);
         return ECMD_TIME;
     }
     makeknown(SCR_BLANK_PAPER);
 
     /* what to write */
-    Sprintf(qbuf, " акой тип %s вы хотите написать?", typeword);
+    Sprintf(qbuf, " акой тип %s вы хотите написать?",
+            ru_name_case(typeword, BP_GEN));
     getlin(qbuf, namebuf);
     (void) mungspaces(namebuf); /* remove any excess whitespace */
     if (namebuf[0] == '\033' || !namebuf[0])
@@ -133,7 +135,15 @@ dowrite(struct obj *pen)
         nm += 7;
     else if (!strncmpi(nm, "spellbook ", 10))
         nm += 10;
+    else if (!strncmpi(nm, "свиток ", 7))
+        nm += 7;
+    else if (!strncmpi(nm, "сборник заклинаний ", 19))
+        nm += 19;
+    else if (!strncmpi(nm, "книга заклинаний ", 17))
+        nm += 17;
     if (!strncmpi(nm, "of ", 3))
+        nm += 3;
+    else if (!strncmpi(nm, "из ", 3))
         nm += 3;
 
     if ((bp = strstri(nm, " armour")) != 0) {
@@ -244,7 +254,8 @@ dowrite(struct obj *pen)
     /* KMH, conduct */
     if (!u.uconduct.literate++)
         livelog_printf(LL_CONDUCT,
-                       "стал грамотным, написав %s", an(typeword));
+                       "стал грамотным, написав %s",
+                       ru_name_case(typeword, BP_ACC));
 
     new_obj = mksobj(i, FALSE, FALSE);
     new_obj->bknown = (paper->bknown && pen->bknown);
@@ -330,7 +341,9 @@ dowrite(struct obj *pen)
                 Strcpy(namebuf, OBJ_DESCR(objects[new_obj->otyp]));
                 wipeout_text(namebuf, (6 + MAXULEV - u.ulevel) / 6, 0);
             } else
-                Sprintf(namebuf, "%s был здесь!", svp.plname);
+                Sprintf(namebuf, "«десь был%s %s!",
+                        (Upolyd ? u.mfemale : flags.female) ? "а" : "",
+                        svp.plname);
             You("пишете \"%s\", и свиток исчезает.", namebuf);
             useup(paper);
         }
@@ -345,7 +358,7 @@ dowrite(struct obj *pen)
            have passed the write-an-unknown scroll test
            above we can still fail this one, so it's doubly
            hard to write an unknown scroll while blind */
-        You("не удаЄтс€ правильно написать свиток, и он исчезает.");
+        pline("¬ам не удаЄтс€ правильно написать свиток, и он исчезает.");
         useup(paper);
         obfree(new_obj, (struct obj *) 0);
         return ECMD_TIME;

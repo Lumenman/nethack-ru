@@ -594,15 +594,15 @@ armor_status(char *armbuf)
      * At present it just reports the "no armor" case.
      */
     if (n == 0) { /* no armor */
-        Strcpy(armbuf, "naked");
+        Strcpy(armbuf, "без доспехов");
     } else if (n == 1) { /* just one piece; spell it out */
-        Strcpy(armbuf, uarmg ? "gloves"
-                       : uarmc ? "cloak"
-                         : uarm  ? "suit"
-                           : uarmu ? "shirt"
+        Strcpy(armbuf, uarmg ? "перчатки"
+                       : uarmc ? "плащ"
+                         : uarm  ? "доспех"
+                           : uarmu ? "рубашка"
                              : uarmh ? helm_simple_name(uarmh) /* hat|helm */
-                               : uarmf ? "boots"
-                                 : uarms ? "shield"
+                               : uarmf ? "сапоги"
+                                 : uarms ? "щит"
                                    : ""); /* not possible */
     } else { /* more than one piece */
         char *p = armbuf;
@@ -2278,8 +2278,8 @@ static const struct fieldid_t {
 };
 
 /* format arguments */
-static const char threshold_value[] = "hilite_status threshold ",
-                  is_out_of_range[] = " is out of range";
+static const char threshold_value[] = "порог hilite_status ",
+                  is_out_of_range[] = " вне диапазона";
 
 
 /* field name to bottom line index */
@@ -3892,7 +3892,7 @@ status_hilite_menu_choose_updownboth(
 
     if (ltok) {
         if (str)
-            Sprintf(buf, "%s than %s",
+            Sprintf(buf, "%s %s",
                     (fld == BL_AC) ? "ниже (AC)" : "ниже", str);
         else
             Sprintf(buf, "Строго меньше");
@@ -3931,7 +3931,7 @@ status_hilite_menu_choose_updownboth(
         }
 
         if (str)
-            Sprintf(buf, "%s than %s",
+            Sprintf(buf, "%s %s",
                     (fld == BL_AC) ? "выше (AC)" : "выше", str);
         else
             Sprintf(buf, "Строго выше");
@@ -4016,7 +4016,7 @@ status_hilite_menu_add(int origfld)
         lt_gt_eq = NO_LTEQGT; /* not set up yet */
         inbuf[0] = '\0';
         Sprintf(buf, "Введите %sзначение для поля %s:",
-                percent ? "percentage " : "",
+                percent ? "процентное " : "",
                 initblstats[fld].fldname);
         getlin(buf, inbuf);
         if (inbuf[0] == '\0' || inbuf[0] == '\033')

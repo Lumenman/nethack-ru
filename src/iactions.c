@@ -122,10 +122,10 @@ item_reading_classification(struct obj *obj, char *outbuf)
                 tome = (otyp == SPE_BOOK_OF_THE_DEAD
                         && objects[otyp].oc_name_known);
 
-        Sprintf(outbuf, "%s этот %s",
+        Sprintf(outbuf, "%s %s",
                 (novel || blank) ? "Прочитать" : tome ? "Изучить" : "Штудировать",
-                novel ? simpleonames(obj) /* "novel" or "paperback book" */
-                      : tome ? "том" : "книга заклинаний");
+                novel ? ru_name_case(simpleonames(obj), BP_ACC)
+                      : tome ? "том" : "книгу заклинаний");
     } else {
         res = IA_NONE;
     }
@@ -379,8 +379,8 @@ itemactions(struct obj *otmp)
         ia_addmenu(win, IA_APPLY_OBJ, 'a', buf);
     } else if (otmp->oclass == POTION_CLASS) {
         /* FIXME? this should probably be moved to 'D' rather than be 'a' */
-        Sprintf(buf, "Окунуть что-нибудь в %s зелье%s",
-                is_plural(otmp) ? "одно из этих" : "это", plur(otmp->quan));
+        Sprintf(buf, "Окунуть что-нибудь в %s",
+                is_plural(otmp) ? "одно из этих зелий" : "это зелье");
         ia_addmenu(win, IA_DIP_OBJ, 'a', buf);
     } else if (otmp->otyp == EXPENSIVE_CAMERA)
         ia_addmenu(win, IA_APPLY_OBJ, 'a', "Сделать фотографию");
@@ -449,7 +449,7 @@ itemactions(struct obj *otmp)
                 (is_blade(otmp) || otmp->oclass == WAND_CLASS
                  || ((otmp->oclass == GEM_CLASS || otmp->oclass == RING_CLASS)
                      && objects[otmp->otyp].oc_tough)) ? "Гравировать" : "Написать",
-                surface(u.ux, u.uy),
+                surface_ru(u.ux, u.uy),
                 (otmp->quan > 1L) ? "одного из этих предметов" : "этого предмета");
         ia_addmenu(win, IA_ENGRAVE_OBJ, 'E', buf);
     }
@@ -463,7 +463,7 @@ itemactions(struct obj *otmp)
                 (otmp->quan > 1L) ? "одно из этих" : "это");
         if (shoot) {
             assert(uwep != NULL);
-            Sprintf(eos(buf), ", используя своё %s", simpleonames(uwep));
+            Sprintf(eos(buf), " (%s)", simpleonames(uwep));
         }
         ia_addmenu(win, IA_FIRE_OBJ, 'f', buf);
     }
@@ -497,8 +497,9 @@ itemactions(struct obj *otmp)
            flagged 'unpaid') holding shop owned items */
         && (mtmp = shop_keeper(*in_rooms(u.ux, u.uy, SHOPBASE))) != 0
         && inhishop(mtmp)) {
-        Sprintf(buf, "Купить неоплаченный %s",
-                (otmp->quan > 1L) ? "стопку" : "предмет");
+        Sprintf(buf, "Купить %s",
+                (otmp->quan > 1L) ? "неоплаченную стопку"
+                                  : "неоплаченный предмет");
         ia_addmenu(win, IA_BUY_OBJ, 'p', buf);
     }
 
@@ -512,7 +513,7 @@ itemactions(struct obj *otmp)
         *buf = '\0';
         if (otmp->oclass == AMULET_CLASS) {
             Strcpy(buf, !uamul ? "Надеть этот амулет"
-                               : "[на тебе уже надет амулет]");
+                               : "[на вас уже надет амулет]");
         } else if (otmp->oclass == RING_CLASS || otmp->otyp == MEAT_RING) {
             if (!uleft || !uright)
                 Strcpy(buf, "Надеть это кольцо");
@@ -522,7 +523,7 @@ itemactions(struct obj *otmp)
         } else if (otmp->otyp == BLINDFOLD || otmp->otyp == TOWEL
                    || otmp->otyp == LENSES) {
             if (ublindf)
-                Strcpy(buf, "[на тебе уже очки]");
+                Strcpy(buf, "[на вас уже очки]");
             else if (otmp->otyp == LENSES)
                 Strcpy(buf, "Надеть эти линзы");
             else
@@ -647,7 +648,7 @@ itemactions(struct obj *otmp)
             if (!o)
                 Strcpy(buf, "Надеть эти доспехи");
             else
-                Sprintf(buf, "[на тебе уже %s]", an(armor_simple_name(o)));
+                Sprintf(buf, "[на вас уже %s]", an(armor_simple_name(o)));
 
             ia_addmenu(win, IA_WEAR_OBJ, 'W', buf);
         }
@@ -656,13 +657,13 @@ itemactions(struct obj *otmp)
     /* x: Swap main and readied weapon */
     if (otmp == uwep && uswapwep)
         ia_addmenu(win, IA_SWAPWEAPON, 'x',
-                   "Обменять с твоим запасным оружием");
+                   "Обменять с вашим запасным оружием");
     else if (otmp == uwep)
         ia_addmenu(win, IA_SWAPWEAPON, 'x',
                    "Подготовить как запасное оружие");
     else if (otmp == uswapwep)
         ia_addmenu(win, IA_SWAPWEAPON, 'x',
-                   "Обменять с твоим основным оружием");
+                   "Обменять с вашим основным оружием");
 
     /* this is based on TWOWEAPOK() in wield.c; we don't call can_two_weapon()
        because it is very verbose; attempting to two-weapon might be rejected

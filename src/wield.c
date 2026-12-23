@@ -493,7 +493,7 @@ doswapweapon(void)
         if (uswapwep)
             prinv((char *) 0, uswapwep, 0L);
         else
-            You("нет вторичного оружия наготове.");
+            pline("У вас нет вторичного оружия наготове.");
     }
 
     if (u.twoweap && !can_twoweapon())
@@ -524,7 +524,7 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
     if (!gi.invent) {
         /* could accept '-' to empty quiver, but there's no point since
            inventory is empty so uquiver is already Null */
-        You("нечего приготовить для стрельбы.");
+        pline("Вам нечего приготовить для стрельбы.");
         return ECMD_OK;
     }
 
@@ -539,11 +539,11 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
     } else if (newquiver == &hands_obj) { /* no object */
         /* Explicitly nothing */
         if (uquiver) {
-            You("теперь у вас нет приготовленных снарядов.");
+            pline("Теперь у вас нет приготовленных снарядов.");
             /* skip 'quivering: prinv()' */
             setuqwep((struct obj *) 0);
         } else {
-            You("у вас уже нет приготовленных снарядов!");
+            pline("У вас уже нет приготовленных снарядов!");
         }
         return ECMD_OK;
     } else if (newquiver->o_id == svc.context.objsplit.child_oid) {
@@ -555,7 +555,7 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
             goto already_quivered;
         } else if (newquiver->oclass == COIN_CLASS) {
             /* don't allow splitting a stack of coins into quiver */
-            You("нельзя приготовить только часть вашего золота.");
+            pline("Нельзя приготовить только часть вашего золота.");
             unsplitobj(newquiver);
             return ECMD_OK;
         }
@@ -682,8 +682,7 @@ doquiver_core(const char *verb) /* "ready" or "fire" */
 
 /* used for #rub and for applying pick-axe, whip, grappling hook or polearm */
 boolean
-wield_tool(struct obj *obj,
-           const char *verb) /* "rub",&c */
+wield_tool(struct obj *obj)
 {
     const char *what;
     boolean more_than_1;
@@ -691,14 +690,12 @@ wield_tool(struct obj *obj,
     if (uwep && obj == uwep)
         return TRUE; /* nothing to do if already wielding it */
 
-    if (!verb)
-        verb = "владеть";
     what = xname(obj);
     more_than_1 = (obj->quan > 1L || strstri(what, "pair of ") != 0
                    || strstri(what, "s of ") != 0);
 
     if (obj->owornmask & (W_ARMOR | W_ACCESSORY)) {
-        You_cant("%s %s, нося %s.", verb, yname(obj),
+        You_cant("пользоваться этим, нося %s.",
                  more_than_1 ? "их" : "его");
         return FALSE;
     }
@@ -712,9 +709,8 @@ wield_tool(struct obj *obj,
             if (strstri(what, "pair of ") != 0)
                 more_than_1 = FALSE;
             pline(
-               "Поскольку ваше оружие приварено к %s%s, вы не можете %s %s %s.",
-                  hand_pos, hand, verb, more_than_1 ? "те" : "тот",
-                  xname(obj));
+               "Поскольку ваше оружие приварено к %s%s, вы не можете пользоваться %s.",
+                  hand_pos, hand, more_than_1 ? "ими" : "им");
         } else {
             You_cant("сделать это.");
         }
@@ -726,8 +722,8 @@ wield_tool(struct obj *obj,
     }
     /* check shield */
     if (uarms && bimanual(obj)) {
-        You("не можете %s двуручным %s, нося щит.", verb,
-            (obj->oclass == WEAPON_CLASS) ? "оружие" : "инструмент");
+        You("не можете пользоваться двуручным %s, нося щит.",
+            (obj->oclass == WEAPON_CLASS) ? "оружием" : "инструментом");
         return FALSE;
     }
 
@@ -745,7 +741,8 @@ wield_tool(struct obj *obj,
             /* hope none of ready_weapon()'s early returns apply here... */
             (void) ready_weapon(obj);
         } else {
-            You("теперь владеете %s.", doname(obj));
+            You("теперь владеете %s.",
+                ru_name_case(doname(obj), BP_INS));
             setuwep(obj);
         }
         if (flags.pushweapon && oldwep && uwep != oldwep)
@@ -770,9 +767,7 @@ can_twoweapon(void)
         if (Upolyd)
             You_cant("использовать два оружия в вашей нынешней форме.");
         else
-            pline("%s не способны использовать два оружия сразу.",
-                  makeplural((flags.female && gu.urole.name.f)
-                             ? gu.urole.name.f : gu.urole.name.m));
+            You_cant("использовать два оружия сразу.");
     } else if (!uwep || !uswapwep) {
         const char *hand_s =
             (!uwep && !uswapwep) ? body_part_case(HAND, BP_PREP | BP_PLURAL)
@@ -782,10 +777,9 @@ can_twoweapon(void)
               hand_s);
     } else if (!TWOWEAPOK(uwep) || !TWOWEAPOK(uswapwep)) {
         otmp = !TWOWEAPOK(uwep) ? uwep : uswapwep;
-        pline("%s %s подходящее %s оружие%s.", Yname2(otmp),
+        pline("%s %s подходящее %s оружие.", Yname2(otmp),
               is_plural(otmp) ? "не" : "не является",
-              (otmp == uwep) ? "первичное" : "вторичное",
-              plur(otmp->quan));
+              (otmp == uwep) ? "первичное" : "вторичное");
     } else if (bimanual(uwep) || bimanual(uswapwep)) {
         otmp = bimanual(uwep) ? uwep : uswapwep;
         pline("%s не одноручное.", Yname2(otmp));

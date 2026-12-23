@@ -2389,7 +2389,7 @@ create_object(object *o, struct mkroom *croom)
     }
 
     if (o->achievement) {
-        static const char prize_warning[] = "multiple prizes on %s level";
+        static const char prize_warning[] = "несколько призов на уровне %s";
 
         if (Is_mineend_level(&u.uz)) {
             if (!svc.context.achieveo.mines_prize_oid) {
@@ -2983,7 +2983,7 @@ splev_initlev(lev_init *linit)
 {
     switch (linit->init_style) {
     default:
-        impossible("Unrecognized level init style.");
+        impossible("Неизвестный стиль инициализации уровня.");
         break;
     case LVLINIT_NONE:
         break;
@@ -3421,7 +3421,8 @@ get_table_int_or_random(lua_State *L, const char *name, int rndval)
             lua_pop(L, 1);
             return rndval;
         }
-        Sprintf(buf, "Expected integer or \"random\" for \"%s\", got ", name);
+        Sprintf(buf, "Ожидалось целое число или \"random\" для \"%s\", получено ",
+                name);
         if (tmp)
             Sprintf(eos(buf), "\"%s\"", tmp);
         else
@@ -3827,7 +3828,7 @@ lspo_level_flags(lua_State *L)
         else {
             char buf[BUFSZ];
 
-            Sprintf(buf, "Unknown level flag %s", s);
+            Sprintf(buf, "Неизвестный флаг уровня %s", s);
             nhl_error(L, buf);
         }
     }
@@ -4040,7 +4041,7 @@ lspo_room(lua_State *L)
     lcheck_param_table(L);
 
     if (gc.coder->n_subroom > MAX_NESTED_ROOMS) {
-        panic("Too deeply nested rooms?!");
+        panic("Слишком глубокая вложенность комнат?!");
     } else {
         static const char *const left_or_right[] = {
             "left", "half-left", "center", "half-right", "right",
@@ -5275,7 +5276,7 @@ get_table_intarray_entry(lua_State *L, int tableidx, int entrynum)
     } else {
         char buf[BUFSZ];
 
-        Sprintf(buf, "Array entry #%i is %s, expected number",
+        Sprintf(buf, "Элемент массива #%i: %s, ожидалось число",
                 1, luaL_typename(L, -1));
         nhl_error(L, buf);
     }
@@ -5659,7 +5660,7 @@ lspo_region(lua_State *L)
     if (room_not_needed || svn.nroom >= MAXNROFROOMS) {
         region tmpregion;
         if (!room_not_needed)
-            impossible("Too many rooms on new level!");
+            impossible("Слишком много комнат на новом уровне!");
         tmpregion.rlit = rlit;
         tmpregion.x1 = dx1;
         tmpregion.y1 = dy1;
@@ -5761,7 +5762,7 @@ lspo_drawbridge(lua_State *L)
     if (db_open == -1)
         db_open = !rn2(2);
     if (!create_drawbridge(x, y, dir, db_open ? TRUE : FALSE))
-        impossible("Cannot create drawbridge.");
+        impossible("Не удаётся создать подъёмный мост.");
     SpLev_Map[x][y] = 1;
 
     return 0;

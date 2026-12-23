@@ -183,7 +183,8 @@ breakchestlock(struct obj *box, boolean destroyit)
                 peaceful_shk = costly && (boolean) shkp->mpeaceful;
         long loss = 0L;
 
-        pline("По сути, вы полностью уничтожили %s.", the(xname(box)));
+        pline("По сути, вы полностью уничтожили %s.",
+              ru_name_case(xname(box), BP_ACC));
         /* Put the contents on ground at the hero's feet. */
         while ((otmp = box->cobj) != 0) {
             obj_extract_self(otmp);
@@ -248,7 +249,7 @@ forcelock(void)
     if (rn2(100) >= gx.xlock.chance)
         return 1; /* still busy */
 
-    You("удаётся взломать замок.");
+    pline("Вам удаётся взломать замок.");
     exercise(gx.xlock.picktyp ? A_DEX : A_STR, TRUE);
     /* breakchestlock() might destroy xlock.box; if so, xlock context will
        be cleared (delobj -> obfree -> maybe_reset_pick); but it might not,
@@ -486,7 +487,8 @@ pick_lock(
                           && (flags.autounlock & AUTOUNLOCK_APPLY_KEY) != 0) {
                     c = 'q';
                     if (pick != &dummypick) {
-                        Sprintf(qbuf, "Отпереть его с помощью %s?", yname(pick));
+                        Sprintf(qbuf, "Отпереть его с помощью %s?",
+                                ru_name_case(yname(pick), BP_GEN));
                         c = ynq(qbuf);
                     }
                     if (c != 'y')

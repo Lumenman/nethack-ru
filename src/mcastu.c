@@ -198,7 +198,7 @@ castmu(
     if (!foundyou && thinks_it_foundyou
         && !is_undirected_spell(spellnum)) {
         pline_mon(mtmp, "%s колдует на %s!",
-                 canseemon(mtmp) ? Monnam(mtmp) : "Something",
+                 canseemon(mtmp) ? Monnam(mtmp) : "Что-то",
                  is_waterwall(mtmp->mux, mtmp->muy) ? "пустую воду"
                                                     : "воздух");
         return M_ATTK_MISS;
@@ -215,7 +215,7 @@ castmu(
     }
     if (canspotmon(mtmp) || !is_undirected_spell(spellnum)) {
         pline_mon(mtmp, "%s колдует%s!",
-                 canspotmon(mtmp) ? Monnam(mtmp) : "Something",
+                 canspotmon(mtmp) ? Monnam(mtmp) : "Что-то",
                  is_undirected_spell(spellnum) ? ""
                  : (Invis && !perceives(mtmp->data)
                     && !u_at(mtmp->mux, mtmp->muy))
@@ -280,7 +280,7 @@ castmu(
         mon_spell_hits_spot(mtmp, AD_COLD, u.ux, u.uy);
         break;
     case AD_MAGM:
-        You("поражает ливень снарядов!");
+        pline("Вас поражает ливень снарядов!");
         if (Antimagic) {
             shieldeff(u.ux, u.uy);
             pline("Снаряды отскакивают!");
@@ -425,7 +425,7 @@ mcast_summon_mons(struct monst *mtmp)
         ; /* nothing was created? */
     } else if (mtmp->iswiz) {
         SetVoice(mtmp, 0, 80, 0);
-        verbalize("Уничтожь вора, мой питомец%s!", plur(count));
+        verbalize("Уничтожь вора, мой питомец!");
     } else {
         boolean one = (count == 1);
         const char *mappear = one ? "Появляется чудовище"

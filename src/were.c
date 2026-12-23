@@ -112,9 +112,9 @@ new_were(struct monst *mon)
 
     if (canseemon(mon) && !Hallucination)
         pline("%s превращается в %s.", Monnam(mon),
-              is_human(&mons[pm]) ? "человека"
-                                  /* pmname()+4: skip past "were" prefix */
-                                  : pmname(&mons[pm], Mgender(mon)) + 4);
+              is_human(&mons[pm])
+                  ? "человека"
+                  : mon_gen_nom(pmname(&mons[pm], Mgender(mon)), BP_ACC));
 
     set_mon_data(mon, &mons[pm]);
     if (helpless(mon)) {
@@ -197,9 +197,8 @@ you_were(void)
     if (Unchanging || u.umonnum == u.ulycn)
         return;
     if (controllable_poly) {
-        /* `+4' => skip "were" prefix to get name of beast */
         Sprintf(qbuf, "Хотите превратиться в %s?",
-                an(mons[u.ulycn].pmnames[NEUTRAL] + 4));
+                mon_gen_nom(mons[u.ulycn].pmnames[NEUTRAL], BP_ACC));
         if (!paranoid_query(ParanoidWerechange, qbuf))
             return;
     } else if (monster_nearby()) {

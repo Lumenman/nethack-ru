@@ -1210,7 +1210,7 @@ hmon_hitmon_misc_obj(
                   obj->known ? "то" : cnt > 1L ? "несколько" : "одно",
                   obj->known ? mons[obj->corpsenm].pmnames[NEUTRAL]
                   : "окамен€ющее",
-                  plur(cnt));
+                  (cnt == 1L) ? "€йцо" : "€иц");
             obj->known = 1; /* (not much point...) */
             useup_eggs(obj);
             if (!munstone(mon, TRUE))
@@ -1231,8 +1231,8 @@ hmon_hitmon_misc_obj(
             You("бьЄте %s %s €йц%s.", mon_nam_case(mon, BP_ACC), eggp,
                 plur(cnt));
             if (touch_petrifies(hmd->mdat) && !stale_egg(obj)) {
-                pline("яйц%s уже %s живыми...", plur(cnt),
-                          (cnt == 1L) ? "не живое" : "не живые");
+                pline("%s", (cnt == 1L) ? "яйцо уже не живое..."
+                                        : "яйца уже не живые...");
                 if (obj->timed)
                     obj_stop_timers(obj);
                 obj->otyp = ROCK;
@@ -1630,7 +1630,8 @@ hmon_hitmon_splitmon(
         if ((mclone = clone_mon(mon, 0, 0)) != 0) {
             withwhat[0] = '\0';
             if (u.twoweap && flags.verbose)
-                Sprintf(withwhat, " с помощью %s", yname(obj));
+                Sprintf(withwhat, " с помощью %s",
+                        ru_name_case(yname(obj), BP_GEN));
             pline("%s делитс€ надвое от вашего удара%s!", Monnam(mon), withwhat);
             hmd->hittxt = TRUE;
             (void) mintrap(mclone, NO_TRAP_FLAGS);
@@ -2051,7 +2052,7 @@ shade_miss(
         static const char harmlessly_thru[] = " безвредно проходит сквозь ";
 
         what = (!obj || shade_aware(obj)) ? "атака" : cxname(obj);
-        target = youdef ? "вас" : mon_nam(mdef);
+        target = youdef ? "вас" : mon_nam_case(mdef, BP_ACC);
         if (!thrown) {
             whose = youagr ? "¬аша" : mhis_up(magr);
             pline("%s %s %s%s%s.", whose, what,
@@ -2774,7 +2775,7 @@ mhitm_ad_acid(
         if (!magr->mcan && !rn2(3))
             if (Acid_resistance) {
                 pline("¬ы покрыты %s, но это кажетс€ безвредным.",
-                      hliquid("acid"));
+                      hliquid("кислотой"));
                 monstseesu(M_SEEN_ACID);
                 mhm->damage = 0;
             } else {
@@ -2793,7 +2794,7 @@ mhitm_ad_acid(
         if (resists_acid(mdef) || defended(mdef, AD_ACID)) {
             if (gv.vis && canseemon(mdef))
                 pline("%s покрыт %s, но это кажетс€ безвредным.",
-                      Monnam(mdef), hliquid("acid"));
+                      Monnam(mdef), hliquid("кислотой"));
             mhm->damage = 0;
         } else if (gv.vis && canseemon(mdef)) {
             pline_mon(mdef, "%s покрыт %s!", Monnam(mdef), hliquid("acid"));
@@ -3441,8 +3442,8 @@ mhitm_ad_wrap(
             mhm->damage = 0;
 
         if (!mhm->damage && (canseemon(magr) || canseemon(mdef))) {
-            pline("%s задевает %s.",
-                  Some_Monnam(magr), some_mon_nam(mdef));
+            pline("%s задевает %s.", Some_Monnam(magr),
+                  monnam_case(some_mon_nam(mdef), mdef, BP_ACC));
         }
     }
 }
@@ -4067,7 +4068,7 @@ mhitm_ad_phys(
                 if (otmp->otyp == CORPSE
                     && touch_petrifies(&mons[otmp->corpsenm])) {
                     mhm->damage = 1;
-                    pline_mon(magr, "%s бьЄт вас %s трупом.",
+                    pline_mon(magr, "%s бьЄт вас трупом %s.",
                               Monnam(magr),
                               mons[otmp->corpsenm].pmnames[NEUTRAL]);
                     if (!Stoned) {
@@ -4185,7 +4186,7 @@ mhitm_ad_phys(
                                   mhm->dieroll)) {
                     if (gv.vis)
                         pline_mon(magr, "%s бьЄт %s.", Monnam(magr),
-                              mon_nam_too(mdef, magr));
+                                  mon_nam_too_case(mdef, magr, BP_ACC));
                     mhm->hitflags |= M_ATTK_HIT;
                 }
                 /* artifact_hit updates 'tmp' but doesn't inflict any
@@ -4708,7 +4709,8 @@ mhitm_ad_sedu(
                 if (canseemon(magr))
                     pline_mon(magr, "%s пытаетс€ %s с %s.",
                               Monnam(magr),
-                              locomotion(magr->data, "убежать"), buf);
+                              locomotion(magr->data, "убежать"),
+                              ru_name_case(buf, BP_INS));
             }
             monflee(magr, 0, FALSE, FALSE);
             mhm->hitflags = M_ATTK_AGR_DONE; /* return 3??? */
@@ -5936,7 +5938,7 @@ passive(
                 You("обрызганы!");
             else
                 You("обрызганы %s %s!", mhis(mon),
-                    hliquid("acid"));
+                    hliquid("кислотой"));
 
             if (!Acid_resistance) {
                 mdamageu(mon, tmp);
@@ -6100,7 +6102,7 @@ passive(
                     break;
                 }
                 monstunseesu(M_SEEN_COLD);
-                You("внезапно становитс€ очень холодно!");
+                pline("¬незапно становитс€ очень холодно!");
                 mdamageu(mon, tmp);
                 /* monster gets stronger with your heat! */
                 healmon(mon, (tmp + rn2(2)) / 2, (tmp + 1) / 2);
@@ -6123,7 +6125,7 @@ passive(
                     break;
                 }
                 monstunseesu(M_SEEN_FIRE);
-                You("внезапно становитс€ очень жарко!");
+                pline("¬незапно становитс€ очень жарко!");
                 mdamageu(mon, tmp); /* fire damage */
             }
             break;
