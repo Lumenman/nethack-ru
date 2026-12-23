@@ -278,7 +278,7 @@ rumor_check(void)
        we didn't bother trying again this time */
     } else if (gt.true_rumor_size < 0L) {
  no_rumors: /* file could be opened but init_rumors() didn't like it */
-        pline("слухи недоступны.");
+        pline("Слухи недоступны.");
         /* engravings, epitaphs, and bogus monsters will still be shown,
            and in tmpwin rather than via additional pline() calls */
         display_nhwindow(WIN_MESSAGE, TRUE); /* --more-- */
@@ -543,7 +543,7 @@ outrumor(
         } else if (Blind) {
             if (mechanism == BY_COOKIE)
                 pline(fortune_msg);
-            pline("Какая жалость, что ты не можешь этого прочитать!");
+            pline("Какая жалость, что вы не можете этого прочитать!");
             return;
         }
     }
@@ -671,7 +671,7 @@ outoracle(boolean special, boolean delphi)
         if (delphi)
             putstr(tmpwin, 0,
                    special
-                     ? "Оракул презрительно забирает всё твоё золото и говорит:"
+                     ? "Оракул презрительно забирает всё ваше золото и говорит:"
                      : "Оракул минуту медитирует, а затем произносит:");
         else
             putstr(tmpwin, 0, "Сообщение гласит:");
@@ -704,7 +704,7 @@ doconsult(struct monst *oracl)
     umoney = money_cnt(gi.invent);
 
     if (!oracl) {
-        There("здесь некого спросить.");
+        pline("Здесь некого спросить.");
         return ECMD_OK;
     } else if (!oracl->mpeaceful) {
         pline("%s не расположен к консультациям.", Monnam(oracl));
@@ -922,7 +922,7 @@ init_CapMons(void)
         winid tmpwin = create_nhwindow(NHW_TEXT);
 
         putstr(tmpwin, 0,
-              "Имена типов чудовищ с заглавной буквы, обычно с предшествующим \"the\":");
+              "Имена типов чудовищ, которые пишутся с заглавной буквы:");
         for (i = 0; i < CapMonSiz - 1; ++i) {
             Sprintf(buf, "  %.77s", CapMons[i]);
             putstr(tmpwin, 0, buf);

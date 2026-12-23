@@ -1686,7 +1686,7 @@ nh_terminate(int status)
 
     l_nhcore_call(NHCORE_GAME_EXIT);
 #ifdef MACOS9
-    getreturn("to exit");
+    getreturn("чтобы выйти");
 #endif
     /* don't bother to try to release memory if we're in panic mode, to
        avoid trouble in case that happens to be due to memory problems */

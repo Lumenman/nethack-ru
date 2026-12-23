@@ -662,7 +662,7 @@ getbones(void)
     program_state.reading_bonesfile = 1;
     if (validate(nhfp, gb.bones, FALSE) != SF_UPTODATE) {
         if (!wizard)
-            pline("Discarding unusable bones; no need to panic...");
+            pline("Отбрасываю непригодные кости; паниковать не нужно...");
         ok = FALSE;
         program_state.reading_bonesfile = 0;
     } else {

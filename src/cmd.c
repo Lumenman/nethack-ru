@@ -650,10 +650,9 @@ doextlist(void)
                    doesn't apply during the current game */
                 if (!wizard && !discover
                     && (efp->flags & GENERALCMD) != 0 /* minor optimization */
-                    && strstri(cmd_desc, "extinct"))
+                    && strstri(cmd_desc, "вымерли"))
                     cmd_desc = strsubst(strcpy(descbuf, cmd_desc),
-                                        " been genocided or become extinct",
-                                        " been genocided");
+                                        " или вымерли", "");
                 /* if searching, skip this command if it doesn't match */
                 if (*searchbuf
                     /* first try case-insensitive substring match */
@@ -817,8 +816,8 @@ extcmd_via_menu(void)
                 wastoolong = FALSE;
             if (accelerator != prevaccelerator || one_per_line
                 || (acount >= 2
-                    /* +4: + sizeof " or " - sizeof "" */
-                    && (strlen(prompt) + 4 + strlen(choices[i]->ef_txt)
+                    /* +5: + sizeof " или " - sizeof "" */
+                    && (strlen(prompt) + 5 + strlen(choices[i]->ef_txt)
                         /* -6: enough room for 1 space left margin
                          *   + "%c - " menu selector + 1 space right margin */
                         >= min(sizeof prompt, COLNO - 6)))) {
@@ -838,7 +837,7 @@ extcmd_via_menu(void)
                 Sprintf(prompt, "%s%s [%s]", wastoolong ? "или " : "",
                         choices[i]->ef_txt, choices[i]->ef_desc);
             } else if (acount == 1) {
-                Sprintf(prompt, "%s%s or %s", wastoolong ? "или " : "",
+                Sprintf(prompt, "%s%s или %s", wastoolong ? "или " : "",
                         choices[i - 1]->ef_txt, choices[i]->ef_txt);
             } else {
                 Strcat(prompt, " или ");
@@ -930,7 +929,7 @@ domonability(void)
         use_unicorn_horn((struct obj **) 0);
         return ECMD_TIME;
     } else if (uptr->msound == MS_SHRIEK) {
-        You("вопит.");
+        You("вопите.");
         if (u.uburied)
             pline("К сожалению, звук плохо проходит сквозь камень.");
         else
@@ -1287,20 +1286,23 @@ lookaround_known_room(coordxy x, coordxy y)
 
     if (u_have_seen_whole_selection(sel)) {
         boolean u_in = (boolean) selection_getpoint(x, y, sel);
+        const char *place = (rmno >= 0) ? "комната" : "область";
 
-        You("%s %s %s.",
-            u_at(x, y) && u_in && u_can_see_whole_selection(sel) ? "находитесь в"
-            : (u_at(x, y)) ? "помните это как" : "помните то как",
-            an(selection_size_description(sel, qbuf)),
-            rmno >= 0 ? "комната" : "область");
+        if (u_at(x, y) && u_in && u_can_see_whole_selection(sel))
+            You("находитесь в %s %s.", noun_case(place, BP_PREP),
+                selection_size_description(sel, qbuf));
+        else
+            You("помните %s как %s %s.", u_at(x, y) ? "это" : "то",
+                noun_case(place, BP_ACC),
+                selection_size_description(sel, qbuf));
     } else if (u_have_seen_bounds_selection(sel)) {
-        You("предполагаете, что %s является %s %s.",
+        You("предполагаете, что %s — %s %s.",
             u_at(x, y) ? "это" : "то",
-            an(selection_size_description(sel, qbuf)),
-            rmno >= 0 ? "комната" : "область");
+            rmno >= 0 ? "комната" : "область",
+            selection_size_description(sel, qbuf));
     } else {
-        You("не можете предположить размер обла%ss.",
-            u_at(x, y) ? "это" : "то");
+        You("не можете предположить размер %s области.",
+            u_at(x, y) ? "этой" : "той");
     }
     selection_free(sel, TRUE);
 }
@@ -2605,8 +2607,8 @@ key2extcmddesc(uchar key)
         /* special case: for reqmenu prefix (normally 'm'), replace
            "prefix: request menu or modify command (#reqmenu)"
            with two-line "movement prefix:...\nnon-movement prefix:..." */
-        if (!strncmpi(key2cmdbuf, "prefix:", 7) && !strcmpi(txt, "reqmenu"))
-            (void) strsubst(key2cmdbuf, "prefix:",
+        if (!strncmpi(key2cmdbuf, "префикс:", 8) && !strcmpi(txt, "reqmenu"))
+            (void) strsubst(key2cmdbuf, "префикс:",
                      /* relies on implicit concatenation of literal strings */
                             "двигательный префикс:"
                             " движение без автоподбора и без атаки"
@@ -4214,7 +4216,7 @@ help_dir(
     if (!viawindow) {
         if (prefixhandling) {
             if (!*buf)
-                Sprintf(buf, "Invalid direction for '%s' prefix.",
+                Sprintf(buf, "Недопустимое направление для префикса '%s'.",
                         visctrl(spkey));
             pline("%s", buf);
             return TRUE;
@@ -4467,8 +4469,9 @@ there_cmd_menu_self(winid win, coordxy x, coordxy y, int *act UNUSED)
     }
     if (u.usteed) { /* another movement choice */
         Sprintf(buf, "Спешиться с %s",
-                x_monnam(u.usteed, ARTICLE_THE, (char *) 0,
-                         SUPPRESS_SADDLE, FALSE));
+                monnam_case(x_monnam(u.usteed, ARTICLE_THE, (char *) 0,
+                                     SUPPRESS_SADDLE, FALSE),
+                            u.usteed, BP_GEN));
         mcmd_addmenu(win, MCMD_DISMOUNT, buf), ++K;
     }
 
@@ -4610,7 +4613,8 @@ there_cmd_menu_next2u(
 
     if ((mtmp && !(mtmp->mpeaceful || mtmp->mtame))
         || glyph_is_invisible(glyph_at(x, y))) {
-        Sprintf(buf, "Атаковать %s", mtmp ? mon_nam(mtmp) : "невидимое существо");
+        Sprintf(buf, "Атаковать %s",
+                mtmp ? mon_nam_case(mtmp, BP_ACC) : "невидимое существо");
         mcmd_addmenu(win, MCMD_ATTACK_NEXT2U, buf), ++K;
         /* attacking overrides any other automatic action */
         *act = MCMD_ATTACK_NEXT2U;
@@ -5598,12 +5602,12 @@ paranoid_ynq(
     if (be_paranoid) {
         char pbuf[BUFSZ], qbuf[QBUFSZ], ans[BUFSZ];
         const char *promptprefix = "", /* empty for first iteration */
-            *responsetype = ParanoidConfirm ? (accept_q ? "[yes|no|quit]"
-                                               : "[yes|no]")
+            *responsetype = ParanoidConfirm ? (accept_q ? "[да|нет|выход]"
+                                               : "[да|нет]")
                                             /* default of 'n' is shown for
                                              * the !ParanoidConfirm cases */
-                                            : (accept_q ? "[yes|n|q] (n)"
-                                               : "[yes|n] (n)");
+                                            : (accept_q ? "[да|н|в] (н)"
+                                               : "[да|н] (н)");
         int k, trylimit = 6; /* 1 normal, 5 more with "Yes or No:" prefix */
 
         copynchars(pbuf, prompt, BUFSZ - 1);
@@ -5625,18 +5629,21 @@ paranoid_ynq(
             *ans = '\0';
             getlin(qbuf, ans);
             (void) mungspaces(ans);
-            if (!strcmpi(ans, "yes")) {
+            (void) lcase(ans);
+            if (!strcmp(ans, "yes") || !strcmp(ans, "да")) {
                 c = 'y';
                 break;
             }
-            if (!strcmpi(ans, "quit") || *ans == '\033') {
+            if (!strcmp(ans, "quit") || !strcmp(ans, "выход")
+                || *ans == '\033') {
                 c = 'q';
                 break;
             }
             /* we don't bother adding "or \"Quit\"" for the accept_q case */
             promptprefix = "\"Да\" или \"Нет\": ";
             /* for empty input, return value c will already be 'n' */
-        } while (ParanoidConfirm && strcmpi(ans, "no") && --trylimit);
+        } while (ParanoidConfirm && strcmp(ans, "no")
+                 && strcmp(ans, "нет") && --trylimit);
     } else if (accept_q) {
         /* 'y', 'n', or 'q' */
         c = yn_function(prompt, ynqchars, 'n', FALSE);

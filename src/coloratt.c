@@ -364,7 +364,7 @@ match_str2clr(char *str, boolean suppress_msg)
 
     if (c < 0 || c >= CLR_MAX) {
         if (!suppress_msg)
-            config_error_add("Unknown color '%.60s'", str);
+            config_error_add("Неизвестный цвет '%.60s'", str);
         c = CLR_MAX; /* "none of the above" */
     }
     return c;
@@ -383,7 +383,7 @@ match_str2attr(const char *str, boolean complain)
         }
 
     if (a == -1 && complain)
-        config_error_add("Unknown text attribute '%.50s'", str);
+        config_error_add("Неизвестный атрибут текста '%.50s'", str);
 
     return a;
 }
@@ -414,7 +414,7 @@ query_attr(const char *prompt, int dflt_attr)
                  (attrnames[i].attr == dflt_attr) ? MENU_ITEMFLAGS_SELECTED
                                                   : MENU_ITEMFLAGS_NONE);
     }
-    end_menu(tmpwin, (prompt && *prompt) ? prompt : "Pick an attribute");
+    end_menu(tmpwin, (prompt && *prompt) ? prompt : "Выберите атрибут");
     pick_cnt = select_menu(tmpwin, allow_many ? PICK_ANY : PICK_ONE, &picks);
     destroy_nhwindow(tmpwin);
     if (pick_cnt > 0) {
@@ -584,7 +584,7 @@ RESTORE_WARNING_FORMAT_NONLITERAL
 boolean
 add_menu_coloring_parsed(const char *str, int c, int a)
 {
-    static const char re_error[] = "Menucolor regex error";
+    static const char re_error[] = "Ошибка регулярного выражения в Menucolor";
     struct menucoloring *tmp;
 
     if (!str)
@@ -624,7 +624,7 @@ add_menu_coloring(char *tmpstr) /* never Null but could be empty */
     str[sizeof str - 1] = '\0';
 
     if ((cs = strchr(str, '=')) == 0) {
-        config_error_add("Malformed MENUCOLOR");
+        config_error_add("Некорректный MENUCOLOR");
         return FALSE;
     }
 

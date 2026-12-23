@@ -294,7 +294,7 @@ win32_abort(void)
         iflags.window_inited = FALSE;
     }
     if (wizard) {
-        raw_print("Execute debug breakpoint wizard?");
+        raw_print("Вызвать отладчик?");
         if ((c = nhgetch()) == 'y' || c == 'Y')
             DebugBreak();
     }
@@ -331,17 +331,14 @@ interject_assistance(int num, int interjection_type, genericptr_t ptr1, genericp
                 || (tempdir && strstri(datadir, tempdir))) {
                 (void) strncpy(
                     interjection_buf[INTERJECT_PANIC],
-                    "\nOne common cause of this error is attempting to "
-                    "execute\n"
-                    "the game by double-clicking on it while it is "
-                    "displayed\n"
-                    "inside an unzip utility.\n\n"
-                    "You have to unzip the contents of the zip file into a\n"
-                    "folder on your system, and then run \"NetHack.exe\" or "
-                    "\n"
-                    "\"NetHackW.exe\" from there.\n\n"
-                    "If that is not the situation, you are encouraged to\n"
-                    "report the error as shown above.\n\n",
+                    "\nЧастая причина этой ошибки — попытка запустить\n"
+                    "игру двойным щелчком по файлу внутри программы\n"
+                    "распаковки архивов.\n\n"
+                    "Распакуйте содержимое zip-файла в папку на диске,\n"
+                    "а затем запустите оттуда \"NetHack.exe\" или\n"
+                    "\"NetHackW.exe\".\n\n"
+                    "Если дело не в этом, сообщите об ошибке, как\n"
+                    "показано выше.\n\n",
                     1023);
             }
         }
@@ -420,7 +417,7 @@ void port_insert_pastebuf(char *buf)
         /* put it on the clipboard */
         hresult = SetClipboardData(CF_UNICODETEXT, hglbCopy);
         if (!hresult) {
-            raw_printf("Error copying to clipboard.\n");
+            raw_printf("Ошибка копирования в буфер обмена.\n");
             GlobalFree(
                 hglbCopy); /* only needed if clipboard didn't accept data */
         }
@@ -582,7 +579,7 @@ getreturn(const char *str)
     if (in_getreturn || !getreturn_enabled)
         return;
     in_getreturn = TRUE;
-    Sprintf(buf,"Hit <Enter> %s.", str);
+    Sprintf(buf,"Нажмите <Enter> %s.", str);
     raw_print(buf);
     if (WINDOWPORT(tty))
         windows_console_custom_nhgetch();
@@ -726,7 +723,7 @@ windows_early_options(const char *window_opt)
         return 1;
     } else {
         raw_printf(
-            "-%s windows:cursorblink is the only supported option.\n",
+            "-%s: windows:cursorblink — единственный поддерживаемый параметр.\n",
             window_opt);
     }
     return 0;
@@ -769,9 +766,9 @@ sys_random_seed(void)
         const char *emsg;
 
         if (status == (NTSTATUS) STATUS_NOT_FOUND)
-            emsg = "BCRYPT_RNG_ALGORITHM not avail, falling back";
+            emsg = "BCRYPT_RNG_ALGORITHM недоступен, используется запасной вариант";
         else
-            emsg = "Other failure than algorithm not avail";
+            emsg = "Другая ошибка, не связанная с недоступностью алгоритма";
         paniclog("sys_random_seed", emsg); /* leaves clue, doesn't exit */
         (void) time(&datetime);
         ourseed = (unsigned long) datetime;
@@ -837,7 +834,7 @@ get_executable_path(void)
 #else
     DWORD length = GetModuleFileName((HANDLE) 0, path_buffer, MAX_PATH);
     if (length == ERROR_INSUFFICIENT_BUFFER)
-        error("Unable to get module name");
+        error("Не удалось получить имя модуля");
     path_buffer[length] = '\0';
 #endif
 
@@ -920,7 +917,7 @@ get_known_folder_path(const KNOWNFOLDERID *folder_id, char *path,
 {
     PWSTR wide_path;
     if (FAILED(SHGetKnownFolderPath(folder_id, 0, NULL, &wide_path))) {
-        error("Unable to get known folder path");
+        error("Не удалось получить путь к известной папке");
         return FALSE;
     }
 
@@ -936,7 +933,7 @@ get_known_folder_path(const KNOWNFOLDERID *folder_id, char *path,
         return FALSE;
     } else if (err != 0) {
         error(
-            "Failed folder (%lu) path string conversion, unexpected err = %d",
+            "Ошибка преобразования пути папки (%lu), err = %d",
             folder_id->Data1, err);
         return FALSE;
     }
@@ -953,7 +950,7 @@ create_directory(const char *path)
         DWORD dw = GetLastError();
 
         if (dw != ERROR_ALREADY_EXISTS)
-            error("Unable to create directory '%s'", path);
+            error("Не удалось создать каталог '%s'", path);
     }
 }
 
@@ -1183,7 +1180,7 @@ struct CRctxt *ctxp = &ctxp_;    // XXX should this now be in gc.* ?
 
 int
 win32_cr_helper(char cmd, struct CRctxt *contextp, void *p, int d){
-    char *errname = (char *) "unknown";
+    char *errname = (char *) "неизвестно";
     switch (cmd) {
     default:
         /* Not panic - we don't want to upgrade an impossible to a
@@ -1288,7 +1285,7 @@ win32_cr_helper(char cmd, struct CRctxt *contextp, void *p, int d){
     }
     return 0;        /* ok */
 error:
-    raw_printf("WIN32 function %s failed: status=%" PRIx64 "\n",
+    raw_printf("Сбой функции WIN32 %s: статус=%" PRIx64 "\n",
             errname, (uint64)contextp->st);
     return 1;        /* fail */
 }
@@ -1391,7 +1388,7 @@ win32_cr_gettrace(int maxframes, char *out, int outsize){
         // XXX may need to pass the binary's dir
         //XXX check for different flags
     if(!SymInitialize(me, NULL, TRUE)){
-        snprintf(buf, BSIZE, "no stack trace: SymInitialize: %d\n",
+        snprintf(buf, BSIZE, "нет трассировки стека: SymInitialize: %d\n",
                 (int) GetLastError());
         return 1;
     }

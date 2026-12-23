@@ -899,7 +899,7 @@ optfn_alignment(
 
         if (*op != '!') {
             if ((flags.initalign = str2align(op)) == ROLE_NONE) {
-                config_error_add("Unknown %s '%s'", allopt[optidx].name, op);
+                config_error_add("Неизвестный %s '%s'", allopt[optidx].name, op);
                 return optn_err;
             }
             saveoptstr(optidx, rolestring(flags.initalign, aligns, adj));
@@ -941,7 +941,7 @@ optfn_align_message(
             else if (!strncmpi(op, "bottom", sizeof "bottom" - 1))
                 iflags.wc_align_message = ALIGN_BOTTOM;
             else {
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             }
@@ -990,7 +990,7 @@ optfn_align_status(
             else if (!strncmpi(op, "bottom", sizeof "bottom" - 1))
                 iflags.wc_align_status = ALIGN_BOTTOM;
             else {
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             }
@@ -1535,7 +1535,7 @@ optfn_disclose(
             } else if (c == ' ') {
                 ; /* do nothing */
             } else {
-                config_error_add("Unknown %s parameter '%c'",
+                config_error_add("Неизвестный параметр %s '%c'",
                                  allopt[optidx].name, *op);
                 return optn_err;
             }
@@ -1750,7 +1750,7 @@ optfn_fruit(
         /* OBJ_NAME(objects[SLIME_MOLD]) won't work for this after
            initialization; it gets changed to generic "fruit" */
         if (!*svp.pl_fruit)
-            nmcpy(svp.pl_fruit, "slime mold", PL_FSIZ);
+            nmcpy(svp.pl_fruit, "слизевой гриб", PL_FSIZ);
         if (!go.opt_initial) {
             /* if 'forig' is nonNull, we replace it rather than add
                a new fruit; it can only be nonNull if no fruits have
@@ -1791,7 +1791,7 @@ optfn_gender(
 
         if (*op != '!') {
             if ((flags.initgend = str2gend(op)) == ROLE_NONE) {
-                config_error_add("Unknown %s '%s'", allopt[optidx].name, op);
+                config_error_add("Неизвестный %s '%s'", allopt[optidx].name, op);
                 return optn_err;
             }
             flags.female = flags.initgend;
@@ -2010,7 +2010,7 @@ optfn_map_mode(
                                sizeof "tiles_fit_to_screen" - 1))
                 iflags.wc_map_mode = MAP_MODE_TILES_FIT_TO_SCREEN;
             else {
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             }
@@ -2250,7 +2250,7 @@ optfn_menu_objsyms(
         } else if (digit(*op)) {
             i = atoi(op);
             if (i >= SIZE(objsymvals)) {
-                config_error_add("Illegal %s parameter '%s'",
+                config_error_add("Недопустимый параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             }
@@ -2301,7 +2301,7 @@ optfn_menuinvertmode(
             int mode = atoi(op);
 
             if (mode < 0 || mode > 2) {
-                config_error_add("Illegal %s parameter '%s'",
+                config_error_add("Недопустимый параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             }
@@ -2358,7 +2358,7 @@ optfn_menustyle(
             flags.menu_style = MENU_PARTIAL;
             break;
         default:
-            config_error_add("Unknown %s parameter '%s'", allopt[optidx].name,
+            config_error_add("Неизвестный параметр %s '%s'", allopt[optidx].name,
                              op);
             return optn_err;
         }
@@ -2415,7 +2415,7 @@ optfn_mouse_support(
             int mode = atoi(op);
 
             if (mode < 0 || mode > 2 || (mode == 0 && *op != '0')) {
-                config_error_add("Illegal %s parameter '%s'",
+                config_error_add("Недопустимый параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             } else { /* mode >= 0 */
@@ -2426,16 +2426,16 @@ optfn_mouse_support(
     }
     if (req == get_val) {
 #ifdef WIN32
-#define MOUSEFIX1 ", QuickEdit off"
-#define MOUSEFIX2 ", QuickEdit unchanged"
+#define MOUSEFIX1 ", QuickEdit выкл"
+#define MOUSEFIX2 ", QuickEdit без изменений"
 #else
-#define MOUSEFIX1 ", O/S adjusted"
-#define MOUSEFIX2 ", O/S unchanged"
+#define MOUSEFIX1 ", ОС настроена"
+#define MOUSEFIX2 ", ОС без изменений"
 #endif
         static const char *const mousemodes[][2] = {
-            { "0=off", "" },
-            { "1=on",  MOUSEFIX1 },
-            { "2=on",  MOUSEFIX2 },
+            { "0=выкл", "" },
+            { "1=вкл",  MOUSEFIX1 },
+            { "2=вкл",  MOUSEFIX2 },
         };
 #undef MOUSEFIX1
 #undef MOUSEFIX2
@@ -2491,7 +2491,7 @@ optfn_msg_window(
             iflags.prevmsg_window = (char) tmp;
             break;
         default:
-            config_error_add("Unknown %s parameter '%s'", allopt[optidx].name,
+            config_error_add("Неизвестный параметр %s '%s'", allopt[optidx].name,
                              op);
             retval = optn_err;
         }
@@ -2597,7 +2597,7 @@ optfn_number_pad(
             int mode = atoi(op);
 
             if (mode < -1 || mode > 4 || (mode == 0 && *op != '0')) {
-                config_error_add("Illegal %s parameter '%s'",
+                config_error_add("Недопустимый параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             } else if (mode <= 0) {
@@ -3006,7 +3006,7 @@ optfn_paranoid_confirmation(
             if (i == SIZE(paranoia)) {
                 /* didn't match anything, so arg is bad;
                    any flags already modified will stay modified */
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_silenterr;
             }
@@ -3093,7 +3093,7 @@ optfn_perminv_mode(
                 }
             }
             if (i == SIZE(perminv_modes)) {
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 iflags.perminv_mode = InvOptNone;
                 iflags.perm_invent = FALSE;
@@ -3156,7 +3156,7 @@ optfn_petattr(
             int itmp = match_str2attr(op, FALSE);
 
             if (itmp == -1) {
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, opts);
                 retval = optn_err;
             } else
@@ -3286,7 +3286,7 @@ optfn_pickup_burden(
                 flags.pickup_burden = OVERLOADED;
                 break;
             default:
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             }
@@ -3339,7 +3339,7 @@ optfn_pickup_types(
                 boolean wasspace;
 
                 use_menu = FALSE;
-                Sprintf(qbuf, "Новое %s: [%s am] (%s)", allopt[optidx].name,
+                Sprintf(qbuf, "Новое %s: [%s или m] (%s)", allopt[optidx].name,
                         ocl, *tbuf ? tbuf : "всё");
                 abuf[0] = '\0';
                 getlin(qbuf, abuf);
@@ -3382,7 +3382,7 @@ optfn_pickup_types(
                 op++;
             }
             if (badopt) {
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             }
@@ -3452,7 +3452,7 @@ optfn_player_selection(
             } else if (!strncmpi(op, "prompt", sizeof "prompt" - 1)) {
                 iflags.wc_player_selection = VIA_PROMPTS;
             } else {
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             }
@@ -3521,7 +3521,7 @@ optfn_race(
 
         if (*op != '!') {
             if ((flags.initrace = str2race(op)) == ROLE_NONE) {
-                config_error_add("Unknown %s '%s'", allopt[optidx].name, op);
+                config_error_add("Неизвестный %s '%s'", allopt[optidx].name, op);
                 return optn_err;
             }
             gp.pl_race = *op; /* Backwards compatibility */
@@ -3576,7 +3576,7 @@ optfn_roguesymset(
                 gs.symset[ROGUESET].name ? gs.symset[ROGUESET].name
                                          : "default");
         if (gc.currentgraphics == ROGUESET && gs.symset[ROGUESET].name)
-            Strcat(opts, ", active");
+            Strcat(opts, ", активен");
         return optn_ok;
     }
     if (req == do_handler) {
@@ -3603,7 +3603,7 @@ optfn_role(
 
         if (*op != '!') {
             if ((flags.initrole = str2role(op)) == ROLE_NONE) {
-                config_error_add("Unknown %s '%s'", allopt[optidx].name, op);
+                config_error_add("Неизвестный %s '%s'", allopt[optidx].name, op);
                 return optn_err;
             }
             nmcpy(svp.pl_character, op, PL_NSIZ); /* Backwards compat */
@@ -3644,7 +3644,7 @@ optfn_runmode(
             else if (str_start_is("crawl", op, TRUE))
                 flags.runmode = RUN_CRAWL;
             else {
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             }
@@ -3727,7 +3727,7 @@ optfn_scores(
                 FALLTHROUGH;
                 /*FALLTHRU*/
             default:
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_silenterr;
             }
@@ -3891,7 +3891,7 @@ optfn_sortdiscoveries(
                 flags.discosort = 'a';
                 break;
             default:
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_silenterr;
             }
@@ -3932,7 +3932,7 @@ optfn_sortloot(
                 flags.sortloot = c;
                 break;
             default:
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             }
@@ -3980,7 +3980,7 @@ optfn_sortvanquished(
             } else if (strchr("01234567", *op)) {
                 vndx = *op - '0';
             } else {
-                config_error_add("Unknown %s parameter '%s'", optname, op);
+                config_error_add("Неизвестный параметр %s '%s'", optname, op);
                 return optn_silenterr;
             }
             flags.vanq_sortmode = (uchar) vndx;
@@ -4721,7 +4721,7 @@ optfn_whatis_coord(
             if (c && strchr(gpcoords, c))
                 iflags.getpos_coords = c;
             else {
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             }
@@ -4771,7 +4771,7 @@ optfn_whatis_filter(
                 iflags.getloc_filter = GFILTER_AREA;
                 break;
             default: {
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                                  allopt[optidx].name, op);
                 return optn_err;
             }
@@ -4832,9 +4832,9 @@ optfn_windowborders(
     }
     if (req == get_val) {
         Sprintf(opts, "%s",
-                (iflags.wc2_windowborders == 0) ? "0=off"
-                : (iflags.wc2_windowborders == 1) ? "1=on"
-                  : (iflags.wc2_windowborders == 2) ? "2=auto"
+                (iflags.wc2_windowborders == 0) ? "0=выкл"
+                : (iflags.wc2_windowborders == 1) ? "1=вкл"
+                  : (iflags.wc2_windowborders == 2) ? "2=авто"
                     : (iflags.wc2_windowborders == 3)
                       ? "3=вкл., кроме perm_invent"
                       : (iflags.wc2_windowborders == 4)
@@ -5072,7 +5072,7 @@ pfxfn_font(int optidx, int req, boolean negated, char *opts, char *op)
             else if (optidx == opt_font_size_status)
                 opttype = STATUS_OPTION;
             else {
-                config_error_add("Unknown %s parameter '%s'",
+                config_error_add("Неизвестный параметр %s '%s'",
                              allopt[optidx].name, opts);
                 return optn_err;
             }
@@ -5100,7 +5100,7 @@ pfxfn_font(int optidx, int req, boolean negated, char *opts, char *op)
             }
             return optn_ok;
         } else {
-            config_error_add("Unknown %s parameter '%s'",
+            config_error_add("Неизвестный параметр %s '%s'",
                              "font", opts);
             return FALSE;
         }
@@ -5686,6 +5686,12 @@ handler_disclose(void)
         "inventory", "attributes", "vanquished",
         "genocides", "conduct",    "overview",
     };
+    /* RU: display names; disclosure_names[] stays English because the
+       special-case tests below compare its first letter */
+    static const char *const disclosure_labels[] = {
+        "инвентарь", "характеристики", "побеждённые",
+        "геноцид",   "поведение",     "обзор",
+    };
     int disc_cat[NUM_DISCLOSURE_OPTIONS];
     int pick_cnt, pick_idx, opt_idx;
     char c;
@@ -5696,7 +5702,7 @@ handler_disclose(void)
     start_menu(tmpwin, MENU_BEHAVE_STANDARD);
     any = cg.zeroany;
     for (i = 0; i < NUM_DISCLOSURE_OPTIONS; i++) {
-        Sprintf(buf, "%-12s[%c%c]", disclosure_names[i],
+        Sprintf(buf, "%s [%c%c]", disclosure_labels[i],
                 flags.end_disclose[i], disclosure_options[i]);
         any.a_int = i + 1;
         add_menu(tmpwin, &nul_glyphinfo, &any, disclosure_options[i],
@@ -6246,7 +6252,7 @@ handler_whatis_coord(void)
              (gpc == GPCOORDS_NONE)
                 ? MENU_ITEMFLAGS_SELECTED : MENU_ITEMFLAGS_NONE);
     add_menu_str(tmpwin, "");
-    Sprintf(buf, "карта: верхний-левый: <%d,%d>, lower-right: <%d,%d>%s",
+    Sprintf(buf, "карта: верхний-левый: <%d,%d>, правый-нижний: <%d,%d>%s",
             1, 0, COLNO - 1, ROWNO - 1,
             flags.verbose ? "; столбец 0 не используется, вне левого края" : "");
     add_menu_str(tmpwin, buf);
@@ -6258,7 +6264,7 @@ handler_whatis_coord(void)
 #else
 #define COL80ARG ""
 #endif
-    Sprintf(buf, "экран: верхний-левый: [%02d,%02d], lower-right: [%d,%d]%s",
+    Sprintf(buf, "экран: верхний-левый: [%02d,%02d], правый-нижний: [%d,%d]%s",
             0 + 2, 1, ROWNO - 1 + 2, COLNO - 1, COL80ARG);
 #undef COL80ARG
     add_menu_str(tmpwin, buf);
@@ -6437,7 +6443,7 @@ handler_menu_colors(void)
         if (*mcbuf == '\033')
             goto menucolors_done;
         if (*mcbuf
-            && test_regex_pattern(mcbuf, "MENUCOLORS regex")
+            && test_regex_pattern(mcbuf, "регулярное выражение MENUCOLORS")
             && (mcclr = query_color((char *) 0, NO_COLOR)) != -1
                 && (mcattr = query_attr((char *) 0, ATR_NONE)) != -1
             && !add_menu_coloring_parsed(mcbuf, mcclr, mcattr)) {
@@ -6519,7 +6525,7 @@ handler_msgtype(void)
         if (*mtbuf == '\033')
             return TRUE;
         if (*mtbuf
-            && test_regex_pattern(mtbuf, "MSGTYPE regex")
+            && test_regex_pattern(mtbuf, "регулярное выражение MSGTYPE")
             && (mttyp = query_msgtype()) != -1
             && !msgtype_add(mttyp, mtbuf)) {
             pline("Ошибка добавления типа сообщения.");
@@ -8082,7 +8088,7 @@ void
 add_menu_cmd_alias(char from_ch, char to_ch)
 {
     if (gn.n_menu_mapped >= MAX_MENU_MAPPED_CMDS) {
-        pline("не хватает места в карте меню.");
+        pline("Не хватает места в карте меню.");
     } else {
         gm.mapped_menu_cmds[gn.n_menu_mapped] = from_ch;
         gm.mapped_menu_op[gn.n_menu_mapped] = to_ch;
@@ -8465,7 +8471,7 @@ optfn_o_status_hilites(
     }
     if (req == do_handler) {
         if (!status_hilite_menu()) {
-            return optn_err; /*pline("Bad status hilite(s) specified.");*/
+            return optn_err; /*pline("Неверно задана подсветка состояния.");*/
         } else {
             if (wc2_supported("hilite_status"))
                 preference_update("hilite_status");
@@ -8572,7 +8578,7 @@ doset_simple_menu(void)
            and show that, or whether #reqmenu and #options are both still
            bound to keys and show those, but if meta keys are involved
            the player might not know how to type them; keep this simple */
-        Strcpy(buf, "Используй команду '#optionsfull',"
+        Strcpy(buf, "Используйте команду '#optionsfull',"
                     " чтобы получить полный список опций.");
         add_menu_str(tmpwin, buf);
     }
@@ -9933,7 +9939,7 @@ all_options_strbuf(strbuf_t *sbuf)
     int i;
 
     strbuf_init(sbuf);
-    Sprintf(tmp, "# NetHack config, saved %s\n#\n",
+    Sprintf(tmp, "# Конфигурация NetHack, сохранена %s\n#\n",
             yyyymmddhhmmss((time_t) 0));
     strbuf_append(sbuf, tmp);
 

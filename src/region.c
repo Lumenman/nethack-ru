@@ -686,7 +686,7 @@ visible_region_summary(winid win)
 
         if (!hdr_done++) {
             putstr(win, 0, "");
-            putstr(win, 0, "Visible regions");
+            putstr(win, 0, "¬идимые области");
         }
         /*
          * TODO? sort the regions by time-to-live or by bounding box.
@@ -700,9 +700,9 @@ visible_region_summary(winid win)
         Sprintf(buf, "%5ld", reg->ttl + 1L);
         damg = reg->arg.a_int;
         if (damg)
-            Sprintf(typbuf, "poison gas (%d)", damg);
+            Sprintf(typbuf, "€довитый газ (%d)", damg);
         else
-            Strcpy(typbuf, "vapor");
+            Strcpy(typbuf, "пар");
         Sprintf(eos(buf), "%s%-16s", fldsep, typbuf);
         Sprintf(eos(buf), "%s@[%d,%d..%d,%d]", fldsep,
                 reg->bounding_box.lx, reg->bounding_box.ly,
@@ -995,7 +995,7 @@ enter_force_field(genericptr_t p1, genericptr_t p2)
     } else {
         mtmp = (struct monst *) p2;
         if (canseemon(mtmp))
-            pline("%s bumps into %s!", Monnam(mtmp), something);
+            pline("%s натыкаетс€ на %s!", Monnam(mtmp), something);
     }
     return FALSE;
 }

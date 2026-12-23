@@ -416,7 +416,7 @@ selection_floodfill(
             && !sel_flood_havepoint((mx), (my), dx, dy, idx))   \
             SEL_FLOOD((mx), (my));                              \
     } while (0)
-    static const char floodfill_stack_overrun[] = "floodfill stack overrun";
+    static const char floodfill_stack_overrun[] = "переполнение стека заливки";
     int idx = 0;
     coordxy dx[SEL_FLOOD_STACK];
     coordxy dy[SEL_FLOOD_STACK];
@@ -588,7 +588,7 @@ selection_do_gradient(
 
     switch (gtyp) {
     default:
-        impossible("Unrecognized gradient type! Defaulting to radial...");
+        impossible("Ќеизвестный тип градиента! »спользуетс€ радиальный...");
         FALLTHROUGH;
         /* FALLTHRU */
     case SEL_GRADIENT_RADIAL: {
@@ -769,11 +769,10 @@ selection_size_description(struct selectionvar *sel, char *buf)
     selection_getbounds(sel, &rect);
     dx = rect.hx - rect.lx + 1;
     dy = rect.hy - rect.ly + 1;
-    Sprintf(buf, "%s %i by %i",
-            selection_is_irregular(sel) ? "irregularly shaped"
-            : (dx == dy) ? "square"
-              : "rectangular",
-            dx, dy);
+    Sprintf(buf, "размером %i на %i (%s)", dx, dy,
+            selection_is_irregular(sel) ? "неправильной формы"
+            : (dx == dy) ? "квадратна€"
+              : "пр€моугольна€");
     return buf;
 }
 

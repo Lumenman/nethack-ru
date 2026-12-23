@@ -175,7 +175,7 @@ END
 
 IDD_PLAYER_SELECTOR DIALOGEX 0, 0, 225, 212
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "Кто ты?"
+CAPTION "Как вас зовут?"
 FONT 8, "MS Sans Serif", 0, 0, 0x0
 BEGIN
     DEFPUSHBUTTON   "Играть",IDOK,12,192,54,14,WS_GROUP
@@ -350,10 +350,10 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "FileDescription", "NetHack for Windows - Graphical Interface"
+            VALUE "FileDescription", "NetHack для Windows — графический интерфейс"
             VALUE "FileVersion", "5.0.0"
             VALUE "InternalName", "NetHackW"
-            VALUE "LegalCopyright", "Copyright (C) 1985 - 2026.  By Stichting Mathematisch Centrum and M. Stephenson.  See license for details."
+            VALUE "LegalCopyright", "Copyright (C) 1985 - 2026. Stichting Mathematisch Centrum, M. Stephenson. Подробности в лицензии."
             VALUE "OriginalFilename", "NetHackW.exe"
             VALUE "PrivateBuild", "140606"
             VALUE "ProductName", "NetHack"
@@ -385,9 +385,9 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_APP_TITLE           "NetHack for Windows - Graphical Interface"
+    IDS_APP_TITLE           "NetHack для Windows - графический интерфейс"
     IDC_NETHACKW            "NETHACKW"
-    IDS_APP_TITLE_SHORT     "NetHack for Windows"
+    IDS_APP_TITLE_SHORT     "NetHack для Windows"
 END
 
 #ifdef RCWAV
