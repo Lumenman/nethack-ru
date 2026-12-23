@@ -112,10 +112,10 @@ use_saddle(struct obj *otmp)
     }
     if (Confusion || Fumbling || Glib)
         chance -= 20;
-    else if (uarmg && objdescr_is(uarmg, "riding gloves"))
+    else if (uarmg && objdescr_is(uarmg, "перчатки для верховой езды"))
         /* Bonus for wearing "riding" (but not fumbling) gloves */
         chance += 10;
-    else if (uarmf && objdescr_is(uarmf, "riding boots"))
+    else if (uarmf && objdescr_is(uarmf, "ботинки для верховой езды"))
         /* ... or for "riding boots" */
         chance += 10;
     if (otmp->cursed)
@@ -228,7 +228,7 @@ mount_steed(
     if (Wounded_legs) {
         char qbuf[QBUFSZ];
 
-        legs_in_no_shape("езды", FALSE);
+        legs_in_no_shape("ехать", FALSE);
         Sprintf(qbuf, "Вылечить ног%s?",
                 ((HWounded_legs & BOTH_SIDES) == BOTH_SIDES) ? "и" : "у");
         if (force && wizard && y_n(qbuf) == 'y')
@@ -263,7 +263,8 @@ mount_steed(
            attempting to mount a tail segment when hero was not adjacent
            to worm's head could trigger an impossible() in worm_cross()
            called from test_move(), so handle not-on-head before that */
-        You("не можете ехать на %s, не то что на его хвосте.", a_monnam(mtmp));
+        You("не можете ехать на %s, не то что на его хвосте.",
+            mon_nam_case(mtmp, BP_PREP));
         return FALSE;
     }
     if (u.uswallow || u.ustuck || u.utrap || Punished
@@ -362,7 +363,7 @@ mount_steed(
             pline("%s магически всплывает!", Monnam(mtmp));
         You("взбираетесь на %s.", mon_nam_case(mtmp, BP_ACC));
         if (Flying)
-            You("и %s вместе взмываете в небо.", mon_nam(mtmp));
+            You("вместе с %s взмываете в небо.", mon_nam_case(mtmp, BP_INS));
     }
     /* setuwep handles polearms differently when you're mounted */
     if (uwep && is_pole(uwep))
@@ -608,7 +609,7 @@ dismount_steed(
         if (!have_spot)
             have_spot = landing_spot(&cc, reason, 1);
         if (!ulev && !ufly) {
-            losehp(Maybe_Half_Phys(rn1(10, 10)), "пострадавших при верховой езде",
+            losehp(Maybe_Half_Phys(rn1(10, 10)), "падения со скакуна",
                    KILLED_BY_AN);
             set_wounded_legs(BOTH_SIDES, (int) HWounded_legs + rn1(5, 5));
             repair_leg_damage = FALSE;
@@ -723,15 +724,14 @@ dismount_steed(
             if (grounded(mdat)) {
                 if (is_pool(u.ux, u.uy)) {
                     if (!Underwater)
-                        pline("%s falls into the %s!", Monnam(mtmp),
-                              surface(u.ux, u.uy));
+                        pline("%s падает в воду!", Monnam(mtmp));
                     if (!cant_drown(mdat)) {
                         killed(mtmp);
                         adjalign(-1);
                     }
                 } else if (is_lava(u.ux, u.uy)) {
-                    pline("%s is pulled into the %s!", Monnam(mtmp),
-                          hliquid("lava"));
+                    pline("%s соскальзывает в лаву!",
+                          Monnam(mtmp));
                     if (!likes_lava(mdat)) {
                         killed(mtmp);
                         adjalign(-1);

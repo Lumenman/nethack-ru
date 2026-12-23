@@ -53,7 +53,7 @@ ballfall(void)
     if (gets_hit) {
         int dmg = rn1(7, 25);
 
-        pline_The("Железный шар падает на ваш %s.",
+        pline_The("Железный шар падает на вашу %s.",
                   body_part_case(HEAD, BP_ACC));
         if (uarmh) {
             if (hard_helmet(uarmh)) {
@@ -121,7 +121,7 @@ staticfn void
 placebc_core(void)
 {
     if (!uchain || !uball) {
-        impossible("Where are your ball and chain?");
+        impossible("Где ваш шар и цепь?");
         return;
     }
 
@@ -776,7 +776,7 @@ drag_ball(coordxy x, coordxy y, int *bc_control,
 
     if (near_capacity() > SLT_ENCUMBER && dist2(x, y, u.ux, u.uy) <= 2) {
         You("не можете %sтащить тяжёлый железный шар.",
-            gi.invent ? "carry all that and also " : "");
+            gi.invent ? "нести всё это, а также " : "");
         nomul(0);
         return FALSE;
     }
@@ -795,7 +795,7 @@ drag_ball(coordxy x, coordxy y, int *bc_control,
         } else {
             struct monst *victim;
 
-            You("дёргает назад железный шар!");
+            You("дёргаете железный шар назад!");
             if ((victim = m_at(uchain->ox, uchain->oy)) != 0) {
                 int tmp;
                 int dieroll = rnd(20);

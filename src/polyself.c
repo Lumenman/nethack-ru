@@ -177,7 +177,7 @@ check_strangling(boolean on)
             && can_be_strangled(&gy.youmonst)) {
             Strangled = 6L;
             disp.botl = TRUE;
-            Your("%s %s ваша %s!", simpleonames(uamul),
+            Your("%s %s вашу %s!", simpleonames(uamul),
                  was_strangled ? "всё ещё сжимает" : "начинает сжимать",
                  body_part_case(NECK, BP_ACC)); /* "throat" */
             makeknown(AMULET_OF_STRANGULATION);
@@ -486,7 +486,7 @@ polyself(int psflags)
             controllable_poly = Polymorph_control && !(Stunned || Unaware);
 
     if (Unchanging) {
-        You("не удаётся трансформироваться!");
+        pline("Вам не удаётся трансформироваться!");
         return;
     }
     /* being Stunned|Unaware doesn't negate this aspect of Poly_control */
@@ -646,7 +646,7 @@ polyself(int psflags)
                     /* similar to noarmor(invent.c),
                        shorten to "<color> scale mail" */
                     Strcpy(buf, simpleonames(uarm));
-                    strsubst(buf, " dragon ", " ");
+                    strsubst(buf, " из чешуи дракона", "");
                     /* tricky phrasing; dragon scale mail is singular, dragon
                        scales are plural (note: we don't use "set of scales",
                        which usually overrides the distinction, here) */
@@ -1209,11 +1209,15 @@ break_armor(void)
                 (void) Cloak_off();
                 useup(otmp);
             } else if (otmp->otyp == ALCHEMY_SMOCK) {
-                pline("Узел на вашем %s развязывается!", cloak_simple_name(otmp));
+                pline("Узел на вашем %s развязывается!",
+                      cloak_case(otmp, BP_PREP));
                 (void) Cloak_off();
                 dropp(otmp);
             } else {
-                pline("Застёжка на вашем %s распадается!", cloak_simple_name(otmp));
+                pline("Застёжка на %s %s распадается!",
+                      (ru_name_gender(cloak_simple_name(otmp)) == 'f')
+                          ? "вашей" : "вашем",
+                      cloak_case(otmp, BP_PREP));
                 (void) Cloak_off();
                 dropp(otmp);
             }
@@ -1238,9 +1242,10 @@ break_armor(void)
             /* mummy wrapping adapts to small and very big sizes */
             && (otmp->otyp != MUMMY_WRAPPING || !WrappingAllowed(uptr))) {
             if (is_whirly(uptr))
-                Your("%s падает, ничем не удерживаемый!", cloak_simple_name(otmp));
+                Your("%s соскальзывает с вас!", cloak_case(otmp, BP_NOM));
             else
-                You("уменьшаетесь в %s!", cloak_simple_name(otmp));
+                You("уменьшаетесь, и %s падает с вас!",
+                    cloak_case(otmp, BP_NOM));
             (void) Cloak_off();
             dropp(otmp);
         }
@@ -1266,7 +1271,7 @@ break_armor(void)
                 if (donning(otmp))
                     cancel_don();
                 Your("%s падает на %s!", helm_simple_name(otmp),
-                     surface(u.ux, u.uy));
+                     surface_case(u.ux, u.uy, BP_ACC));
                 (void) Helmet_off();
                 dropp(otmp);
             }
@@ -1292,7 +1297,7 @@ break_armor(void)
             if (donning(otmp))
                 cancel_don();
             Your("%s падает на %s!", helm_simple_name(otmp),
-                 surface(u.ux, u.uy));
+                 surface_case(u.ux, u.uy, BP_ACC));
             (void) Helmet_off();
             dropp(otmp);
         }
@@ -1438,7 +1443,8 @@ rehumanize(void)
     update_inventory();
     if (was_flying && !Flying && u.usteed)
         You("и %s мягко возвращаетесь на %s.",
-            mon_nam(u.usteed), surface(u.ux, u.uy));
+            monnam_case(mon_nam(u.usteed), u.usteed, BP_ACC),
+            surface_case(u.ux, u.uy, BP_ACC));
     retouch_equipment(2);
     if (!uarmg)
         selftouch(no_longer_petrify_resistant);
@@ -1454,7 +1460,7 @@ dobreathe(void)
         return ECMD_OK;
     }
     if (u.uen < 15) {
-        You("недостаточно энергии, чтобы дышать!");
+        pline("Вам не хватает энергии, чтобы дохнуть!");
         return ECMD_OK;
     }
     u.uen -= 15;
@@ -1510,7 +1516,7 @@ doremove(void)
     if (!Punished) {
         if (u.utrap && u.utraptype == TT_BURIEDBALL) {
             pline("Шар и цепь прочно закопаны в %s.",
-                      surface(u.ux, u.uy));
+                      surface_ru(u.ux, u.uy));
             return ECMD_OK;
         }
         You("не прикованы ни к чему!");
@@ -1549,7 +1555,7 @@ dospinweb(void)
                 if (u.ustuck->data->mattk[i].aatyp == AT_ENGL)
                     break;
             if (i == NATTK)
-                impossible("Swallower has no engulfing attack?");
+                impossible("У глотающего нет атаки поглощения?");
             else {
                 char sweep[30];
 
@@ -1652,7 +1658,7 @@ dosummon(void)
 {
     int placeholder;
     if (u.uen < 10) {
-        You("недостаточно энергии, чтобы послать призыв о помощи!");
+        pline("Вам не хватает энергии, чтобы послать призыв о помощи!");
         return ECMD_OK;
     }
     u.uen -= 10;
@@ -1686,14 +1692,14 @@ dogaze(void)
     }
 
     if (Blind) {
-        You_cant("не видите, на что смотреть.");
+        You("не видите, на что смотреть.");
         return ECMD_OK;
     } else if (Hallucination) {
         You_cant("смотреть на что-либо, что видите.");
         return ECMD_OK;
     }
     if (u.uen < 15) {
-        You("недостаточно энергии, чтобы использовать свой особый взгляд!");
+        pline("Вам не хватает энергии, чтобы использовать свой особый взгляд!");
         return ECMD_OK;
     }
     u.uen -= 15;
@@ -1830,7 +1836,7 @@ dohide(void)
         if (IS_FOUNTAIN(levl[u.ux][u.uy].typ))
             pline("Фонтан недостаточно глубок, чтобы в нём спрятаться.");
         else
-            There("нет %s, в котором можно спрятаться.", hliquid("water"));
+            There("нет %s, в котором можно спрятаться.", hliquid("воды"));
         u.uundetected = 0;
         return ECMD_OK;
     }
@@ -3080,7 +3086,81 @@ static const struct bp_paradigm bp_paradigms[] = {
     { "чешуя", "чешуи", "чешуе",
       "чешую", "чешуёй", "чешуе",
       "чешуи", "чешуй", "чешуям",
-      NULL, "чешуями", "чешуях" }
+      NULL, "чешуями", "чешуях" },
+    /* перчатки -- ARM_GLOVES (plural-only) */
+    { NULL, NULL, NULL, NULL, NULL, NULL,
+      "перчатки", "перчаток", "перчаткам", NULL,
+      "перчатками", "перчатках" },
+    /* рукавицы -- ARM_GLOVES gauntlets (plural-only) */
+    { NULL, NULL, NULL, NULL, NULL, NULL,
+      "рукавицы", "рукавиц", "рукавицам", NULL,
+      "рукавицами", "рукавицах" },
+    /* ботинки -- ARM_BOOTS (plural-only) */
+    { NULL, NULL, NULL, NULL, NULL, NULL,
+      "ботинки", "ботинок", "ботинкам", NULL,
+      "ботинками", "ботинках" },
+    /* шлем -- ARM_HELM (м.р.) */
+    { "шлем", "шлема", "шлему", "шлем", "шлемом", "шлеме",
+      "шлемы", "шлемов", "шлемам", NULL,
+      "шлемами", "шлемах" },
+    /* шляпа -- ARM_HELM (ж.р.) */
+    { "шляпа", "шляпы", "шляпе", "шляпу", "шляпой", "шляпе",
+      "шляпы", "шляп", "шляпам", NULL,
+      "шляпами", "шляпах" },
+    /* комната -- для #lookaround (ж.р.) */
+    { "комната", "комнаты", "комнате", "комнату", "комнатой",
+      "комнате", "комнаты", "комнат", "комнатам", NULL,
+      "комнатами", "комнатах" },
+    /* область -- для #lookaround (ж.р.) */
+    { "область", "области", "области", "область", "областью",
+      "области", "области", "областей", "областям", NULL,
+      "областями", "областях" },
+    /* доспех -- ARM_SUIT (м.р.) */
+    { "доспех", "доспеха", "доспеху", "доспех", "доспехом", "доспехе",
+      "доспехи", "доспехов", "доспехам", NULL,
+      "доспехами", "доспехах" },
+    /* кольчуга -- ARM_SUIT (ж.р.) */
+    { "кольчуга", "кольчуги", "кольчуге", "кольчугу", "кольчугой",
+      "кольчуге", "кольчуги", "кольчуг", "кольчугам", NULL,
+      "кольчугами", "кольчугах" },
+    /* куртка -- ARM_SUIT (ж.р.) */
+    { "куртка", "куртки", "куртке", "куртку", "курткой",
+      "куртке", "куртки", "курток", "курткам", NULL,
+      "куртками", "куртках" },
+    /* кольчуга дракона -- ARM_SUIT (ж.р.) */
+    { "кольчуга дракона", "кольчуги дракона", "кольчуге дракона",
+      "кольчугу дракона", "кольчугой дракона", "кольчуге дракона",
+      "кольчуги дракона", "кольчуг дракона", "кольчугам дракона", NULL,
+      "кольчугами дракона", "кольчугах дракона" },
+    /* чешуя дракона -- ARM_SUIT (ж.р.) */
+    { "чешуя дракона", "чешуи дракона", "чешуе дракона",
+      "чешую дракона", "чешуёй дракона", "чешуе дракона",
+      "чешуи дракона", "чешуй дракона", "чешуям дракона", NULL,
+      "чешуями дракона", "чешуях дракона" },
+    /* плащ -- ARM_CLOAK (м.р.) */
+    { "плащ", "плаща", "плащу", "плащ", "плащом", "плаще",
+      "плащи", "плащей", "плащам", NULL,
+      "плащами", "плащах" },
+    /* мантия -- ARM_CLOAK ROBE (ж.р.) */
+    { "мантия", "мантии", "мантии", "мантию", "мантией", "мантии",
+      "мантии", "мантий", "мантиям", NULL,
+      "мантиями", "мантиях" },
+    /* обмотка -- ARM_CLOAK MUMMY_WRAPPING (ж.р.) */
+    { "обмотка", "обмотки", "обмотке", "обмотку", "обмоткой", "обмотке",
+      "обмотки", "обмоток", "обмоткам", NULL,
+      "обмотками", "обмотках" },
+    /* халат -- ARM_CLOAK ALCHEMY_SMOCK (м.р.) */
+    { "халат", "халата", "халату", "халат", "халатом", "халате",
+      "халаты", "халатов", "халатам", NULL,
+      "халатами", "халатах" },
+    /* фартук -- ARM_CLOAK ALCHEMY_SMOCK (м.р.) */
+    { "фартук", "фартука", "фартуку", "фартук", "фартуком", "фартуке",
+      "фартуки", "фартуков", "фартукам", NULL,
+      "фартуками", "фартуках" },
+    /* рубаха -- ARM_SHIRT (ж.р.) */
+    { "рубаха", "рубахи", "рубахе", "рубаху", "рубахой", "рубахе",
+      "рубахи", "рубах", "рубахам", NULL,
+      "рубахами", "рубахах" },
 };
 const char *
 mbodypart(struct monst *mon, int part)
@@ -3189,7 +3269,7 @@ mbodypart(struct monst *mon, int part)
 
     if (part <= NO_PART) {
         impossible("mbodypart: bad part %d", part);
-        return "mystery part";
+        return "загадочная часть";
     }
 
     /* some special cases */
@@ -3241,15 +3321,15 @@ mbodypart(struct monst *mon, int part)
         return horse_parts[part];
     if (mptr->mlet == S_LIGHT) {
         if (part == HANDED)
-            return "rayed";
+            return "лучистый";
         else if (part == ARM || part == FINGER || part == FINGERTIP
                  || part == HAND)
-            return "ray";
+            return "луч";
         else
-            return "beam";
+            return "луч";
     }
     if (mptr == &mons[PM_STALKER] && part == HEAD)
-        return "head";
+        return "голова";
     if (mptr->mlet == S_EEL && mptr != &mons[PM_JELLYFISH])
         return fish_parts[part];
     if (mptr->mlet == S_WORM)

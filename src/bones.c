@@ -804,7 +804,7 @@ fix_ghostly_obj(struct obj *obj)
         case ORCISH_BOW:
         case YUMI:
         case BOOMERANG:
-            You("make adjustments to %s to suit your %s hand.",
+            You("приспосабливаете %s к своей %s руке.",
                 the(xname(obj)),
                 URIGHTY ? "right" : "left");
             break;

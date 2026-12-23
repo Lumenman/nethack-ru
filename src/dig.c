@@ -337,7 +337,7 @@ dig(void)
         switch (rn2(3)) {
         case 0:
             if (!welded(uwep)) {
-                You("рон€ете %s.", yname(uwep));
+                You("рон€ете %s.", ru_name_case(yname(uwep), BP_ACC));
                 dropx(uwep);
             } else {
                 if (u.usteed)
@@ -639,7 +639,8 @@ digactualhole(coordxy x, coordxy y, struct monst *madeby, int ttyp)
 {
     struct obj *oldobjs, *newobjs;
     struct trap *ttmp;
-    const char *surface_type, *tname, *in_thru;
+    const char *surface_type, *surface_where, *surface_acc, *tname,
+        *in_thru;
     char furniture[BUFSZ];
     struct rm *lev = &levl[x][y];
     struct monst *mtmp = m_at(x, y); /* may be madeby */
@@ -673,6 +674,10 @@ digactualhole(coordxy x, coordxy y, struct monst *madeby, int ttyp)
         /* should mirror the word used by surface() for normal floor */
         surface_type = (IS_ROOM(lev->typ) && !Is_earthlevel(&u.uz)
                          ? "пол" : "земл€");
+        surface_where = (IS_ROOM(lev->typ) && !Is_earthlevel(&u.uz)
+                          ? "полу" : "земле");
+        surface_acc = (IS_ROOM(lev->typ) && !Is_earthlevel(&u.uz)
+                        ? "пол" : "землю");
         if (IS_ALTAR(lev->typ)) {
             old_aligntyp = Amask2align(levl[x][y].altarmask & AM_MASK);
             Strcpy(furniture, align_str(old_aligntyp));
@@ -681,6 +686,8 @@ digactualhole(coordxy x, coordxy y, struct monst *madeby, int ttyp)
         Strcat(furniture, surface(x, y));
     } else {
         surface_type = surface(x, y);
+        surface_where = surface_case(x, y, BP_PREP);
+        surface_acc = surface_case(x, y, BP_ACC);
     }
     shopdoor = IS_DOOR(lev->typ) && *in_rooms(x, y, SHOPBASE);
     oldobjs = svl.level.objects[x][y];
@@ -700,20 +707,24 @@ digactualhole(coordxy x, coordxy y, struct monst *madeby, int ttyp)
     in_thru = (ttyp == HOLE ? "сквозь" : "в");
     if (madeby_u) {
         if (x != u.ux || y != u.uy)
-            You("выкапываете р€дом %s.", tname);
+            You("выкапываете р€дом %s.", trap_case(tname, BP_ACC));
         else
-            You("выкапываете %s %s %s.", an(tname), in_thru, surface_type);
+            You("выкапываете %s %s %s.", trap_case(tname, BP_ACC),
+                in_thru, (ttyp == HOLE) ? surface_acc : surface_where);
     } else if (!madeby_obj && canseemon(madeby)) {
-        pline("%s выкапывает %s %s %s.", Monnam(madeby), an(tname), in_thru,
-              surface_type);
+        pline("%s выкапывает %s %s %s.", Monnam(madeby),
+              trap_case(tname, BP_ACC), in_thru,
+              (ttyp == HOLE) ? surface_acc : surface_where);
     } else if (cansee(x, y) && flags.verbose) {
         if (IS_STWALL(old_typ))
-            pline_The("%s рассыпаетс€ в %s.", surface_type, an(tname));
+            pline_The("%s рассыпаетс€ в %s.", surface_type,
+                      trap_case(tname, BP_ACC));
         else
-            pline("%s по€вл€етс€ в %s.", An(tname), surface_type);
+            pline("%s по€вл€етс€ в %s.", An(tname), surface_where);
     }
     if (IS_FURNITURE(old_typ) && cansee(x, y))
-        pline_The("%s проваливаетс€ в %s!", furniture, tname);
+        pline_The("%s проваливаетс€ в %s!", furniture,
+                  trap_case(tname, BP_ACC));
     /* wrath should immediately follow altar destruction message */
     if (heros_fault && old_typ == ALTAR)
         desecrate_altar(FALSE, old_aligntyp);
@@ -758,7 +769,7 @@ digactualhole(coordxy x, coordxy y, struct monst *madeby, int ttyp)
 
             /* check for leashed pet that can't fall right now */
             if (!u.ustuck && !wont_fall && !next_to_u()) {
-                You("дЄргает назад ваш питомец!");
+                pline("¬аш питомец дЄргает вас назад!");
                 wont_fall = TRUE;
             }
 
@@ -860,7 +871,7 @@ liquid_flow(
     unearth_objs(x, y);
 
     if (fillmsg)
-        pline(fillmsg, hliquid(typ == LAVAPOOL ? "lava" : "water"));
+        pline(fillmsg, hliquid(typ == LAVAPOOL ? "лавой" : "водой"));
     /* handle object damage before hero damage; affects potential bones */
     if ((objchain = svl.level.objects[x][y]) != 0) {
         if (typ == LAVAPOOL)
@@ -1094,7 +1105,7 @@ use_pick_axe(struct obj *obj)
 
     /* Check tool */
     if (obj != uwep) {
-        if (wield_tool(obj, "размахнутьс€")) {
+        if (wield_tool(obj)) {
             /* we're now wielding it. next turn, apply to dig. */
             cmdq_add_ec(CQ_CANNED, doapply);
             cmdq_add_key(CQ_CANNED, obj->invlet);
@@ -1169,7 +1180,7 @@ use_pick_axe2(struct obj *obj)
         pline("Ѕурление преп€тствует вашим попыткам %s.", verbing);
     } else if (u.dz < 0) {
         if (Levitation)
-            You("у вас недостаточно рычага.");
+            pline("¬ам не на что оперетьс€.");
         else
             You_cant("дот€нутьс€ до потолка.");
     } else if (!u.dx && !u.dy && !u.dz) {
@@ -1207,7 +1218,7 @@ use_pick_axe2(struct obj *obj)
                     seetrap(trap);
                     There("здесь паутина!");
                 }
-                pline("%s запуталось в паутине.", Yobjnam2(obj, "запуталось"));
+                pline("%s в паутине.", Yobjnam2(obj, "запутываетс€"));
                 /* you ought to be able to let go; tough luck */
                 /* (maybe `move_into_trap()' would be better) */
                 nomul(-d(2, 2));
@@ -1222,9 +1233,9 @@ use_pick_axe2(struct obj *obj)
                 pline("ѕлюх!");
                 (void) fire_damage(uwep, FALSE, rx, ry);
             } else if (IS_TREE(lev->typ)) {
-                You("нужен топор, чтобы срубить дерево.");
+                pline("¬ам нужен топор, чтобы срубить дерево.");
             } else if (IS_OBSTRUCTED(lev->typ)) {
-                You("нужна кирка, чтобы копать камень.");
+                pline("¬ам нужна кирка, чтобы копать камень.");
             } else if ((boulder = sobj_at(BOULDER, rx, ry)) != 0
                        || sobj_at(STATUE, rx, ry)) {
                 /* if both boulders and statues are present, the topmost
@@ -1326,7 +1337,7 @@ use_pick_axe2(struct obj *obj)
                && (!trap || (trap->ttyp != LANDMINE
                              && trap->ttyp != BEAR_TRAP))) {
         pline("%s лишь царапает %s.", Yobjnam2(obj, (char *) 0),
-              surface(u.ux, u.uy));
+              surface_case(u.ux, u.uy, BP_ACC));
         u_wipe_engr(3);
     } else {
         if (svc.context.digging.pos.x != u.ux
@@ -1582,7 +1593,7 @@ zap_dig(void)
                 if (On_stairs(u.ux, u.uy)) {
                     stairway *stway = stairway_at(u.ux, u.uy);
                     pline_The("луч отскакивает от %s и попадает в %s.",
-                              stway->isladder ? "лестницу" : "ступени",
+                              stway->isladder ? "лестницы" : "ступеней",
                               "потолок");
                 }
                 You("откалываете камень от потолка.");
@@ -2310,7 +2321,10 @@ wiz_debug_cmd_bury(void)
     else
         /* usual case; if uball got buried, uchain went away and won't be
            counted as buried */
-        pline("«акопано предметов: %d%s.", diff, plur(diff));
+        pline("«акопано %d %s.", diff,
+              (ru_num_form(diff) == 0) ? "предмет"
+                : (ru_num_form(diff) == 1) ? "предмета"
+                                            : "предметов");
     return ECMD_OK;
 }
 #endif /* DEBUG */

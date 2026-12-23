@@ -93,7 +93,8 @@ dowaterdemon(void)
         if ((mtmp = makemon(&mons[PM_WATER_DEMON], u.ux, u.uy,
                             MM_NOMSG)) != 0) {
             if (!Blind)
-                You("высвобождаете %s!", a_monnam(mtmp));
+                You("высвобождаете %s!",
+                    monnam_case(a_monnam(mtmp), mtmp, BP_ACC));
             else
                 You_feel("присутствие зла.");
 
@@ -123,7 +124,8 @@ dowaternymph(void)
         && (mtmp = makemon(&mons[PM_WATER_NYMPH], u.ux, u.uy,
                            MM_NOMSG)) != 0) {
         if (!Blind)
-            You("привлекаете %s!", a_monnam(mtmp));
+            You("привлекаете %s!",
+                monnam_case(a_monnam(mtmp), mtmp, BP_ACC));
         else
             You_hear("чарующий голос.");
         mtmp->msleeping = 0;
@@ -443,8 +445,9 @@ dipfountain(struct obj *obj)
             obj->oerodeproof = FALSE;
             exercise(A_WIS, FALSE);
             livelog_printf(LL_ARTIFACT,
-                           "было отказано в %s!  %s сочла %s недостойным",
-                           artiname(ART_EXCALIBUR), lady, uhim());
+                           "было отказано в %s!  %s сочла %s недостойн%s",
+                           artiname(ART_EXCALIBUR), lady, uhim(),
+                           flags.female ? "ой" : "ым");
         } else {
             /* The lady of the lake acts! - Eric Backus */
             /* Be *REAL* nice */
@@ -586,10 +589,10 @@ wash_hands(void)
     boolean was_glib = !!Glib;
 
     You("моете свои %s%s в %s.", hands,
-        uarmg ? " в перчатках" : "", hliquid("вода"));
+        uarmg ? " в перчатках" : "", hliquid("воде"));
     if (Glib) {
         make_glib(0);
-        Your("%s больше не скользкие.", fingers_or_gloves(TRUE, BP_INS));
+        Your("%s больше не скользкие.", fingers_or_gloves(TRUE, BP_NOM));
     }
     if (uarmg)
         res = water_damage(uarmg, (const char *) 0, TRUE);
@@ -627,13 +630,13 @@ drinksink(void)
     }
     switch (rn2(20)) {
     case 0:
-        You("делаете глоток очень холодной %s.", hliquid("вода"));
+        You("делаете глоток очень холодной %s.", hliquid("воды"));
         break;
     case 1:
-        You("делаете глоток очень тЄплой %s.", hliquid("вода"));
+        You("делаете глоток очень тЄплой %s.", hliquid("воды"));
         break;
     case 2:
-        You("делаете глоток обжигающе гор€чей %s.", hliquid("вода"));
+        You("делаете глоток обжигающе гор€чей %s.", hliquid("воды"));
         if (Fire_resistance) {
             pline(" ажетс€ довольно вкусным.");
             monstseesu(M_SEEN_FIRE);
@@ -650,8 +653,9 @@ drinksink(void)
             mtmp = makemon(&mons[PM_SEWER_RAT], u.ux, u.uy, MM_NOMSG);
             if (mtmp)
                 pline("ќй!  ¬ раковине %s!",
-                      (Blind || !canspotmon(mtmp)) ? "что-то извивающеес€"
-                                                   : a_monnam(mtmp));
+                      (Blind || !canspotmon(mtmp))
+                          ? "что-то извивающеес€"
+                          : monnam_case(a_monnam(mtmp), mtmp, BP_PREP));
         }
         break;
     case 4:
@@ -732,7 +736,7 @@ drinksink(void)
     default:
         You("делаете глоток %s %s.",
             rn2(3) ? (rn2(2) ? "холодной" : "тЄплой") : "гор€чей",
-            hliquid("вода"));
+            hliquid("воды"));
     }
 }
 
@@ -749,13 +753,14 @@ dipsink(struct obj *obj)
            since sink will be converted into a fountain, hero can dip again */
         breaksink(u.ux, u.uy); /* "The pipes break!  Water spurts out!" */
         if (Glib && is_hands)
-            Your("%s всЄ ещЄ скользкие.", fingers_or_gloves(TRUE, BP_INS));
+            Your("%s всЄ ещЄ скользкие.", fingers_or_gloves(TRUE, BP_NOM));
         return;
     } else if (is_hands) {
         (void) wash_hands();
         return;
     } else if (obj->oclass != POTION_CLASS) {
-        You("держите %s под краном.", the(xname(obj)));
+        You("держите %s под краном.",
+            ru_name_case(xname(obj), BP_ACC));
         if (water_damage(obj, (const char *) 0, TRUE) == ER_NOTHING)
             pline1(nothing_seems_to_happen);
         return;

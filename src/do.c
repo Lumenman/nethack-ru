@@ -53,7 +53,7 @@ boulder_hits_pool(
     boolean pushing)  /* for a boulder, whether or not it is being pushed */
 {
     if (!otmp || otmp->otyp != BOULDER) {
-        impossible("Not a boulder?");
+        impossible("Не валун?");
     } else if (is_pool_or_lava(rx, ry)) {
         boolean lava = is_lava(rx, ry), fills_up;
         const char *what = waterbody_acc(rx, ry);
@@ -236,7 +236,7 @@ flooreffects(
         if (*verb) {
             if (Blind && u_at(x, y)) {
                 Soundeffect(se_crashing_boulder, 100);
-                You_hear("ГРОХОТ! под вами.");
+                You_hear("грохот под вами!");
             } else if (!Blind && cansee(x, y)) {
                 pline("Валун %s%s.",
                           (ttyp == TRAPDOOR && !tseen) ? "приводит в действие и " : "",
@@ -367,7 +367,7 @@ doaltarobj(struct obj *obj)
         if (!svc.context.mon_moving && !u.uconduct.gnostic++)
             livelog_printf(LL_CONDUCT,
                            "отрёкся от атеизма, положив %s на алтарь",
-                           doname(obj));
+                           ru_name_case(doname(obj), BP_ACC));
     } else {
         /* coins don't have bless/curse status */
         obj->blessed = obj->cursed = 0;
@@ -445,7 +445,7 @@ polymorph_sink(void)
     /* give message even if blind; we know we're not levitating,
        so can feel the outcome even if we can't directly see it */
     if (levl[u.ux][u.uy].typ != ROOM)
-        pline("Раковина превращается в %s!", an(defsyms[sym].explanation));
+        pline("Раковина превращается в %s!", (sym == S_grave) ? "могилу" : defsyms[sym].explanation);
     else
         pline("Раковина исчезает.");
     newsym(u.ux, u.uy);
@@ -538,23 +538,20 @@ dosinkring(struct obj *obj)
         pline("Поток кажется установившимся.");
         break;
     case RIN_GAIN_STRENGTH:
-        pline("Поток %s теперь кажется %s.",
-                  hliquid("water"),
-                  (obj->spe < 0) ? "Слабее" : "Сильнее");
+        pline("Поток воды теперь кажется %s.",
+                  (obj->spe < 0) ? "слабее" : "сильнее");
         break;
     case RIN_GAIN_CONSTITUTION:
-        pline("Поток %s теперь кажется %s.",
-                  hliquid("water"),
-                  (obj->spe < 0) ? "Меньше" : "Больше");
+        pline("Поток воды теперь кажется %s.",
+                  (obj->spe < 0) ? "меньше" : "больше");
         break;
     case RIN_INCREASE_ACCURACY: /* KMH */
-        pline("Поток %s %s слив.",
-                  hliquid("water"),
-                  (obj->spe < 0) ? "Не попадает в" : "Попадает в");
+        pline("Поток воды %s слив.",
+                  (obj->spe < 0) ? "не попадает в" : "попадает в");
         break;
     case RIN_INCREASE_DAMAGE:
         pline("Сила воды теперь кажется %s.",
-                  (obj->spe < 0) ? "Слабее" : "Больше");
+                  (obj->spe < 0) ? "меньше" : "больше");
         break;
     case RIN_HUNGER:
         ideed = FALSE;
@@ -615,12 +612,12 @@ dosinkring(struct obj *obj)
             pline("Раковина на мгновение сливается с полом.");
             break;
         case RIN_FIRE_RESISTANCE:
-            pline("Горячий %s кран ярко вспыхивает на мгновение.",
-                      hliquid("water"));
+            pline("Кран с горячей %s ярко вспыхивает на мгновение.",
+                      hliquid("водой"));
             break;
         case RIN_COLD_RESISTANCE:
-            pline("Холодный %s кран ярко вспыхивает на мгновение.",
-                      hliquid("water"));
+            pline("Кран с холодной %s ярко вспыхивает на мгновение.",
+                      hliquid("водой"));
             break;
         case RIN_PROTECTION_FROM_SHAPE_CHAN:
             pline("Раковина совсем не похожа на фонтан.");
@@ -746,9 +743,11 @@ drop(struct obj *obj)
             /* doname can call s_suffix, reusing its buffer */
             if (digests(u.ustuck->data)) {
                 Sprintf(monbuf, "%s %s", mhis(u.ustuck),
-                        mbodypart_case(u.ustuck, STOMACH, BP_NOM));
-                mnam_p = monbuf;
+                        mbodypart_case(u.ustuck, STOMACH, BP_ACC));
+            } else {
+                Strcpy(monbuf, mon_nam_case(u.ustuck, BP_ACC));
             }
+            mnam_p = monbuf;
             onam_p = is_unpaid(obj) ? yobjnam(obj, (char *) 0) : doname(obj);
             ru_inan_acc((char *) onam_p);
 
@@ -939,7 +938,7 @@ doddrop(void)
     int result = ECMD_OK;
 
     if (!gi.invent) {
-        You("нечего бросать.");
+        pline("Вам нечего бросать.");
         return ECMD_OK;
     }
     add_valid_menu_class(0); /* clear any classes already there */
@@ -967,7 +966,8 @@ better_not_try_to_drop_that(struct obj *otmp)
     if (otmp->otyp == CORPSE && !u_safe_from_fatal_corpse(otmp, st_all)) {
         Snprintf(
             buf, sizeof buf,
-            "Бросить труп %s без %s защиты?", obj_pmname(otmp),
+            "Бросить труп %s без защиты %s?",
+            mon_gen_nom(obj_pmname(otmp), BP_GEN),
             body_part_case(HAND, BP_GEN));
         return (paranoid_ynq(TRUE, buf, FALSE) != 'y');
     }
@@ -1203,7 +1203,7 @@ dodown(void)
                 ladder_down = (glyph_to_cmap(glyph_at_uxuy) == S_dnladder);
         }
         if (Is_airlevel(&u.uz))
-            You("плывёте в %s.", surface(u.ux, u.uy));
+            You("плывёте в %s.", surface_ru(u.ux, u.uy));
         else if (Is_waterlevel(&u.uz))
             You("плывёте в %s.",
                 is_pool(u.ux, u.uy) ? "воде" : "пузыре воздуха");
@@ -1219,7 +1219,7 @@ dodown(void)
         if (Flying) { /* lurker above */
             You("вылетаете из укрытия.");
         } else { /* piercer */
-            You("падаете на %s.", surface(u.ux, u.uy));
+            You("падаете на %s.", surface_case(u.ux, u.uy, BP_ACC));
             if (is_pool_or_lava(u.ux, u.uy)) {
                 pooleffects(FALSE);
             } else {
@@ -1262,7 +1262,7 @@ dodown(void)
     }
 
     if (!next_to_u()) {
-        You("сдерживает ваш питомец!");
+        pline("Вас сдерживает ваш питомец!");
         return ECMD_OK;
     }
 
@@ -1347,7 +1347,7 @@ doup(void)
             return ECMD_OK;
     }
     if (!next_to_u()) {
-        You("сдерживает ваш питомец!");
+        pline("Вас сдерживает ваш питомец!");
         return ECMD_OK;
     }
     ga.at_ladder = (boolean) (levl[u.ux][u.uy].typ == LADDER);
@@ -2036,9 +2036,8 @@ temperature_change_msg(schar prev_temperature)
         if (svl.level.flags.temperature)
             hellish_smoke_mesg();
         else if (prev_temperature > 0)
-            pline("Жара %s прошла.",
-                      In_hell(&u.uz0)
-                      ? "И дым" : "");
+            pline(In_hell(&u.uz0) ? "Жара и дым прошли."
+                                  : "Жара прошла.");
         else if (prev_temperature < 0)
             You("выбрались из холода.");
     }
@@ -2049,7 +2048,7 @@ void
 maybe_lvltport_feedback(void)
 {
     if (gd.dfr_post_msg
-        && !strncmpi(gd.dfr_post_msg, "You materialize", 15)) {
+        && !strncmp(gd.dfr_post_msg, "Вы материализуетесь", 19)) {
         /* "You materialize on a different level." */
         pline("%s", gd.dfr_post_msg);
         free((genericptr_t) gd.dfr_post_msg), gd.dfr_post_msg = 0;
@@ -2221,7 +2220,7 @@ revive_corpse(struct obj *corpse)
             } else if (mcarry && canseemon(mcarry)) {
                 pline("%s вырывается из %s!", mnam, ru_name_case(yname(container), BP_GEN));
             } else if (container_where == OBJ_INVENT) {
-                Strcpy(sackname, an(xname(container)));
+                Strcpy(sackname, ru_name_case(xname(container), BP_GEN));
                 pline("%s %s из %s в вашем рюкзаке!", mnam,
                       locomotion(mtmp->data, "выбирается"), ru_name_case(sackname, BP_GEN));
             } else if (container_where == OBJ_FLOOR
@@ -2426,7 +2425,7 @@ legs_in_no_shape(const char *for_what, /* jumping, kicking, riding */
                  boolean by_steed)
 {
     if (by_steed && u.usteed) {
-        pline("%s не в состоянии для %s.", Monnam(u.usteed), for_what);
+        pline("%s не в силах %s.", Monnam(u.usteed), for_what);
     } else {
         long wl = (EWounded_legs & BOTH_SIDES);
         const char *bp = body_part_case(LEG, wl == BOTH_SIDES

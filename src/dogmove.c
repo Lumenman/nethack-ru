@@ -287,10 +287,12 @@ dog_eat(struct monst *mtmp,
                 pline_mon(mtmp, "%s роет.", noit_Monnam(mtmp));
             else
                 pline_mon(mtmp, "%s %s %s.", noit_Monnam(mtmp),
-                      devour ? "пожирает" : "ест", obj_name);
+                      devour ? "пожирает" : "ест",
+                      ru_name_case(obj_name, BP_ACC));
         } else if (seeobj) {
             obj_name = distant_name(obj, doname);
-            pline("ќно %s %s.", devour ? "пожирает" : "ест", obj_name);
+            pline("ќно %s %s.", devour ? "пожирает" : "ест",
+                  ru_name_case(obj_name, BP_ACC));
         }
     }
     if (obj->unpaid) {
@@ -333,8 +335,8 @@ dog_eat(struct monst *mtmp,
             /* edible item owned by shop has been thrown or kicked
                by hero and caught by tame or food-tameable monst */
             oprice = unpaid_cost(obj, COST_CONTENTS);
-            pline("Ётот %s будет стоить вам %ld %s.", objnambuf, oprice,
-                  currency(oprice));
+            pline("¬ам придЄтс€ заплатить %ld %s за %s.", oprice,
+                  currency(oprice), ru_name_case(objnambuf, BP_ACC));
             /* m_consume_obj() -> delobj() -> obfree() will handle the shop
                billing update */
         }
@@ -1538,11 +1540,12 @@ quickmimic(struct monst *mtmp)
         }
         if (glyph_at(mtmp->mx, mtmp->my) != prev_glyph) {
             if (seeloc)
-                You("видите %s там, где был %s!",
-                    (what != something) ? an(what) : what, buf);
+                You("видите %s на месте %s!",
+                    (what != something) ? an(what) : what,
+                    ru_name_case(buf, BP_GEN));
             else
-                You("чувствуете, что %s по€вилось там, где был %s!",
-                    (what != something) ? an(what) : what, buf);
+                You("чувствуете, что %s теперь выгл€дит как %s!",
+                    buf, (what != something) ? an(what) : what);
         }
         else
             You("чувствуете, что %s выгл€дит довольно %s.", buf, what);

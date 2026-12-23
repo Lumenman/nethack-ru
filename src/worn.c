@@ -814,7 +814,7 @@ m_dowear_type(
         return; /* probably putting previous item on */
 
     /* Get a copy of monster's name before altering its visibility */
-    Strcpy(nambuf, See_invisible ? Monnam(mon) : mon_nam(mon));
+    Strcpy(nambuf, See_invisible ? Monnam(mon) : mon_nam_case(mon, BP_ACC));
 
     old = which_armor(mon, flag);
     if (old && old->cursed)
@@ -940,11 +940,11 @@ m_dowear_type(
                "another <newarm>" for "a|an <newarm>" */
             if (!strcmpi(newarm, oldarm)) {
                 /* size of newarm[] has been overallocated to guarantee
-                   enough room to insert "another " */
-                if (!strncmpi(newarm, "", 2))
-                    (void) strsubst(newarm, "", "другой ");
-                else if (!strncmpi(newarm, "", 3))
-                    (void) strsubst(newarm, "", "другой ");
+                   enough room to insert "другой " */
+                char another[BUFSZ];
+
+                Snprintf(another, sizeof another, "другой %s", newarm);
+                Strcpy(newarm, another);
                 newarm[BUFSZ - 1] = '\0';
             }
             pline_mon(mon, "%s%s надевает %s.", Monnam(mon), buf, newarm);
@@ -1247,7 +1247,7 @@ mon_break_armor(struct monst *mon, boolean polyspot)
                 else
                     pline_mon(mon, "%s уменьшается, выпадая из %s %s!",
                               Monnam(mon), ppronoun,
-                              cloak_simple_name(otmp));
+                              ru_name_case(cloak_simple_name(otmp), BP_GEN));
             }
             m_lose_armor(mon, otmp, polyspot);
         }
@@ -1288,7 +1288,8 @@ mon_break_armor(struct monst *mon, boolean polyspot)
             && (handless_or_tiny || !is_flimsy(otmp))) {
             if (vis)
                 pline_mon(mon, "%s шлем падает на %s!",
-                          mhis_up(mon), surface(mon->mx, mon->my));
+                          mhis_up(mon),
+                          surface_case(mon->mx, mon->my, BP_ACC));
             else
                 You_hear("лязг.");
             m_lose_armor(mon, otmp, polyspot);

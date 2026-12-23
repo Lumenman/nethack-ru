@@ -463,26 +463,26 @@
     OBJCLASS(idx, ch, basename, sym, name, explain)
 #endif
 
-    OBJCLASS( 1,  ']', ILLOBJ, S_strange_obj, "illegal objects",
+    OBJCLASS( 1,  ']', ILLOBJ, S_strange_obj, "странные предметы",
                                               "странный предмет")
-    OBJCLASS( 2,  ')', WEAPON, S_weapon, "weapons", "оружие")
-    OBJCLASS( 3,  '[', ARMOR,  S_armor, "armor", "часть доспехов")
-    OBJCLASS( 4,  '=', RING,   S_ring, "rings", "кольцо")
-    OBJCLASS( 5,  '"', AMULET, S_amulet, "amulets", "амулет")
-    OBJCLASS( 6,  '(', TOOL,   S_tool, "tools",
+    OBJCLASS( 2,  ')', WEAPON, S_weapon, "оружие", "оружие")
+    OBJCLASS( 3,  '[', ARMOR,  S_armor, "доспехи", "часть доспехов")
+    OBJCLASS( 4,  '=', RING,   S_ring, "кольца", "кольцо")
+    OBJCLASS( 5,  '"', AMULET, S_amulet, "амулеты", "амулет")
+    OBJCLASS( 6,  '(', TOOL,   S_tool, "инструменты",
                                        "полезный предмет (кирка, ключ, лампа...)")
 
-    OBJCLASS( 7,  '%', FOOD,   S_food, "food", "кусок еды")
-    OBJCLASS( 8,  '!', POTION, S_potion, "potions", "зелье")
-    OBJCLASS( 9,  '?', SCROLL, S_scroll, "scrolls", "свиток")
-    OBJCLASS(10,  '+', SPBOOK, S_book, "spellbooks", "книга заклинаний")
-    OBJCLASS(11,  '/', WAND,   S_wand, "wands", "волшебна€ палочка")
-    OBJCLASS2(12, '$', COIN,   GOLD_SYM, S_coin, "coins", "груда монет")
-    OBJCLASS(13,  '*', GEM,    S_gem, "rocks", "самоцвет или камень")
-    OBJCLASS(14,  '`', ROCK,   S_rock, "large stones", "валун или стату€")
-    OBJCLASS(15,  '0', BALL,   S_ball, "iron balls", "железный шар")
-    OBJCLASS(16,  '_', CHAIN,  S_chain, "chains", "железна€ цепь")
-    OBJCLASS(17,  '.', VENOM,  S_venom, "venoms", "брызги €да")
+    OBJCLASS( 7,  '%', FOOD,   S_food, "еда", "кусок еды")
+    OBJCLASS( 8,  '!', POTION, S_potion, "зель€", "зелье")
+    OBJCLASS( 9,  '?', SCROLL, S_scroll, "свитки", "свиток")
+    OBJCLASS(10,  '+', SPBOOK, S_book, "книги заклинаний", "книга заклинаний")
+    OBJCLASS(11,  '/', WAND,   S_wand, "волшебные палочки", "волшебна€ палочка")
+    OBJCLASS2(12, '$', COIN,   GOLD_SYM, S_coin, "монеты", "груда монет")
+    OBJCLASS(13,  '*', GEM,    S_gem, "камни", "самоцвет или камень")
+    OBJCLASS(14,  '`', ROCK,   S_rock, "большие камни", "валун или стату€")
+    OBJCLASS(15,  '0', BALL,   S_ball, "железные шары", "железный шар")
+    OBJCLASS(16,  '_', CHAIN,  S_chain, "цепи", "железна€ цепь")
+    OBJCLASS(17,  '.', VENOM,  S_venom, "€ды", "брызги €да")
 
 #undef OBJCLASS
 #undef OBJCLASS2

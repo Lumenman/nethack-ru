@@ -305,15 +305,16 @@ trap_predicament(char *outbuf, int final, boolean wizxtra)
         Strcpy(outbuf, "привязаны к чему-то закопанному");
         break;
     case TT_LAVA:
-        Sprintf(outbuf, "тонете в %s", final ? "лаве" : hliquid("lava"));
+        Sprintf(outbuf, "тонете в %s", final ? "лаве" : hliquid("лаве"));
         break;
     case TT_INFLOOR:
-        Sprintf(outbuf, "застряли в %s", the(surface(u.ux, u.uy)));
+        Sprintf(outbuf, "застряли в %s", the(surface_ru(u.ux, u.uy)));
         break;
     default: /* TT_BEARTRAP, TT_PIT, or TT_WEB */
         Strcpy(outbuf, "в ловушке");
         if ((t = t_at(u.ux, u.uy)) != 0) /* should never be null */
-            Sprintf(eos(outbuf), " в %s", trapname(t->ttyp, FALSE));
+            Sprintf(eos(outbuf), " в %s",
+                    trap_case(trapname(t->ttyp, FALSE), BP_PREP));
         break;
     }
     if (wizxtra) { /* give extra information for wizard mode enlightenment */
@@ -426,10 +427,6 @@ staticfn char *
 N_times(long n, char *outbuf)
 {
     switch (n) {
-    case 0:
-    default:
-        Sprintf(outbuf, "%ld раз", n);
-        break;
     case 1:
         Strcpy(outbuf, "один раз");
         break;
@@ -438,6 +435,13 @@ N_times(long n, char *outbuf)
         break;
     case 3:
         Strcpy(outbuf, "три раза");
+        break;
+    case 4:
+        Strcpy(outbuf, "четыре раза");
+        break;
+    default:
+        Sprintf(outbuf, "%ld %s", n,
+                (n > 4 && ru_num_form(n) == 1) ? "раза" : "раз");
         break;
     }
     return outbuf;
@@ -502,10 +506,14 @@ enlightenment(
             you_have_X(buf);
         } else if (!u.uroleplay.numbones) {
             enl_msg(You_, "не встречали", "не встречали",
-                    " ни одного уровня-костей", "");
+                    " ни одного уровня с костями", "");
         } else {
-            Sprintf(buf, "встречали %ld уровней-костей",
-                    u.uroleplay.numbones);
+            Sprintf(buf, "встречали %ld %s", u.uroleplay.numbones,
+                    (u.uroleplay.numbones == 1)
+                        ? "уровень с костями"
+                        : (ru_num_form(u.uroleplay.numbones) == 1)
+                          ? "уровня с костями"
+                          : "уровней с костями");
             you_have_X(buf);
         }
     }
@@ -654,10 +662,20 @@ background_enlightenment(int unused_mode UNUSED, int final)
         difalgn &= ~1; /* suppress helm from "started out <foo>" message */
     }
     if (difgend || difalgn) { /* sex change or perm align change or both */
+        char abuf[BUFSZ];
+
+        abuf[0] = '\0';
+        if (difalgn) {
+            Strcpy(abuf, align_str(u.ualignbase[A_ORIGINAL]));
+            if (difgend && flags.initgend == FEMALE && strlen(abuf) > 2
+                && !strcmp(eos(abuf) - 2, "ый"))
+                Strcpy(eos(abuf) - 2, "ая");
+        }
         Sprintf(buf, " Вы начинали как %s%s%s.",
-                difgend ? genders[flags.initgend].adj : "",
-                (difgend && difalgn) ? " и " : "",
-                difalgn ? align_str(u.ualignbase[A_ORIGINAL]) : "");
+                difgend
+                    ? (flags.initgend == FEMALE ? "женщина" : "мужчина")
+                    : "",
+                (difgend && difalgn) ? " и " : "", abuf);
         enlght_out(buf);
     }
 
@@ -679,8 +697,14 @@ background_enlightenment(int unused_mode UNUSED, int final)
         int egdepth = observable_depth(&u.uz);
 
         (void) endgamelevelname(tmpbuf, egdepth);
-        Snprintf(buf, sizeof buf, "в эндшпиле, на %s%s",
-                 "", tmpbuf);
+        if (!strncmp(tmpbuf, "План ", 5))
+            Snprintf(buf, sizeof buf, "в эндшпиле, на Плане %s",
+                     tmpbuf + 5);
+        else if (!strcmp(tmpbuf, "Астральный План"))
+            Snprintf(buf, sizeof buf,
+                     "в эндшпиле, на Астральном Плане");
+        else
+            Snprintf(buf, sizeof buf, "в эндшпиле, на %s", tmpbuf);
     } else if (Is_knox(&u.uz)) {
         /* this gives away the fact that the knox branch is only 1 level */
         Strcpy(buf, "в Форте Лудиос");
@@ -881,7 +905,7 @@ basics_enlightenment(int mode UNUSED, int final)
         /* put contained gold on its own line to avoid excessive width; it's
            phrased as a continuation of the wallet line so not capitalized */
         if (hmoney) {
-            Sprintf(buf, "%ld %s спрятано в рюкзаке",
+            Sprintf(buf, "%ld %s в рюкзаке",
                     hmoney, umoney ? "дополнительно" : currency(hmoney));
             enl_msg("у вас ", "есть ", "было ", buf, "");
         }
@@ -1033,7 +1057,7 @@ status_enlightenment(int mode, int final)
                       /* if hero dies while dismounting, u.usteed will still
                          be set; we want to ignore steed in that situation */
                       && !(final == ENL_GAMEOVERDEAD
-                           && !strcmp(svk.killer.name, "riding accident")));
+                           && !strcmp(svk.killer.name, "падения со скакуна")));
     const char *steedname = (!Riding ? (char *) 0
                       : x_monnam(u.usteed,
                                  u.usteed->mtame ? ARTICLE_YOUR : ARTICLE_THE,
@@ -1054,14 +1078,17 @@ status_enlightenment(int mode, int final)
     if (Upolyd) {
         Strcpy(buf, "превращены");
         if (ugenocided())
-            Sprintf(eos(buf), " и %s %s внутри",
+            Sprintf(eos(buf), " и %s себя %s внутри",
                     final ? "чувствовали" : "чувствуете", udeadinside());
         you_are(buf, "");
     }
     /* not a trouble, but we want to display riding status before maybe
        reporting steed as trapped or hero stuck to cursed saddle */
     if (Riding) {
-        Sprintf(buf, "верхом на %s", steedname);
+        char steedbuf[BUFSZ];
+
+        Sprintf(buf, "верхом на %s",
+                monnam_case(strcpy(steedbuf, steedname), u.usteed, BP_PREP));
         you_are(buf, "");
         Sprintf(eos(youtoo), "и %s ", steedname);
     }
@@ -1084,7 +1111,7 @@ status_enlightenment(int mode, int final)
         Sprintf(buf, "идёте по %s",
                 is_pool(u.ux, u.uy) ? "воде"
                 : is_lava(u.ux, u.uy) ? "лаве"
-                  : surface(u.ux, u.uy)); /* catchall; shouldn't happen */
+                  : surface_case(u.ux, u.uy, BP_DAT)); /* catchall */
         you_are(buf, from_what(WWALKING));
     }
     if (Upolyd && (u.uundetected || U_AP_TYPE != M_AP_NOTHING))
@@ -1110,10 +1137,10 @@ status_enlightenment(int mode, int final)
             if (final && (Strangled & I_SPECIAL)) {
                 enlght_out(" Вы погибли от удушения.");
             } else {
-                Strcpy(buf, "вас душат");
+                Strcpy(buf, "душат");
                 if (wizard)
                     Sprintf(eos(buf), " (%ld)", (Strangled & TIMEOUT));
-                you_are(buf, from_what(STRANGLED));
+                enl_msg("Вас ", buf, buf, "", from_what(STRANGLED));
             }
         }
     }
@@ -1166,7 +1193,7 @@ status_enlightenment(int mode, int final)
         if (uball) {
             Sprintf(buf, "прикованы к %s", ru_name_case(ansimpleoname(uball), BP_DAT));
         } else {
-            impossible("Punished without uball?");
+            impossible("Наказаны без шара?");
             Strcpy(buf, "наказаны");
         }
         you_are(buf, "");
@@ -1186,24 +1213,23 @@ status_enlightenment(int mode, int final)
     heldmon[0] = '\0'; /* lint suppression */
     if (u.ustuck) { /* includes u.uswallow */
         Strcpy(heldmon, a_monnam(u.ustuck));
-        if (!strcmp(heldmon, "it")
-            && (!has_mgivenname(u.ustuck)
-                || strcmp(MGIVENNAME(u.ustuck), "it") != 0))
+        if (!strcmp(heldmon, "оно") || !strcmp(heldmon, "кто-то")
+            || !strcmp(heldmon, "что-то"))
             Strcpy(heldmon, "невидимое существо");
     }
     if (u.uswallow) {
         assert(u.ustuck != NULL); /* implied by u.uswallow */
         Snprintf(buf, sizeof buf, "%s %s",
-                digests(u.ustuck->data) ? "вас проглотил" : "вас поглотил",
-                heldmon);
+                digests(u.ustuck->data) ? "проглочены" : "поглощены",
+                monnam_case(heldmon, u.ustuck, BP_INS));
         if (dmgtype(u.ustuck->data, AD_DGST)) {
             /* if final, death via digestion can be deduced by u.uswallow
                still being True and u.uswldtim having been decremented to 0 */
             if (final && !u.uswldtim)
-                Strcat(buf, " и полностью переварен");
+                Strcat(buf, " и полностью переварены");
             else
-                Sprintf(eos(buf), " и %s переварен",
-                        final ? "был" : "будет");
+                Sprintf(eos(buf), " и %s переварены",
+                        final ? "были" : "будете");
         }
         if (wizard)
             Sprintf(eos(buf), " (%u)", u.uswldtim);
@@ -1214,7 +1240,8 @@ status_enlightenment(int mode, int final)
 
         Snprintf(buf, sizeof buf, "%s %s (%s)",
                  ustick ? "держите" : "скованы с",
-                 heldmon, dxdy_to_dist_descr(dx, dy, TRUE));
+                 monnam_case(heldmon, u.ustuck, ustick ? BP_ACC : BP_INS),
+                 dxdy_to_dist_descr(dx, dy, TRUE));
         you_are(buf, "");
     }
     if (Riding) {
@@ -1386,13 +1413,14 @@ weapon_insight(int final)
         else if (is_wet_towel(uwep))
             what = /* (uwep->spe < 3) ? "moist towel" : */ "мокрое полотенце";
 
-        if (!strcmpi(what, "armor") || !strcmpi(what, "food")
-            || !strcmpi(what, "venom"))
-            Sprintf(buf, "держите %s", what);
+        if (!strcmpi(what, "доспехи") || !strcmpi(what, "еда")
+            || !strcmpi(what, "яды"))
+            Sprintf(buf, "держите %s", ru_name_case(what, BP_ACC));
         else
             /* [maybe include known blessed?] */
             Sprintf(buf, "держите %s",
-                    (uwep->quan == 1L) ? what : makeplural(what));
+                    (uwep->quan == 1L) ? ru_name_case(what, BP_ACC)
+                                       : makeplural(what));
         you_are(buf, "");
     }
 
@@ -1450,18 +1478,22 @@ weapon_insight(int final)
             pfx[0] = sfx[0] = '\0';
             if (twoskl < sklvl) {
                 /* twoskil won't be restricted so sklvl is at least basic */
-                Sprintf(pfx, "Ваш навык в %s ", skill_name(wtype));
-                Sprintf(sfx, " ограничено уровнем %s при двух оружиях", twobuf);
+                Sprintf(pfx, "Ваш навык %s ",
+                        ru_name_case(skill_name(wtype), BP_GEN));
+                Sprintf(sfx,
+                        " ограничен уровнем %s при использовании двух оружий",
+                        twobuf);
                 also = also_;
             } else if (twoskl > sklvl) {
                 /* sklvl might be restricted */
                 Strcpy(pfx, "Ваш навык двух оружий ");
-                Strcpy(sfx, " ограничено ");
+                Strcpy(sfx, " ограничен ");
                 if (sklvl > P_ISRESTRICTED)
                     Sprintf(eos(sfx), "уровнем %s", sklvlbuf);
                 else
                     Sprintf(eos(sfx), "отсутствием навыка");
-                Sprintf(eos(sfx), " с %s", skill_name(wtype));
+                Sprintf(eos(sfx), " с %s",
+                        ru_name_case(skill_name(wtype), BP_INS));
                 also2 = also_;
             } else {
                 Strcat(buf, " и два оружия");
@@ -1481,28 +1513,35 @@ weapon_insight(int final)
                 pfx[0] = sfx[0] = buf[0] = '\0';
                 if (twoskl < sklvl2) {
                     /* twoskil is at least unskilled, sklvl2 at least basic */
-                    Sprintf(pfx, "Ваш навык в %s ", sknambuf2);
-                    Sprintf(sfx, " %sограничено уровнем %s при двух оружиях",
+                    Sprintf(pfx, "Ваш навык %s ",
+                            ru_name_case(sknambuf2, BP_GEN));
+                    Sprintf(sfx,
+                            " %sограничен уровнем %s при использовании двух оружий",
                             also, twobuf);
                 } else if (twoskl > sklvl2) {
                     /* sklvl2 might be restricted */
                     Strcpy(pfx, "Ваш навык двух оружий ");
-                    Sprintf(sfx, " %sограничено ", also2);
+                    Sprintf(sfx, " %sограничен ", also2);
                     if (sklvl2 > P_ISRESTRICTED)
                         Sprintf(eos(sfx), "уровнем %s", sklvlbuf2);
                     else
                         Strcat(eos(sfx), "отсутствием навыка");
-                    Sprintf(eos(sfx), " с %s", sknambuf2);
+                    Sprintf(eos(sfx), " с %s",
+                            ru_name_case(sknambuf2, BP_INS));
                 } else {
                     /* equal; two-weapon is at least unskilled, so sklvl2 is
                        too; "you [also] have basic/expert/master/grand-master
                        skill with <skill>" or "you [also] are unskilled/
                        skilled in <skill> */
-                    Sprintf(buf, "%s %s %s", sknambuf2,
-                            hav2 ? " — навык " : " — уровень ", sklvlbuf2);
+                    if (hav2)
+                        Sprintf(buf, "навык %s — %s",
+                                ru_name_case(sknambuf2, BP_GEN), sklvlbuf2);
+                    else
+                        Sprintf(buf, "владеете %s на уровне «%s»",
+                                ru_name_case(sknambuf2, BP_INS), sklvlbuf2);
                     Strcat(buf, " и два оружия");
                     if (also3) {
-                        Strcpy(pfx, "Вы также ");
+                        Strcpy(pfx, hav2 ? "Вы также имеете " : "Вы также ");
                         Snprintf(sfx, sizeof(sfx), " %s", buf), buf[0] = '\0';
                         verb_present = "";
                         verb_past = "";
@@ -1540,7 +1579,7 @@ weapon_insight(int final)
                         ((a1 && a2 && ab) ? ", "
                          : (a1 && (a2 || ab)) ? also_wik_ : ""),
                         a2 ? skill_name(wtype2) : "",
-                        ((a1 && a2 && ab) ? ", and "
+                        ((a1 && a2 && ab) ? ", и "
                          : (a2 && ab) ? also_wik_ : ""),
                         ab ? "двумя оружиями" : "");
                 enl_msg(You_, "можете улучшить", "могли бы улучшить", sfx, "");
@@ -1687,7 +1726,8 @@ attributes_enlightenment(
     warnspecies =  svc.context.warntype.speciesidx;
     if (Warn_of_mon && ismnum(warnspecies)) {
         Sprintf(buf, "ощущаете присутствие %s",
-                makeplural(mons[warnspecies].pmnames[NEUTRAL]));
+                mon_gen_nom(mons[warnspecies].pmnames[NEUTRAL],
+                            BP_GEN | BP_PLURAL));
         you_are(buf, from_what(WARN_OF_MON));
     }
     if (Undead_warning)
@@ -2130,7 +2170,8 @@ youhiding(boolean via_enlghtmt, /* enlightenment line vs topl message */
         bp = eos(buf); /* points past "hiding" */
         if (gy.youmonst.data->mlet == S_EEL) {
             if (is_pool(u.ux, u.uy))
-                Sprintf(bp, " в %s", waterbody_name(u.ux, u.uy));
+                Sprintf(bp, " в %s",
+                        ru_name_case(waterbody_name(u.ux, u.uy), BP_PREP));
         } else if (hides_under(gy.youmonst.data)) {
             struct obj *o = svl.level.objects[u.ux][u.uy];
 
@@ -2138,7 +2179,7 @@ youhiding(boolean via_enlghtmt, /* enlightenment line vs topl message */
                 Sprintf(bp, " под %s", ru_name_case(ansimpleoname(o), BP_INS));
         } else if (is_clinger(gy.youmonst.data) || Flying) {
             /* Flying: 'lurker above' hides on ceiling but doesn't cling */
-            Sprintf(bp, " на %s", ceiling(u.ux, u.uy));
+            Sprintf(bp, " на %s", ceiling_case(u.ux, u.uy, BP_PREP));
         } else {
             /* on floor; is_hider() but otherwise not special: 'trapper' */
             if (u.utrap && u.utraptype == TT_PIT) {
@@ -2147,7 +2188,7 @@ youhiding(boolean via_enlghtmt, /* enlightenment line vs topl message */
                 Sprintf(bp, " в %s яме",
                         (t && t->ttyp == SPIKED_PIT) ? "шипастой " : "");
             } else
-                Sprintf(bp, " на %s", surface(u.ux, u.uy));
+                Sprintf(bp, " на %s", surface_ru(u.ux, u.uy));
         }
     } else {
         ; /* shouldn't happen; will result in generic "you are hiding" */
@@ -2224,8 +2265,9 @@ show_conduct(int final)
     if (!u.uconduct.weaphit) {
         you_have_never("били оружием");
     } else if (wizard) {
-        Sprintf(buf, "били оружием %ld раз",
-                u.uconduct.weaphit);
+        Sprintf(buf, "били оружием %ld %s", u.uconduct.weaphit,
+                (ru_num_form(u.uconduct.weaphit) == 1) ? "раза"
+                                                       : "раз");
         you_have_X(buf);
     }
     if (!u.uconduct.killer)
@@ -2234,7 +2276,10 @@ show_conduct(int final)
     if (!u.uconduct.literate) {
         you_have_been(flags.female ? "неграмотной" : "неграмотным");
     } else if (wizard) {
-        Sprintf(buf, "читали предметы и надписи %ld раз", u.uconduct.literate);
+        Sprintf(buf, "читали предметы и надписи %ld %s",
+                u.uconduct.literate,
+                (ru_num_form(u.uconduct.literate) == 1) ? "раза"
+                                                       : "раз");
         you_have_X(buf);
     }
 
@@ -2245,21 +2290,26 @@ show_conduct(int final)
     if (ngenocided == 0) {
         you_have_never("истребляли монстров");
     } else {
-        Sprintf(buf, "истребили %d видов монстров", ngenocided);
+        Sprintf(buf, "истребили %d %s монстров", ngenocided,
+                (ru_num_form(ngenocided) == 1) ? "вида" : "видов");
         you_have_X(buf);
     }
 
     if (!u.uconduct.polypiles) {
         you_have_never("превращали предмет");
     } else if (wizard) {
-        Sprintf(buf, "превратили %ld предметов", u.uconduct.polypiles);
+        Sprintf(buf, "превратили %ld %s", u.uconduct.polypiles,
+                (ru_num_form(u.uconduct.polypiles) == 1) ? "предмета"
+                                                        : "предметов");
         you_have_X(buf);
     }
 
     if (!u.uconduct.polyselfs) {
         you_have_never("меняли форму");
     } else if (wizard) {
-        Sprintf(buf, "меняли форму %ld раз", u.uconduct.polyselfs);
+        Sprintf(buf, "меняли форму %ld %s", u.uconduct.polyselfs,
+                (ru_num_form(u.uconduct.polyselfs) == 1) ? "раза"
+                                                        : "раз");
         you_have_X(buf);
     }
 
@@ -2987,7 +3037,10 @@ list_vanquished(char defquery, boolean ask)
                         Strcpy(buf, mons[i].pmnames[NEUTRAL]);
                     else
                         Sprintf(buf, "%3d %s", nkilled,
-                                makeplural(mons[i].pmnames[NEUTRAL]));
+                                mon_gen_nom(mons[i].pmnames[NEUTRAL],
+                                            (ru_num_form((long) nkilled) == 1)
+                                                ? BP_GEN
+                                                : (BP_GEN | BP_PLURAL)));
                 }
                 /* number of leading spaces to match 3 digit prefix */
                 pfx = !strncmpi(buf, "the ", 4) ? 0
@@ -3171,7 +3224,9 @@ list_genocided(char defquery, boolean ask)
                            upstart(buf));
                     prev_mlet = mlet;
                 }
-                Sprintf(buf, " %s", makeplural(mons[mndx].pmnames[NEUTRAL]));
+                Sprintf(buf, " %s",
+                        mon_gen_nom(mons[mndx].pmnames[NEUTRAL],
+                                    BP_NOM | BP_PLURAL));
                 /*
                  * "Extinct" is unfortunate terminology.  A species
                  * is marked extinct when its birth limit is reached,
@@ -3189,11 +3244,15 @@ list_genocided(char defquery, boolean ask)
             if (!dumping)
                 putstr(klwin, 0, "");
             if (ngenocided > 0) {
-                Sprintf(buf, "Истреблено видов: %d.", ngenocided);
+                Sprintf(buf, "Истреблено %d %s.", ngenocided,
+                        (ru_num_form(ngenocided) == 1) ? "вида"
+                                                       : "видов");
                 putstr(klwin, 0, buf);
             }
             if (nextinct > 0) {
-                Sprintf(buf, "Вымерло видов: %d.", nextinct);
+                Sprintf(buf, "Вымерло %d %s.", nextinct,
+                        (ru_num_form(nextinct) == 1) ? "вида"
+                                                     : "видов");
                 putstr(klwin, 0, buf);
             }
 
@@ -3205,7 +3264,8 @@ list_genocided(char defquery, boolean ask)
     } else if (!program_state.gameover) {
         /* #genocided rather than final disclosure, so pline() is ok and
            extinction has been ignored */
-        pline("Ни один вид не истреблён%s.", genoing ? " пока" : "");
+        pline("%s", genoing ? "Пока ни один вид не истреблён."
+                            : "Ни один вид не истреблён.");
 #ifdef DUMPLOG
     } else if (dumping) { /* 'gameover' is True if we make it here */
         putstr(0, 0, "Виды не истреблялись и не вымирали.");
@@ -3545,18 +3605,29 @@ ustatusline(void)
     if (Invis)
         Strcat(info, ", невидим");
     if (u.ustuck) {
-        if (u.uswallow)
+        char stuckname[BUFSZ];
+        int stuckcse;
+
+        Strcpy(stuckname, a_monnam(u.ustuck));
+        if (!strcmp(stuckname, "оно") || !strcmp(stuckname, "кто-то")
+            || !strcmp(stuckname, "что-то"))
+            Strcpy(stuckname, "невидимое существо");
+        if (u.uswallow) {
             Strcat(info, digests(u.ustuck->data) ? ", переваривается "
                                                  : ", поглощён ");
-        else if (!sticks(gy.youmonst.data))
+            stuckcse = BP_INS;
+        } else if (!sticks(gy.youmonst.data)) {
             Strcat(info, ", удерживается ");
-        else
+            stuckcse = BP_INS;
+        } else {
             Strcat(info, ", держит ");
+            stuckcse = BP_ACC;
+        }
         /* FIXME? a_monnam() uses x_monnam() which has a special case that
            forces "the" instead of "a" when formatting u.ustuck while hero
            is swallowed; we don't really want that here but it isn't worth
            fiddling with just for self-probing while engulfed */
-        Strcat(info, a_monnam(u.ustuck));
+        Strcat(info, monnam_case(stuckname, u.ustuck, stuckcse));
     }
     if (!u.uswallow
         && (reg = visible_region_at(u.ux, u.uy)) != 0

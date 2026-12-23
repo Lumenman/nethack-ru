@@ -543,8 +543,7 @@ really_kick_object(coordxy x, coordxy y)
     if (!uarmf && gk.kickedobj->otyp == CORPSE
         && touch_petrifies(&mons[gk.kickedobj->corpsenm])
         && !Stone_resistance) {
-        You("пинаете %s голыми %s.",
-            corpse_xname(gk.kickedobj, (const char *) 0, CXN_PFX_THE),
+        You("пинаете %s голыми %s.", ru_name_case(corpse_xname(gk.kickedobj, (const char *) 0, CXN_NORMAL), BP_ACC),
             body_part_case(FOOT, BP_INS | BP_PLURAL));
         if (poly_when_stoned(gy.youmonst.data) && polymon(PM_STONE_GOLEM)) {
             ; /* hero has been transformed but kick continues */
@@ -715,7 +714,7 @@ really_kick_object(coordxy x, coordxy y)
 
     if (slide && !Blind)
         pline("Ух ты!  %s %s по %s.", Doname2(gk.kickedobj),
-              otense(gk.kickedobj, "скользит"), surface(x, y));
+              otense(gk.kickedobj, "скользит"), surface_case(x, y, BP_DAT));
 
 #if 0   /* now that 'costly' above includes no_charge items, this would
          * clear their no_charge state (while declining to add to bill)
@@ -1263,7 +1262,7 @@ dokick(void)
     boolean no_kick = FALSE;
 
     if (nolimbs(gy.youmonst.data) || slithy(gy.youmonst.data)) {
-        You("у вас нет ног, чтобы пинаться.");
+        pline("У вас нет ног, чтобы пинаться.");
         no_kick = TRUE;
     } else if (verysmall(gy.youmonst.data)) {
         You("слишком малы, чтобы пинаться.");
@@ -1279,7 +1278,7 @@ dokick(void)
             return ECMD_OK;
         }
     } else if (Wounded_legs) {
-        legs_in_no_shape("пинка", FALSE);
+        legs_in_no_shape("пнуть", FALSE);
         no_kick = TRUE;
     } else if (near_capacity() > SLT_ENCUMBER) {
         Your("груз слишком тяжёл, чтобы удержать равновесие для пинка.");
@@ -1366,7 +1365,7 @@ dokick(void)
         if (isok(xx, yy) && !IS_OBSTRUCTED(levl[xx][yy].typ)
             && !IS_DOOR(levl[xx][yy].typ)
             && (!Is_airlevel(&u.uz) || !OBJ_AT(xx, yy))) {
-            You("не обо что упереться.");
+            pline("Вам не во что упереться.");
             return ECMD_OK;
         }
     }
@@ -1446,7 +1445,7 @@ dokick(void)
     if ((is_pool(x, y) || gm.maploc->typ == LAVAWALL) ^ !!u.uinwater) {
         /* objects normally can't be removed from water by kicking */
         You("разбрызгиваете %s вокруг.",
-            hliquid(is_pool(x, y) ? "water" : "lava"));
+            hliquid(is_pool(x, y) ? "воду" : "лаву"));
         /* pretend the kick is fast enough for lava not to burn */
         return ECMD_TIME;
     }

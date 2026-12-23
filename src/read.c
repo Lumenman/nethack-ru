@@ -384,9 +384,7 @@ doread(void)
         /* can't read shirt worn under suit (under cloak is ok though) */
         if ((otyp == T_SHIRT || otyp == HAWAIIAN_SHIRT) && uarm
             && scroll == uarmu) {
-            pline("%s рубашка скрыта %s%s.",
-                  scroll->unpaid ? "Та" : "Ваша", shk_your(buf, uarm),
-                  suit_simple_name(uarm));
+            pline("Рубашку скрывает %s.", yname(uarm));
             return ECMD_OK;
         }
         if (otyp == HAWAIIAN_SHIRT) {
@@ -489,7 +487,8 @@ doread(void)
 
         return ECMD_TIME;
     } else if (otyp == CAN_OF_GREASE) {
-        pline("На этом %s нет этикетки.", singular(scroll, xname));
+        pline("На %s нет этикетки.",
+              ru_name_case(singular(scroll, xname), BP_PREP));
         return ECMD_OK;
     } else if (otyp == MAGIC_MARKER) {
         static const int red_mons[] = {
@@ -556,7 +555,7 @@ doread(void)
         return ECMD_TIME;
     } else if (scroll->oclass != SCROLL_CLASS
                && scroll->oclass != SPBOOK_CLASS) {
-        pline(silly_thing_to, "read");
+        pline(silly_thing_to, "читать");
         return ECMD_OK;
     } else if (Blind && otyp != SPE_BOOK_OF_THE_DEAD) {
         const char *what = 0;
@@ -1870,7 +1869,7 @@ seffect_fire(struct obj **sobjp)
         (void) learnscrolltyp(SCR_FIRE);
     if (confused) {
         if (Underwater) {
-            pline("Немного %s вокруг вас испаряется.", hliquid("water"));
+            pline("Немного %s вокруг вас испаряется.", hliquid("воды"));
         }
         else if (Fire_resistance) {
             shieldeff(u.ux, u.uy);
@@ -2361,7 +2360,7 @@ drop_boulder_on_monster(coordxy x, coordxy y, boolean confused, boolean byu)
         long mdmg;
 
         if (cansee(mtmp->mx, mtmp->my)) {
-            pline("В %s попадает %s!", Monnam(mtmp), doname(otmp2));
+            pline("В %s попадает %s!", mon_nam_case(mtmp, BP_ACC), doname(otmp2));
             if (mtmp->minvis && !canspotmon(mtmp))
                 map_invisible(mtmp->mx, mtmp->my);
         } else if (engulfing_u(mtmp))
@@ -2717,7 +2716,10 @@ do_class_genocide(void)
                     mongone(mtmp);
                     gonecnt++;
                 }
-                pline("Уничтожено %d монстров.", gonecnt);
+                pline("Уничтожено %d %s.", gonecnt,
+                      (ru_num_form(gonecnt) == 0) ? "монстр"
+                        : (ru_num_form(gonecnt) == 1) ? "монстра"
+                          : "монстров");
                 return;
             } else
                 pline("Этот %s не обозначает никакого монстра.",
@@ -2729,7 +2731,8 @@ do_class_genocide(void)
             if (mons[i].mlet == class) {
                 char nam[BUFSZ];
 
-                Strcpy(nam, makeplural(mons[i].pmnames[NEUTRAL]));
+                Strcpy(nam, mon_gen_nom(mons[i].pmnames[NEUTRAL],
+                                        BP_NOM | BP_PLURAL));
                 /* Although "genus" is Latin for race, the hero benefits
                  * from both race and role; thus genocide affects either.
                  */
@@ -2806,8 +2809,7 @@ do_class_genocide(void)
                         if (i == PM_HIGH_CLERIC)
                             uniq = FALSE;
 
-                        You("не имеете права истреблять %s%s.",
-                            (uniq && !named) ? "the " : "",
+                        You("не имеете права истреблять %s.",
                             (uniq || named) ? mons[i].pmnames[NEUTRAL] : nam);
                     }
                 }
@@ -2960,9 +2962,11 @@ do_genocide(
         if (!num_genocides())
             livelog_printf(LL_CONDUCT | LL_GENOCIDE,
                            "совершил %s первый геноцид (%s)",
-                           uhis(), makeplural(realbuf));
+                           uhis(),
+                           mon_gen_nom(realbuf, BP_NOM | BP_PLURAL));
         else
-            livelog_printf(LL_GENOCIDE, "уничтожил %s", makeplural(realbuf));
+            livelog_printf(LL_GENOCIDE, "уничтожил %s",
+                           mon_gen_nom(realbuf, BP_NOM | BP_PLURAL));
 
         /* setting no-corpse affects wishing and random tin generation */
         svm.mvitals[mndx].mvflags |= (G_GENOD | G_NOCORPSE);
@@ -3012,8 +3016,9 @@ do_genocide(
             /* accumulated 'cnt' doesn't take groups into account;
                assume bringing in new mon(s) didn't remove any old ones */
             cnt = monster_census(FALSE) - census;
-            pline("Отправлено %s%s.", (cnt > 1) ? "some " : "",
-                  (cnt > 1) ? makeplural(buf) : an(buf));
+            pline("Отправлено: %s.",
+                  (cnt > 1) ? mon_gen_nom(buf, BP_NOM | BP_PLURAL)
+                            : mon_gen_nom(buf, BP_NOM));
         } else
             pline1(nothing_happens);
     }

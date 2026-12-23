@@ -227,7 +227,7 @@ losexp(
         u.ulevel -= 1;
         /* remove intrinsic abilities */
         adjabil(u.ulevel + 1, u.ulevel);
-        livelog_printf(LL_MINORAC, "потерял %d уровень опыта", u.ulevel + 1);
+        livelog_printf(LL_MINORAC, "потерял %d-й уровень опыта", u.ulevel + 1);
         SoundAchievement(0, sa2_xpleveldown, 0);
     } else { /* u.ulevel==1 */
         if (drainer) {

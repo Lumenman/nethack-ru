@@ -331,14 +331,10 @@ mattackm(
         newsym(mdef->mx, mdef->my);
         if (canseemon(mdef) && !sensemon(mdef)) {
             if (Unaware) {
-                boolean justone = (mdef->data->geno & G_UNIQ) != 0L;
                 const char *montype;
 
-                montype = noname_monnam(mdef, justone ? ARTICLE_THE
-                                                      : ARTICLE_NONE);
-                if (!justone)
-                    montype = makeplural(montype);
-                You("сон о %s.", montype);
+                montype = noname_monnam(mdef, ARTICLE_NONE);
+                pline("Вам снится %s.", montype);
             } else {
                 if (iflags.last_msg == PLNMSG_HIDE_UNDER
                     && mdef->m_id == gl.last_hider)
@@ -612,19 +608,17 @@ failed_grab(
             || magr == &gy.youmonst || mdef == &gy.youmonst) {
             char magrnam[BUFSZ], mdefnam[BUFSZ];
             boolean tailmiss = gn.notonhead;
-            const char *verb = (mattk->adtyp == AD_DGST) ? "глотает"
-                               : (mattk->adtyp == AD_STCK) ? "прилипает"
-                                 : "хватает";
+            const char *verb = (mattk->adtyp == AD_DGST) ? "проглотить"
+                               : (mattk->adtyp == AD_STCK) ? "прилипнуть"
+                                 : "схватить";
 
-            /* beware of "Foo's grab passes through Bar's ghost";
-               mon_nam(x_monnam) calls s_suffix() for named ghosts and
-               s_suffix() uses a single static buffer; make copies of both
-               names to overcome that [note: comment predates 'tailmiss'] */
-            Strcpy(magrnam, (magr == &gy.youmonst) ? "Ваш"
-                                                   : s_suffix(Monnam(magr)));
+            if (magr == &gy.youmonst)
+                Sprintf(magrnam, "Ваша попытка %s", verb);
+            else
+                Sprintf(magrnam, "Попытка %s %s", mon_nam_case(magr, BP_GEN), verb);
             if (!tailmiss) {
-                Strcpy(mdefnam, (mdef == &gy.youmonst) ? "вы"
-                                                       : mon_nam(mdef));
+                Strcpy(mdefnam, (mdef == &gy.youmonst) ? "вас"
+                                                       : mon_nam_case(mdef, BP_ACC));
             } else {
                 /* hero poly'd into long worm can't grow tail
                    so no 'youmonst' handling is needed here */
@@ -632,9 +626,8 @@ failed_grab(
             }
             /* unsolid grab misses are actually somewhat iffy--how come
                ordinary attacks don't also pass right through? */
-            pline("%.99s %s попытка %s %.99s!", magrnam, verb,
-                  !tailmiss ? "проходит насквозь" : "не может удержать",
-                  mdefnam);
+            pline("%s %s %s!", magrnam, mdefnam,
+                  !tailmiss ? "проходит насквозь" : "проваливается");
         }
         return TRUE;
     }
@@ -1323,10 +1316,9 @@ passivemm(
     switch (mddat->mattk[i].adtyp) {
     case AD_ACID:
         if (mhitb && !rn2(2)) {
-            Strcpy(buf, Monnam(magr));
             if (canseemon(magr))
-                pline("%s забрызган %s %s!", buf,
-                      mon_gen(mdef, BP_GEN), hliquid("кислота"));
+                pline("Кислота %s обрызгала %s!", mon_nam_case(mdef, BP_GEN),
+                      mon_nam_case(magr, BP_ACC));
             if (resists_acid(magr)) {
                 if (canseemon(magr))
                     pline("%s не затронут.", Monnam(magr));
@@ -1362,23 +1354,23 @@ passivemm(
                     tmp = 127;
                 if (magr->mcansee && haseyes(madat) && mdef->mcansee
                     && (perceives(madat) || !mdef->minvis)) {
-                    /* construct format string; guard against '%' in Monnam */
-                    Strcpy(buf, mon_gen(mdef, BP_GEN));
+                    /* construct format string; guard against '%' in name */
+                    Strcpy(buf, "Взгляд ");
+                    Strcat(buf, mon_nam_case(mdef, BP_GEN));
                     (void) strNsubst(buf, "%", "%%", 0);
-                    Strcat(buf, " взгляд отражается %s %s.");
+                    Strcat(buf, " отражается от %s %s.");
                     if (mon_reflects(magr,
                                      canseemon(magr) ? buf : (char *) 0,
-                                     BP_INS))
+                                     BP_GEN))
                         return (mdead | mhit);
-                    Strcpy(buf, Monnam(magr));
                     if (canseemon(magr))
-                        pline("%s заморожен взглядом %s!", buf,
-                              mon_gen(mdef, BP_GEN));
+                        pline("Взгляд %s парализует %s!",
+                              mon_nam_case(mdef, BP_GEN),
+                              mon_nam_case(magr, BP_ACC));
                     paralyze_monst(magr, tmp);
                     return (mdead | mhit);
                 }
             } else { /* gelatinous cube */
-                Strcpy(buf, Monnam(magr));
                 if (canseemon(magr))
                     pline("%s заморожен %s.", buf, mon_nam_case(mdef, BP_INS));
                 paralyze_monst(magr, tmp);
@@ -1405,7 +1397,7 @@ passivemm(
                 magr->mstun = 1;
                 if (canseemon(magr))
                     pline_mon(magr, "%s %s...", Monnam(magr),
-                          makeplural(stagger(magr->data, "пошатывается")));
+                          stagger(magr->data, "пошатывается"));
             }
             tmp = 0;
             break;

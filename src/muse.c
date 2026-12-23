@@ -842,7 +842,7 @@ use_defensive(struct monst *mtmp)
             if (vismon)
                 pline_mon(mtmp, "%s выглядит устойчивее.", Monnam(mtmp));
         } else {
-            impossible("No need for unicorn horn?");
+            impossible("Не нужен рог единорога?");
         }
         return 2;
     case MUSE_BUGLE:
@@ -953,7 +953,7 @@ use_defensive(struct monst *mtmp)
             if (vis) {
                 seetrap(t);
                 pline_mon(mtmp, "%s выкопал яму в %s.", Monnam(mtmp),
-                      surface(mtmp->mx, mtmp->my));
+                      surface_ru(mtmp->mx, mtmp->my));
             }
             fill_pit(mtmp->mx, mtmp->my);
             recalc_block_point(mtmp->mx, mtmp->my);
@@ -966,13 +966,13 @@ use_defensive(struct monst *mtmp)
         seetrap(t);
         if (vis) {
             pline_mon(mtmp, "%s проделал дыру в %s.", Monnam(mtmp),
-                  surface(mtmp->mx, mtmp->my));
+                  surface_ru(mtmp->mx, mtmp->my));
             pline_mon(mtmp, "%s %s вниз...", Monnam(mtmp),
                   is_flyer(mtmp->data) ? "ныряет" : "падает");
         } else if (!Deaf) {
             Soundeffect(se_crash_through_floor, 100);
             You_hear("%s проламывается сквозь %s.", something,
-                     surface(mtmp->mx, mtmp->my));
+                     surface_case(mtmp->mx, mtmp->my, BP_ACC));
         }
         fill_pit(mtmp->mx, mtmp->my);
         /* we made sure that there is a level for mtmp to go to */
@@ -1085,7 +1085,7 @@ use_defensive(struct monst *mtmp)
             if (vismon)
                 pline("Когда %s поднимается по лестнице, таинственная сила"
                       " на мгновение окружает %s...",
-                      mon_nam(mtmp), mhim(mtmp));
+                      mon_nam_case(mtmp, BP_ACC), mhim(mtmp));
             /* simpler than for the player; this will usually be
                the Wizard and he'll immediately go right to the
                upstairs, so there's not much point in having any
@@ -2423,7 +2423,7 @@ use_misc(struct monst *mtmp)
                 if (vismon) {
                     pline_mon(mtmp, "%s поднимается вверх сквозь %s!",
                               Monnam(mtmp),
-                              ceiling(mtmp->mx, mtmp->my));
+                              ceiling_case(mtmp->mx, mtmp->my, BP_ACC));
                     trycall(otmp);
                 }
                 m_useup(mtmp, otmp);
@@ -2458,7 +2458,7 @@ use_misc(struct monst *mtmp)
         } else
             mquaffmsg(mtmp, otmp);
         /* format monster's name before altering its visibility */
-        Strcpy(nambuf, mon_nam(mtmp));
+        Strcpy(nambuf, mon_nam_case(mtmp, BP_ACC));
         mon_set_minvis(mtmp, !otmp->cursed ? FALSE : TRUE);
         if (vismon && mtmp->minvis) { /* was seen, now invisible */
             if (canspotmon(mtmp)) {
@@ -2571,7 +2571,7 @@ use_misc(struct monst *mtmp)
             if (!obj)
                 break; /* shouldn't happen after find_misc() */
 
-            Strcpy(the_weapon, the(xname(obj)));
+            Strcpy(the_weapon, ru_name_case(xname(obj), BP_ACC));
 
             if (vismon)
                 pline_mon(mtmp, "%s щёлкает плетью в сторону вашего %s!",
@@ -2580,14 +2580,16 @@ use_misc(struct monst *mtmp)
                                              ? BP_GEN | BP_PLURAL
                                              : BP_GEN));
             if (obj->otyp == HEAVY_IRON_BALL) {
-                pline("%s не удаётся обвиться вокруг %s.", The_whip, the_weapon);
+                pline("%s не удаётся обвиться вокруг %s.", The_whip,
+                      ru_name_case(xname(obj), BP_GEN));
                 return 1;
             }
-            urgent_pline("%s обвивается вокруг %s, который вы держите!", The_whip,
-                         the_weapon);
+            urgent_pline("%s обвивается вокруг %s!", The_whip,
+                         ru_name_case(xname(obj), BP_GEN));
             if (welded(obj)) {
-                pline("%s приварен к вашему %s%c",
+                pline("%s приварен к %s%s%c",
                       !is_plural(obj) ? "Он" : "Они",
+                      bimanual(obj) ? "вашим " : "вашей ",
                       body_part_case(HAND, bimanual(obj)
                                              ? BP_DAT | BP_PLURAL
                                              : BP_DAT),
@@ -2616,8 +2618,8 @@ use_misc(struct monst *mtmp)
                 place_object(obj, mtmp->mx, mtmp->my);
                 break;
             case 2: /* onto floor beneath you */
-                pline_mon(mtmp, "%s дёргает %s к %s!", Monnam(mtmp),
-                          the_weapon, surface(u.ux, u.uy));
+                pline_mon(mtmp, "%s дёргает %s на %s!", Monnam(mtmp),
+                          the_weapon, surface_case(u.ux, u.uy, BP_ACC));
                 dropy(obj);
                 break;
             case 3: /* into mon's inventory */

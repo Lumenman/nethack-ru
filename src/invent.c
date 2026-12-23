@@ -2039,8 +2039,8 @@ getobj(
              */
             if (cntgiven && cnt <= 0L) {
                 if (cnt < 0L)
-                    pline("LRS Было бы очень интересно узнать,"
-                              " Что у вас так много.");
+                    pline("Налоговая служба была бы очень рада узнать,"
+                          " что у вас так много.");
                 return (struct obj *) 0;
             }
         }
@@ -2082,7 +2082,7 @@ getobj(
                 return (struct obj *) 0;
             continue;
         } else if (cnt < 0L || otmp->quan < cnt) {
-            You("нет столько!  У вас только %ld.", otmp->quan);
+            pline("У вас нет столько!  У вас только %ld.", otmp->quan);
             if (gi.in_doagain)
                 return (struct obj *) 0;
             continue;
@@ -2125,20 +2125,21 @@ silly_thing(const char *word,
        and for corresponding armor commands ('W','T') on accessories */
     if (ocls == ARMOR_CLASS) {
         if (!strcmp(word, "put on"))
-            s1 = "W", s2 = "wear", s3 = "";
+            s1 = "W", s2 = "надеть", s3 = "";
         else if (!strcmp(word, "remove"))
-            s1 = "T", s2 = "take", s3 = " off";
+            s1 = "T", s2 = "снять", s3 = "";
     } else if ((ocls == RING_CLASS || otyp == MEAT_RING)
                || ocls == AMULET_CLASS
                || (otyp == BLINDFOLD || otyp == TOWEL || otyp == LENSES)) {
         if (!strcmp(word, "wear"))
-            s1 = "P", s2 = "put", s3 = " on";
+            s1 = "P", s2 = "надеть", s3 = "";
         else if (!strcmp(word, "take off"))
-            s1 = "R", s2 = "remove", s3 = "";
+            s1 = "R", s2 = "снять", s3 = "";
     }
     if (s1)
-        pline("Use the '%s' command to %s %s%s.", s1, s2,
-              !(is_plural(otmp) || pair_of(otmp)) ? "that" : "those", s3);
+        pline("Используйте команду '%s', чтобы %s %s%s.",
+              s1, s2,
+              !(is_plural(otmp) || pair_of(otmp)) ? "это" : "эти", s3);
     else
 #endif
     /* see comment about Amulet of Yendor in objtyp_is_callable(do_name.c);
@@ -2359,7 +2360,7 @@ ggetobj(const char *word, int (*fn)(OBJ_P), int mx,
         } else if (sym == 'm') {
             m_seen = TRUE;
         } else if (oc_of_sym == MAXOCLASSES) {
-            You("нет ни одного «%c».", sym);
+            pline("У вас нет ни одного «%c».", sym);
         } else {
             if (!strchr(olets, oc_of_sym)) {
                 add_valid_menu_class(oc_of_sym);
@@ -2610,7 +2611,7 @@ reroll_menu(void)
 
     add_menu(win, &nul_glyphinfo, &any, 0, 0, ATR_NONE, NO_COLOR, "",
              MENU_ITEMFLAGS_NONE);
-    Sprintf(buf, "St:%s Dx:%-1d Co:%-1d In:%-1d Wi:%-1d Ch:%-1d",
+    Sprintf(buf, "Сил:%s Лов:%-1d Тел:%-1d Инт:%-1d Муд:%-1d Хар:%-1d",
             get_strength_str(),
             ACURR(A_DEX), ACURR(A_CON), ACURR(A_INT), ACURR(A_WIS),
             ACURR(A_CHA));
@@ -3796,12 +3797,18 @@ dounpaid(
                        : "на полу или под ним";
 
         if (!count) {
-            You("не несёте неоплаченных предметов, но %s %s %d.",
-                where, floorverb, xtracount);
+            You("не несёте неоплаченных предметов, но %s %s %d %s.",
+                where, floorverb, xtracount,
+                (ru_num_form(xtracount) == 0) ? "предмет"
+                  : (ru_num_form(xtracount) == 1) ? "предмета"
+                    : "предметов");
         } else {
             putstr(win, 0, "");
-            Sprintf(buf, "(Ещё %d неоплаченных предметов %s.)",
-                    xtracount, where);
+            Sprintf(buf, "(Ещё %d %s %s.)", xtracount,
+                    (ru_num_form(xtracount) == 0) ? "предмет"
+                      : (ru_num_form(xtracount) == 1) ? "предмета"
+                        : "предметов",
+                    where);
             putstr(win, 0, buf);
         }
     }
@@ -4240,7 +4247,8 @@ look_here(
             else if (cant_reach)
                 You("ощупываете, что лежит под вами.");
             else
-                You("ощупываете %s.", surf);
+                You("ощупываете %s.",
+                    surface_case(u.ux, u.uy, BP_ACC));
 
             if (dfeature && !drift && !strcmp(dfeature, surf))
                 skip_dfeature = TRUE; /* terrain feature already identified */
@@ -4290,18 +4298,17 @@ look_here(
             pline1(fbuf);
         read_engr_at(u.ux, u.uy); /* Eric Backus */
         if (obj_cnt == 1 && otmp->quan == 1L)
-            There("здесь есть %s предмет.", picked_some ? "ещё один" : "один");
+            pline("Здесь %s предмет.",
+                  picked_some ? "ещё один" : "один");
+        else if (obj_cnt == 2)
+            pline("Здесь %sдва предмета.", picked_some ? "ещё " : "");
         else
-            There("здесь %s%s предметов.",
-                  (obj_cnt == 2) ? "два"
-                  : (obj_cnt < 5) ? "несколько"
-                    : (obj_cnt < 10) ? "несколько"
-                      : "много",
-                  picked_some ? " ещё" : "");
+            pline("Здесь %s%s предметов.", picked_some ? "ещё " : "",
+                  (obj_cnt < 10) ? "несколько" : "много");
         for (; otmp; otmp = otmp->nexthere)
             if (otmp->otyp == CORPSE && will_feel_cockatrice(otmp, FALSE)) {
                 pline("%s %s%s.",
-                      (obj_cnt > 1) ? "Включая"
+                      (obj_cnt > 1) ? "В том числе"
                       : (otmp->quan > 1L) ? "Они"
                         : "Это",
                       corpse_xname(otmp, (const char *) 0, CXN_ARTICLE),
@@ -4576,7 +4583,7 @@ doprgold(void)
         if (total)
             You("несёте всего %ld %s.", total, currency(total));
         else
-            You("нет денег.");
+            pline("У вас нет денег.");
     }
     shopper_financial_report();
 
@@ -4714,7 +4721,7 @@ doprring(void)
         (void) dispinv_with_action(lets, use_inuse_mode,
                                    /* note; alternate label will be ignored
                                       if 'use_inuse_mode' is False */
-                                   (ct == 1) ? "Ring" : "Кольца");
+                                   (ct == 1) ? "Кольцо" : "Кольца");
     }
     return ECMD_OK;
 }
@@ -5223,9 +5230,9 @@ doorganize_core(struct obj *obj)
 
     collect = (let == obj->invlet);
     /* change the inventory and print the resulting item */
-    adj_type = collect ? "Collecting:"
-               : !splitting ? "Moving:"
-                 : "Splitting:";
+    adj_type = collect ? "Собираем:"
+               : !splitting ? "Перемещаем:"
+                 : "Разделяем:";
 
     /*
      * don't use freeinv/addinv to avoid double-touching artifacts,
@@ -5258,7 +5265,7 @@ doorganize_core(struct obj *obj)
             /* Merging: when from and to are compatible */
             if ((!otmpname || (objname && !strcmp(objname, otmpname)))
                 && merged(&otmp, &obj)) {
-                adj_type = "Merging:";
+                adj_type = "Объединяем:";
                 obj = otmp;
                 otmp = otmp->nobj;
                 extract_nobj(obj, &gi.invent);
@@ -5268,7 +5275,7 @@ doorganize_core(struct obj *obj)
                Found 'otmp' in destination slot; merge if compatible,
                otherwise bump whatever is there to an open slot. */
             if (!splitting) {
-                adj_type = "Swapping:";
+                adj_type = "Меняем:";
                 otmp->invlet = obj->invlet;
             } else {
                 /* strip 'from' name if it has one */
@@ -5323,7 +5330,7 @@ doorganize_core(struct obj *obj)
     /* messages deferred until inventory has been fully reestablished */
     prinv(adj_type, obj, 0L);
     if (bumped)
-        prinv("Moving:", bumped, 0L);
+        prinv("Перемещаем:", bumped, 0L);
     if (splitting)
         clear_splitobjs(); /* reset splitobj context */
     update_inventory();
@@ -5399,7 +5406,7 @@ display_minventory(
         pickings = (dflags & MINV_PICKMASK);
 
     Sprintf(tmp, "%s у %s:", do_all ? "Имущество" : "Снаряжение",
-            noit_Monnam(mon));
+            mon_nam_case(mon, BP_GEN));
 
     if (do_all ? have_any : (mon->misc_worn_check || MON_WEP(mon))) {
         /* Fool the 'weapon in hand' routine into

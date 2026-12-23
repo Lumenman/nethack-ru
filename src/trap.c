@@ -113,6 +113,70 @@ static const char *const blindgas[6] = { "гнилостного", "удушливого",
                                          "едкого",   "леденящего",
                                          "резкого",  "кусачего" };
 
+/* Russian material adjective for a helm or hat, with gender matching
+   helm_simple_name(); the result includes a trailing space, or is empty
+   when the material has no adjective */
+static const char *
+helm_material_ru(struct obj *item)
+{
+    boolean hat = !hard_helmet(item);
+
+    switch (objects[item->otyp].oc_material) {
+    case WAX:
+        return hat ? "восковая " : "восковой ";
+    case VEGGY:
+        return hat ? "растительная "
+                   : "растительный ";
+    case FLESH:
+        return hat ? "мясная " : "мясной ";
+    case PAPER:
+        return hat ? "бумажная " : "бумажный ";
+    case CLOTH:
+        return hat ? "тканевая " : "тканевый ";
+    case LEATHER:
+        return hat ? "кожаная " : "кожаный ";
+    case WOOD:
+        return hat ? "деревянная "
+                   : "деревянный ";
+    case BONE:
+        return hat ? "костяная " : "костяной ";
+    case DRAGON_HIDE:
+        return hat ? "драконья " : "драконий ";
+    case IRON:
+        return hat ? "железная " : "железный ";
+    case METAL:
+        return hat ? "металлическая "
+                   : "металлический ";
+    case COPPER:
+        return hat ? "медная " : "медный ";
+    case SILVER:
+        return hat ? "серебряная "
+                   : "серебряный ";
+    case GOLD:
+        return hat ? "золотая " : "золотой ";
+    case PLATINUM:
+        return hat ? "платиновая "
+                   : "платиновый ";
+    case MITHRIL:
+        return hat ? "мифриловая "
+                   : "мифриловый ";
+    case PLASTIC:
+        return hat ? "пластиковая "
+                   : "пластиковый ";
+    case GLASS:
+        return hat ? "стеклянная "
+                   : "стеклянный ";
+    case GEMSTONE:
+        return hat ? "самоцветная "
+                   : "самоцветный ";
+    case MINERAL:
+        return hat ? "каменная " : "каменный ";
+    default:
+        break;
+    }
+    return "";
+}
+
 /* called when you're hit by fire (dofiretrap,buzz,zapyourself,explode);
    returns TRUE if hit on torso */
 boolean
@@ -120,7 +184,7 @@ burnarmor(struct monst *victim)
 {
     struct obj *item;
     char buf[BUFSZ];
-    int mat_idx, oldspe;
+    int oldspe;
     boolean hitting_u;
 
     if (!victim)
@@ -144,11 +208,9 @@ burnarmor(struct monst *victim)
         switch (rn2(5)) {
         case 0:
             item = hitting_u ? uarmh : which_armor(victim, W_ARMH);
-            if (item) {
-                mat_idx = objects[item->otyp].oc_material;
-                Sprintf(buf, "%s %s", materialnm[mat_idx],
+            if (item)
+                Sprintf(buf, "%s%s", helm_material_ru(item),
                         helm_simple_name(item));
-            }
             if (!burn_dmg(item, item ? buf : "шлем"))
                 continue;
             break;
@@ -289,7 +351,7 @@ erode_obj(
         cost_type = COST_CRACK;
         break;
     default:
-        impossible("Invalid erosion type in erode_obj");
+        impossible("Неверный тип эрозии в erode_obj");
         return ER_NOTHING;
     }
     erosion = is_primary ? otmp->oeroded : otmp->oeroded2;
@@ -430,7 +492,7 @@ grease_protect(
         else if (vismon)
             pline("%s защищено слоем жира!", ostr);
     } else if (victim == &gy.youmonst || vismon) {
-        pline("%s защищено слоем жира!", Yobjnam2(otmp, ""));
+        pline("%s защищено слоем жира!", Yname2(otmp));
     }
     if (!rn2(2)) {
         otmp->greased = 0;
@@ -747,7 +809,7 @@ fall_through(
     }
     if (!td)
         Sprintf(msgbuf, "Отверстие в %s над вами закрывается.",
-                ceiling(u.ux, u.uy));
+                ceiling_case(u.ux, u.uy, BP_PREP));
 
     schedule_goto(&dtmp, !Flying ? UTOTYPE_FALLING : UTOTYPE_NONE, (char *) 0,
                   !td ? msgbuf : (char *) 0);
@@ -1389,7 +1451,7 @@ trapeffect_rocktrap(
     if (mtmp == &gy.youmonst) {
         if (trap->once && trap->tseen && !rn2(15)) {
             pline("В %s открывается люк, но ничего не выпадает!",
-                  the(ceiling(u.ux, u.uy)));
+                  the(ceiling_case(u.ux, u.uy, BP_PREP)));
             deltrap(trap);
             newsym(u.ux, u.uy);
         } else {
@@ -1401,7 +1463,7 @@ trapeffect_rocktrap(
             place_object(otmp, u.ux, u.uy);
 
             pline("В %s открывается люк, и %s падает на вашу %s!",
-                  the(ceiling(u.ux, u.uy)), an(xname(otmp)),
+                  the(ceiling_case(u.ux, u.uy, BP_PREP)), an(xname(otmp)),
                   body_part_case(HEAD, BP_ACC));
             if (uarmh) {
                 /* normally passes_rocks() would protect against a falling
@@ -1411,7 +1473,7 @@ trapeffect_rocktrap(
                           an(helm_simple_name(uarmh))); /* helm or hat */
                     dmg = 2;
                 } else if (hard_helmet(uarmh)) {
-                    pline("К счастью, на вас твердый шлем.");
+                    pline("К счастью, на вас твёрдый шлем.");
                     dmg = 2;
                 } else if (flags.verbose) {
                     pline("%s не защищает вас.", Yname2(uarmh));
@@ -1913,7 +1975,7 @@ trapeffect_pit(
         feeltrap(trap);
         if (!Sokoban && is_clinger(gy.youmonst.data) && !plunged) {
             if (already_known) {
-                You_see("%s%s под вами.", a_your[trap->madeby_u] ? "вашу " : "",
+                You_see("%s%s под вами.", trap->madeby_u ? "вашу " : "",
                         ttype == SPIKED_PIT ? "шипованную яму" : "яму");
             } else {
                 pline("%s%s открывается под вами!",
@@ -1934,8 +1996,10 @@ trapeffect_pit(
                                      SUPPRESS_SADDLE, FALSE));
                 else
                     Sprintf(verbbuf, "тянете %s за собой",
-                            x_monnam(u.usteed, steed_article, "бедную",
-                                     SUPPRESS_SADDLE, FALSE));
+                            monnam_case(x_monnam(u.usteed, steed_article,
+                                                 "бедный",
+                                                 SUPPRESS_SADDLE, FALSE),
+                                        u.usteed, BP_ACC));
             } else if (iflags.menu_requested && already_known) {
                 You("осторожно %s в яму.",
                     u_locomotion("lower yourself"));
@@ -2260,7 +2324,8 @@ trapeffect_web(
             else {
                 tim = 0;
                 if (webmsgok)
-                    You("разрываете %s паутину!", a_your[trap->madeby_u] ? "вашу " : "");
+                    You("разрываете %sпаутину!",
+                        trap->madeby_u ? "вашу " : "");
                 deltrap(trap);
                 newsym(u.ux, u.uy); /* get rid of trap symbol */
             }
@@ -2535,8 +2600,9 @@ trapeffect_poly_trap(
             Strcpy(verbbuf, "задеваете"); /* follows "You sit down." */
         else if (u.usteed)
             Sprintf(verbbuf, "тянете %s на",
-                    x_monnam(u.usteed, steed_article, (char *) 0,
-                             SUPPRESS_SADDLE, FALSE));
+                    monnam_case(x_monnam(u.usteed, steed_article,
+                                         (char *) 0, SUPPRESS_SADDLE,
+                                         FALSE), u.usteed, BP_ACC));
         else
             Sprintf(verbbuf, "%s на", u_locomotion("step"));
         You("%s ловушку превращения!", verbbuf);
@@ -2635,7 +2701,7 @@ trapeffect_landmine(
             if (recursive_mine)
                 return Trap_Effect_Finished;
             feeltrap(trap);
-            pline("КААБЛАММ!!!  Вы подорвались на противопехотной мине!", a_your[trap->madeby_u]);
+            pline("КААБЛАММ!!!  Вы подорвались на противопехотной мине!");
             if (u.usteed)
                 steed_mid = u.usteed->m_id;
             recursive_mine = TRUE;
@@ -2690,7 +2756,7 @@ trapeffect_landmine(
             pline_mon(mtmp,
                   "%s%s подрывается на %s мине!",
                   !Deaf ? "КААБЛАММ!!!  " : "", Monnam(mtmp),
-                  a_your[trap->madeby_u] ? "вашей" : "противопехотной");
+                  trap->madeby_u ? "вашей" : "противопехотной");
         }
         if (!in_sight && !Deaf)
             pline("Каабламм!  %s взрыв вдали!",
@@ -2802,18 +2868,15 @@ trapeffect_vibrating_square(
         if (see_it && !Blind) {
             seetrap(trap); /* before messages */
             if (in_sight) {
-                char buf[BUFSZ], *p, *monnm = mon_nam(mtmp);
+                char buf[BUFSZ];
 
                 if (nolimbs(mtmp->data) || m_in_air(mtmp)) {
                     /* just "beneath <mon>" */
-                    Strcpy(buf, monnm);
+                    Strcpy(buf, mon_nam_case(mtmp, BP_GEN));
                 } else {
-                    Strcpy(buf, s_suffix(monnm));
-                    p = eos(strcat(buf, " "));
-                    Strcpy(p, mbodypart_case(mtmp, FOOT,
-                                             BP_NOM | BP_PLURAL));
-                    /* avoid "beneath 'rear paws'" or 'rear hooves' */
-                    (void) strsubst(p, "rear ", "");
+                    Sprintf(buf, "%s %s",
+                            mbodypart_case(mtmp, FOOT, BP_INS | BP_PLURAL),
+                            mon_nam_case(mtmp, BP_GEN));
                 }
                 You_see("странную вибрацию под %s.", buf);
             } else {
@@ -3050,8 +3113,8 @@ trapeffect_selector(
     case VIBRATING_SQUARE:
         return trapeffect_vibrating_square(mtmp, trap, trflags);
     default:
-        impossible("%s encountered a strange trap of type %d.",
-                   (mtmp == &gy.youmonst) ? "You" : "Some monster",
+        impossible("%s: странная ловушка типа %d.",
+                   (mtmp == &gy.youmonst) ? "Вы" : "Некий монстр",
                    trap->ttyp);
     }
     return Trap_Effect_Finished;
@@ -3083,9 +3146,8 @@ dotrap(struct trap *trap, unsigned trflags)
          * reason why the player cannot escape the trap with a dexterity
          * check, clinging to the ceiling, etc.
          */
-        pline("Воздушные потоки тянут вас вниз в яму.",
-              a_your[trap->madeby_u],
-              trapname(ttype, TRUE)); /* do force "pit" while hallucinating */
+        /* do force "pit" while hallucinating */
+        pline("Воздушные потоки тянут вас вниз в яму.");
         /* then proceed to normal trap effect */
     } else if (!forcetrap) {
         if (floor_trigger(ttype) && check_in_air(&gy.youmonst, trflags)) {
@@ -3832,7 +3894,8 @@ mintrap(struct monst *mtmp, unsigned mintrapflags)
                               m_easy_escape_pit(mtmp) ? "легко " : "");
                     else if (trap->ttyp == BEAR_TRAP || trap->ttyp == WEB)
                         pline("%s вырывается из %s.", Monnam(mtmp),
-                              trapname(trap->ttyp, FALSE));
+                              trap_case(trapname(trap->ttyp, FALSE),
+                                           BP_GEN));
                 }
                 mtmp->mtrapped = 0;
             }
@@ -3990,7 +4053,7 @@ mselftouch(
         if (cansee(mon->mx, mon->my)) {
             pline_mon(mon, "%s%s касается %s.", arg ? arg : "",
                   arg ? mon_nam(mon) : Monnam(mon),
-                  corpse_xname(mwep, (const char *) 0, CXN_PFX_THE));
+                  ru_name_case(corpse_xname(mwep, (const char *) 0, CXN_NORMAL), BP_GEN));
         }
         minstapetrify(mon, byplayer);
         /* if life-saved, might not be able to continue wielding */
@@ -4008,7 +4071,8 @@ float_up(void)
     if (u.utrap) {
         if (u.utraptype == TT_PIT) {
             reset_utrap(FALSE);
-            You("взлетаете вверх, из %s!", trapname(PIT, FALSE));
+            You("взлетаете вверх из %s!",
+                trap_case(trapname(PIT, FALSE), BP_GEN));
             gv.vision_full_recalc = 1; /* vision limits change */
             fill_pit(u.ux, u.uy);
         } else if (u.utraptype == TT_LAVA /* molten lava */
@@ -4030,7 +4094,7 @@ float_up(void)
                 IS_ROOM(levl[cc.x][cc.y].typ) ? "полу" : "земле");
         } else if (u.utraptype == WEB) {
             You("приподнимаетесь, но всё ещё увязли в %s.",
-                trapname(WEB, FALSE));
+                trap_case(trapname(WEB, FALSE), BP_PREP));
         } else { /* bear trap */
             You("всплываете немного, но ваша %s всё ещё застряла.",
                 body_part_case(LEG, BP_NOM));
@@ -4828,7 +4892,7 @@ water_damage(
     } else if (Is_container(obj)
                && (!Waterproof_container(obj) || (obj->cursed && !rn2(3)))) {
         if (in_invent) {
-            pline("Немного %s попадает в ваш %s!", "воды", ostr);
+            pline("Немного воды попадает внутрь: %s намокает!", ostr);
             gm.mentioned_water = !Hallucination;
         }
         water_damage_chain(obj->cobj, FALSE);
@@ -5530,7 +5594,8 @@ try_disarm(
         if ((gi.invent && (inv_weight() + weight_cap() > WT_TOOMUCH_DIAGONAL))
             || bigmonst(gy.youmonst.data)) {
             /* don't allow untrap if they can't get thru to it */
-            You("не можете дотянуться до %s!", trapname(ttype, FALSE));
+            You("не можете дотянуться до %s!",
+                trap_case(trapname(ttype, FALSE), BP_GEN));
             return 0;
         }
     }
@@ -5539,7 +5604,8 @@ try_disarm(
         if (u.usteed && P_SKILL(P_RIDING) < P_BASIC)
             rider_cant_reach();
         else
-            You("не можете дотянуться до %s!", trapname(ttype, FALSE));
+            You("не можете дотянуться до %s!",
+                trap_case(trapname(ttype, FALSE), BP_GEN));
         return 0;
     }
 
@@ -5583,10 +5649,12 @@ try_disarm(
                 move_into_trap(ttmp);
             }
         } else {
-            pline("%s %s трудно %s.",
-                  ttmp->madeby_u ? "Ваш" : under_u ? "Этот" : "Тот",
-                  trapname(ttype, FALSE),
-                  (ttype == WEB) ? "снять" : "обезвредить");
+            pline("Трудно %s %s %s.",
+                  (ttype == WEB) ? "снять" : "обезвредить",
+                  (ttype == BEAR_TRAP)
+                      ? (ttmp->madeby_u ? "ваш" : under_u ? "этот" : "тот")
+                      : ttmp->madeby_u ? "вашу" : under_u ? "эту" : "ту",
+                  trap_case(trapname(ttype, FALSE), BP_ACC));
         }
         return 1;
     }
@@ -5993,10 +6061,11 @@ untrap(
     } else { /* deal_with_floor_trap */
 
         if (ttmp) {
-            Strcpy(the_trap, the(trapdescr));
+            Strcpy(the_trap, trap_case(trapdescr, BP_ACC));
             if (boxcnt) {
                 if (is_pit(ttmp->ttyp)) {
-                    You_cant("многого сделать с %s%s.", the_trap,
+                    You_cant("многого сделать с %s%s.",
+                             trap_case(trapdescr, BP_INS),
                              u.utrap ? ", в которой вы застряли"
                                      : ", стоя на краю её");
                     trap_skipped = TRUE;
@@ -6023,7 +6092,7 @@ untrap(
             if (deal_with_floor_trap) {
                 if (u.utrap) {
                     You("не можете справиться с %s, пока вы сами в ловушке!",
-                            the_trap);
+                            trap_case(trapdescr, BP_INS));
                     return 1;
                 }
                 if ((mtmp = m_at(x, y)) != 0
@@ -7169,10 +7238,67 @@ maybe_finish_sokoban(void)
             /* log the completion event regardless of whether or not
                any normal in-game feedback has just been given */
             livelog_printf(LL_MINORAC | LL_DUMP,
-                           "прошёл %d уровень Сокобана",
+                           "прошёл %d-й уровень Сокобана",
                            sokonum);
         }
     }
+}
+
+/* RU: trapname() result in case cse; the head phrase is inflected and the
+   rest kept ("ловушку с дротиками").  Hallucinatory names that are not
+   in the table stay in the nominative. */
+const char *
+trap_case(const char *nm, int cse)
+{
+    /* longer entries first: a prefix match is enough */
+    static const char *const forms[][6] = {
+        { "ловушка-статуя", "ловушки-статуи", "ловушке-статуе",
+          "ловушку-статую", "ловушкой-статуей", "ловушке-статуе" },
+        { "дверь-ловушка", "двери-ловушки", "двери-ловушке",
+          "дверь-ловушку", "дверью-ловушкой", "двери-ловушке" },
+        { "сундук-ловушка", "сундука-ловушки", "сундуку-ловушке",
+          "сундук-ловушку", "сундуком-ловушкой", "сундуке-ловушке" },
+        { "огненная ловушка", "огненной ловушки", "огненной ловушке",
+          "огненную ловушку", "огненной ловушкой", "огненной ловушке" },
+        { "магическая ловушка", "магической ловушки", "магической ловушке",
+          "магическую ловушку", "магической ловушкой",
+          "магической ловушке" },
+        { "скрипучая половица", "скрипучей половицы", "скрипучей половице",
+          "скрипучую половицу", "скрипучей половицей",
+          "скрипучей половице" },
+        { "медвежий капкан", "медвежьего капкана", "медвежьему капкану",
+          "медвежий капкан", "медвежьим капканом", "медвежьем капкане" },
+        { "магический портал", "магического портала", "магическому порталу",
+          "магический портал", "магическим порталом",
+          "магическом портале" },
+        { "вибрирующий квадрат", "вибрирующего квадрата",
+          "вибрирующему квадрату", "вибрирующий квадрат",
+          "вибрирующим квадратом", "вибрирующем квадрате" },
+        { "ловушка", "ловушки", "ловушке", "ловушку", "ловушкой",
+          "ловушке" },
+        { "паутина", "паутины", "паутине", "паутину", "паутиной",
+          "паутине" },
+        { "мина", "мины", "мине", "мину", "миной", "мине" },
+        { "яма", "ямы", "яме", "яму", "ямой", "яме" },
+        { "дыра", "дыры", "дыре", "дыру", "дырой", "дыре" },
+        { "люк", "люка", "люку", "люк", "люком", "люке" },
+        { "поле", "поля", "полю", "поле", "полем", "поле" },
+    };
+    static char bufs[4][BUFSZ];
+    static int bufi = 0;
+    int i;
+    size_t l;
+    char *out;
+
+    for (i = 0; i < SIZE(forms); i++) {
+        l = strlen(forms[i][BP_NOM]);
+        if (!strncmp(nm, forms[i][BP_NOM], l) && (!nm[l] || nm[l] == ' ')) {
+            out = bufs[bufi = (bufi + 1) % SIZE(bufs)];
+            Snprintf(out, BUFSZ, "%s%s", forms[i][cse], nm + l);
+            return out;
+        }
+    }
+    return nm;
 }
 
 /* Return the string name of the trap type passed in, unless the player is

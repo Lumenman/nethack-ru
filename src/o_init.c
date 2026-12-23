@@ -635,13 +635,13 @@ choose_disco_sort(
            chosen sort will stick and also apply to '\' usage */
         add_menu_str(tmpwin, "");
         add_menu_str(tmpwin,
-                     "Note: full alphabetical and alphabetical within class");
+                     "ѕримечание: полный алфавитный пор€док и алфавитный");
         add_menu_str(tmpwin,
-                     "      are equivalent for single class discovery, but");
+                     "      внутри класса совпадают дл€ открытий одного");
         add_menu_str(tmpwin,
-                    "      will matter for future use of total discoveries.");
+                     "      класса, но повли€ют на общий список открытий.");
     }
-    end_menu(tmpwin, "Ordering of discoveries");
+    end_menu(tmpwin, "ѕор€док открытий");
 
     n = select_menu(tmpwin, PICK_ONE, &selected);
     destroy_nhwindow(tmpwin);
@@ -680,9 +680,9 @@ disco_typename(int otyp)
 
         if (!actualn) { /* won't happen; used to pacify static analyzer */
             ;
-        } else if (strstri(result, " called")) {
-            Sprintf(buf, " [%s] called", actualn);
-            (void) strsubst(result, " called", buf);
+        } else if (strstri(result, " под названием")) {
+            Sprintf(buf, " [%s] под названием", actualn);
+            (void) strsubst(result, " под названием", buf);
         } else if (strstri(result, " (")) {
             Sprintf(buf, " [%s] (", actualn);
             (void) strsubst(result, " (", buf);
@@ -729,16 +729,18 @@ disco_append_typename(char *buf, int dis)
 staticfn void
 disco_fmt_uniq(int uidx, char *outbuf)
 {
-    Sprintf(outbuf, "  %s", objects[uidx].oc_name_known
-                              ? OBJ_NAME(objects[uidx])
-                              : OBJ_DESCR(objects[uidx]));
     /* in the spellbooks section of main discoveries list, encountered
        but not fully discovered Book of the Dead is shown as
        "spellbook (papyrus)" like other encountered but not discovered books;
-       in the unique/relics section we want "papyrus spellbook" instead */
+       Russian keeps that same order: "книга заклинаний (папирус)" */
     if (!objects[uidx].oc_name_known
         && objects[uidx].oc_class == SPBOOK_CLASS)
-        Strcat(outbuf, " spellbook");
+        Sprintf(outbuf, "  книга заклинаний (%s)",
+                OBJ_DESCR(objects[uidx]));
+    else
+        Sprintf(outbuf, "  %s", objects[uidx].oc_name_known
+                                  ? OBJ_NAME(objects[uidx])
+                                  : OBJ_DESCR(objects[uidx]));
 }
 
 /* sort and output sorted_lines to window and free the lines */
@@ -809,7 +811,7 @@ dodiscovered(void) /* free after Robert Viduya */
             || (objects[uidx].oc_encountered && uidx != AMULET_OF_YENDOR)) {
             if (!dis++)
                 putstr(tmpwin, iflags.menu_headings.attr,
-                       "Unique items or Relics");
+                       "”никальные предметы и реликвии");
             ++uniq_ct;
             disco_fmt_uniq(uidx, buf);
             putstr(tmpwin, 0, buf);
@@ -995,7 +997,7 @@ doclassdisco(void)
 
     /* there might not be anything for us to do... */
     if (!discosyms[0]) {
-        You(havent_discovered_any, "items");
+        You(havent_discovered_any, "предметы");
         if (tmpwin != WIN_ERR)
             destroy_nhwindow(tmpwin);
         return ECMD_OK;
@@ -1071,7 +1073,7 @@ doclassdisco(void)
            but requires at least one artifact discovery for other styles
            [could fix that by forcing the 'a' choice into the pick-class
            menu when running in wizard mode] */
-        if (wizard && y_n("Dump information about all artifacts?") == 'y') {
+        if (wizard && y_n("¬ывести сведени€ обо всех артефактах?") == 'y') {
             dump_artifact_info(tmpwin);
             ct = NROFARTIFACTS; /* non-zero vs zero is what matters below */
             break;
@@ -1183,11 +1185,11 @@ rename_disco(void)
         }
     }
     if (ct == 0) {
-        You("haven't discovered anything yet...");
+        You("пока ничего не открыли...");
     } else if (mn == 0) {
         pline("Ќи одному из ваших открытий не можно присвоить им€...");
     } else {
-        end_menu(tmpwin, "Pick an object type to name");
+        end_menu(tmpwin, "¬ыберите тип предмета, чтобы дать им€");
         dis = STRANGE_OBJECT;
         sl = select_menu(tmpwin, PICK_ONE, &selected);
         if (sl > 0) {

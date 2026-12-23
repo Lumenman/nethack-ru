@@ -1034,17 +1034,21 @@ revive(struct obj *corpse, boolean by_hero)
         if (cansee(x, y)) {
             char buf[BUFSZ];
 
-            Strcpy(buf, one_of ? "одна из " : "");
+            /* RU: "один из ваших трупов" */
+            Strcpy(buf, !one_of ? "" : carried(corpse) ? "один из ваших "
+                                                       : "один из ");
             /* shk_your: "the " or "your " or "<mon>'s " or "<Shk>'s ".
                If the result is "Shk's " then it will be ambiguous:
                is Shk the mon carrying it, or does Shk's shop own it?
                Let's not worry about that... */
-            (void) shk_your(eos(buf), corpse);
-            if (one_of)
-                corpse->quan++; /* force plural */
-            Strcat(buf, corpse_xname(corpse, (const char *) 0, CXN_NO_PFX));
-            if (one_of) /* could be simplified to ''corpse->quan = 1L;'' */
-                corpse->quan--;
+            if (one_of) {
+                Sprintf(eos(buf), "трупов %s",
+                        mon_gen_nom(obj_pmname(corpse), BP_GEN));
+            } else {
+                (void) shk_your(buf, corpse);
+                Strcat(buf,
+                       corpse_xname(corpse, (const char *) 0, CXN_NO_PFX));
+            }
             pline("%s переливается радужными цветами.", upstart(buf));
             iflags.last_msg = PLNMSG_OBJ_GLOWS; /* usually for BUC change */
         } else if (shkp) {
@@ -1174,13 +1178,16 @@ unturn_dead(struct monst *mon)
             continue;
         /* save the name; the object is liable to go away */
         if (youseeit) {
-            Strcpy(corpse, corpse_xname(otmp, (const char *) 0, CXN_NORMAL));
             /* shk_your/Shk_Your produces a value with a trailing space */
             if (otmp->quan > 1L) {
-                Strcpy(owner, "Одна из ");
-                (void) shk_your(eos(owner), otmp);
-            } else
+                Strcpy(owner, is_u ? "Один из ваших трупов "
+                                   : "Один из трупов ");
+                Strcpy(corpse, mon_gen_nom(obj_pmname(otmp), BP_GEN));
+            } else {
                 (void) Shk_Your(owner, otmp);
+                Strcpy(corpse,
+                       corpse_xname(otmp, (const char *) 0, CXN_NORMAL));
+            }
         }
         /* for a stack, only one is revived; if is_u, revive() calls
            useup() which calls update_inventory() but not encumber_msg() */
@@ -2235,7 +2242,7 @@ bhito(struct obj *obj, struct obj *otmp)
                 }
 
                 if (!obj->cobj) {
-                    pline("%s пусто.", Tobjnam(obj, "оказывается"));
+                    pline("%s пустым.", Tobjnam(obj, "оказывается"));
                 } else if (SchroedingersBox(obj)) {
                     /* we don't want to force alive vs dead
                        determination for Schroedinger's Cat here,
@@ -3239,7 +3246,7 @@ zap_updown(struct obj *obj) /* wand or spell, nonnull */
     case WAN_PROBING:
         ptmp = 0;
         if (u.dz < 0) {
-            You("тянетесь зондом к %s.", ceiling(x, y));
+            You("тянетесь зондом к %s.", ceiling_case(x, y, BP_DAT));
         } else { /* down */
             const char *surf;
             schar ltyp, rememberedltyp = update_mapseen_for(x, y);
@@ -3255,7 +3262,7 @@ zap_updown(struct obj *obj) /* wand or spell, nonnull */
                 if (svl.lastseentyp[x][y] != rememberedltyp)
                     ptmp += 1;
             } else {
-                surf = the(surface(x, y));
+                surf = surface_case(x, y, BP_INS);
             }
             You("зондируете пространство под %s.", surf);
             ptmp += display_binventory(x, y, TRUE);
@@ -3313,7 +3320,7 @@ zap_updown(struct obj *obj) /* wand or spell, nonnull */
             int dmg;
             /* similar to zap_dig() */
             pline("Камень выпадает из %s и падает на вашу %s.",
-                  ceiling(x, y), body_part_case(HEAD, BP_ACC));
+                  ceiling_case(x, y, BP_GEN), body_part_case(HEAD, BP_ACC));
             dmg = rnd(hard_helmet(uarmh) ? 2 : 6);
             losehp(Maybe_Half_Phys(dmg), "падающей глыбы", KILLED_BY_AN);
             if ((otmp = mksobj_at(ROCK, x, y, FALSE, FALSE)) != 0) {
@@ -3792,7 +3799,7 @@ zap_map(
                                     && Invocation_lev(&u.uz))
                                  : !rn2(4);
                 You("находите %s%c",
-                    use_the ? the(ttmpname) : an(ttmpname),
+                    trap_case(ttmpname, BP_ACC),
                     use_the ? '!' : '.');
                 learn_it = !hallu;
             }
@@ -4104,8 +4111,9 @@ bhit(
 
             if ((bobj = sobj_at(BOULDER, x, y)) != 0) {
                 if (cansee(x, y))
-                    pline("%s попадает в %s.", The(distant_name(obj, xname)),
-                          an(xname(bobj)));
+                    pline("%s попадает в %s.",
+                          The(distant_name(obj, xname)),
+                          ru_name_case(xname(bobj), BP_ACC));
                 range = 0;
             } else if (obj == uball) {
                 if (!test_move(x - ddx, y - ddy, ddx, ddy, TEST_MOVE)) {
@@ -4496,7 +4504,7 @@ zhitu(
                 (void) disintegrate_arm(uarmu);
         } else if (nonliving(gy.youmonst.data) || is_demon(gy.youmonst.data)) {
             shieldeff(sx, sy);
-            You("кажется, не затронуты.");
+            You("остаётесь не затронуты.");
             break;
         } else if (Antimagic) {
             shieldeff(sx, sy);
@@ -5553,9 +5561,13 @@ fracture_rock(struct obj *obj) /* no texts here! */
         char objroom = *in_rooms(x, y, SHOPBASE);
 
         if (billable(&shkp, obj, objroom, FALSE)) {
+            char shkbuf[BUFSZ];
+
             /* shop message says "you owe <shk> <$> for it!" so we need
                to precede that with a message explaining what "it" is */
-            You("разбиваете %s %s.", s_suffix(shkname(shkp)), xname(obj));
+            You("разбиваете %s, а это имущество %s.",
+                ru_name_case(xname(obj), BP_ACC),
+                monnam_case(strcpy(shkbuf, shkname(shkp)), shkp, BP_GEN));
             /* breakobj won't destroy fracturing statue or boulder but
                will charge for shop goods */
             (void) breakobj(obj, x, y, TRUE, FALSE);
@@ -5787,13 +5799,13 @@ item_what(int dmgtyp)
  */
 const char *const destroy_strings[][3] = {
     /* also used in trap.c */
-    { "замерзает и разбивается", "замерзают и разбиваются", "разбитое зелье" },
-    { "закипает и взрывается", "закипают и взрываются", "кипящее зелье" },
-    { "воспламеняется и взрывается", "воспламеняются и взрываются", "взрывающееся зелье" },
-    { "загорается и сгорает", "загораются и сгорают", "горящий свиток" },
-    { "загорается и сгорает", "", "горящая книга" },
+    { "замерзает и разбивается", "замерзают и разбиваются", "разбитого зелья" },
+    { "закипает и взрывается", "закипают и взрываются", "кипящего зелья" },
+    { "воспламеняется и взрывается", "воспламеняются и взрываются", "взрывающегося зелья" },
+    { "загорается и сгорает", "загораются и сгорают", "горящего свитка" },
+    { "загорается и сгорает", "", "горящей книги" },
     { "превращается в пыль и исчезает", "", "" },
-    { "разваливается и взрывается", "", "взрывающаяся палочка" },
+    { "разваливается и взрывается", "", "взрывающейся палочки" },
 };
 
 /* guts of destroy_items();
@@ -5953,9 +5965,9 @@ maybe_destroy_item(
                 boolean one = (cnt == 1L);
 
                 if (dmgtyp == AD_FIRE && osym == FOOD_CLASS)
-                    how = "взрывающийся сгусток слизи";
-                losehp(dmg, one ? how : (const char *) makeplural(how),
-                       one ? KILLED_BY_AN : KILLED_BY);
+                    how = "взрывающегося сгустка слизи";
+                /* RU: genitive after "погиб от"; one form for any count */
+                losehp(dmg, how, one ? KILLED_BY_AN : KILLED_BY);
                 exercise(A_STR, FALSE);
             }
         }

@@ -127,7 +127,7 @@ move_special(struct monst *mtmp, boolean in_his_shop, schar appr,
 #if 0 /* dead code; maybe someday someone will track down why... */
         if (ib) {
             if (cansee(mtmp->mx, mtmp->my))
-                pline("%s picks up %s.", Monnam(mtmp),
+                pline("%s подбирает %s.", Monnam(mtmp),
                       distant_name(ib, doname));
             obj_extract_self(ib);
             (void) mpickobj(mtmp, ib);
@@ -599,12 +599,10 @@ priest_talk(struct monst *priest)
         if (coaligned && !strayed) {
             long pmoney = money_cnt(priest->minvent);
             if (pmoney > 0L) {
-                const char *bits;
-                bits = (Hallucination) ? currency(pmoney)
-                                       : (pmoney == 1L) ? "монету" : "монеты";
                 /* Note: two bits is actually 25 cents.  Hmm. */
-                pline("%s даёт вам %s%s за пиво.", Monnam(priest),
-                      (pmoney == 1L) ? "одну " : "две ", bits);
+                pline("%s даёт вам %s на пиво.", Monnam(priest),
+                      Hallucination ? "немного денег"
+                      : (pmoney == 1L) ? "одну монету" : "две монеты");
                 money2u(priest, pmoney > 1L ? 2 : 1);
             } else
                 pline("%s проповедует добродетель бедности.", Monnam(priest));

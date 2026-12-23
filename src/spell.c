@@ -388,9 +388,7 @@ learn(void)
         return 0;
     }
 
-    Sprintf(splname,
-            objects[booktype].oc_name_known ? "\"%s\"" : "the \"%s\" spell",
-            OBJ_NAME(objects[booktype]));
+    Sprintf(splname, "«%s»", OBJ_NAME(objects[booktype]));
     for (i = 0; i < MAXSPELL; i++)
         if (spellid(i) == booktype || spellid(i) == NO_SPELL)
             break;
@@ -406,7 +404,7 @@ learn(void)
             /* reset spestudied as if polymorph had taken place */
             book->spestudied = rn2(book->spestudied);
         } else {
-            Your("ваши знания о %s %s.", splname,
+            Your("Ваши знания о заклинании %s %s.", splname,
                  spellknow(i) ? "углубились" : "восстановлены");
             incrnknow(i, 1);
             book->spestudied++;
@@ -430,9 +428,9 @@ learn(void)
             book->spestudied++;
             if (!i)
                 /* first is always 'a', so no need to mention the letter */
-                You("выучиваете %s.", splname);
+                You("выучиваете заклинание %s.", splname);
             else
-                You("добавляете %s в свой репертуар под буквой '%c'.",
+                You("добавляете заклинание %s в свой репертуар под буквой '%c'.",
                     splname, spellet(i));
         }
     }
@@ -474,7 +472,7 @@ study_book(struct obj *spellbook)
 
     /* attempting to read dull book may make hero fall asleep */
     if (!confused && !Sleep_resistance
-        && objdescr_is(spellbook, "dull")) {
+        && objdescr_is(spellbook, "тусклый")) {
         const char *eyes;
         int dullbook = rnd(25) - ACURR(A_WIS);
 
@@ -1280,7 +1278,7 @@ spelleffects_check(int spell, int *res, int *energy)
         *res = ECMD_OK;
         return TRUE;
     } else if (ACURR(A_STR) < 4 && spellid(spell) != SPE_RESTORE_ABILITY) {
-        You("недостаточно сил, чтобы произносить заклинания.");
+        pline("Вам не хватает сил, чтобы произносить заклинания.");
         *res = ECMD_OK;
         return TRUE;
     } else if (check_capacity(
@@ -1319,7 +1317,7 @@ spelleffects_check(int spell, int *res, int *energy)
          * isn't now (lost energy when losing levels or polymorphing into
          * new person or had some stripped away by traps or monsters).
          */
-        You("недостаточно энергии, чтобы произнести это заклинание%s.",
+        pline("Вам не хватает энергии, чтобы произнести это заклинание%s.",
             (u.uen < u.uenmax) ? "" /* not at full energy => normal message */
             : (*energy > u.uenpeak) ? " ещё" /* haven't ever had enough */
               : " больше"); /* once had enough but have lost some since */
@@ -1669,7 +1667,7 @@ throwspell(void)
         pline("Вы шутите! В такую погоду?");
         return 0;
     } else if (Is_waterlevel(&u.uz)) {
-        You("лучше подождать, пока выглянет солнце.");
+        pline("Вам лучше подождать, пока выглянет солнце.");
         return 0;
     }
 

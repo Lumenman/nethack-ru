@@ -630,7 +630,7 @@ eat_brains(
                   (mdef == &gy.youmonst) ? "¬аш" : mhis(mdef));
         return M_ATTK_MISS; /* side-effects can't occur */
     } else if (magr == &gy.youmonst) {
-        You("съесть мозг %s!", mhis(mdef));
+        You("съедаете мозг %s!", mhis(mdef));
     } else if (mdef == &gy.youmonst) {
         Your("мозг съеден!");
     } else { /* monster against monster */
@@ -826,8 +826,8 @@ cprefx(int pm)
     case PM_LARGE_CAT:
         /* cannibals are allowed to eat domestic animals without penalty */
         if (!CANNIBAL_ALLOWED()) {
-            You_feel("что есть %s было плохой идеей.",
-                     mons[pm].pmnames[NEUTRAL]);
+            You_feel("что поедание %s было плохой идеей.",
+                     mon_gen_nom(mons[pm].pmnames[NEUTRAL], BP_GEN));
             HAggravate_monster |= FROMOUTSIDE;
         }
         break;
@@ -1018,7 +1018,7 @@ givit(int type, struct permonst *ptr)
     case FIRE_RES:
         debugpline0("Trying to give fire resistance");
         if (!(HFire_resistance & FROMOUTSIDE)) {
-            You(Hallucination ? "становитс€ прохладно." : "чувствуете минутный озноб.");
+            You(Hallucination ? "чувствуете, что становитс€ прохладно." : "чувствуете минутный озноб.");
             HFire_resistance |= FROMOUTSIDE;
         }
         break;
@@ -1207,7 +1207,7 @@ cpostfx(int pm)
                 livelog_printf(LL_CONDUCT,
                             "впервые изменил форму, подража€ %s",
                                tempshape);
-            You_cant("не выдерживаете соблазна стать %s.", tempshape);
+            You("не выдерживаете соблазна стать %s.", tempshape);
             /* A pile of gold can't ride. */
             if (u.usteed)
                 dismount_steed(DISMOUNT_FELL);
@@ -1602,7 +1602,7 @@ consume_tin(const char *mesg)
             pline("ќт неЄ пахнет %s.", what);
             if (y_n("—ъесть?") == 'n') {
                 if (flags.verbose)
-                    You("выбросить открытую банку.");
+                    You("выбрасываете открытую банку.");
                 if (!Hallucination) {
                     observe_object(tin);
                     tin->known = 1;
@@ -1698,7 +1698,7 @@ consume_tin(const char *mesg)
 
         if (!always_eat && y_n("—ъесть?") == 'n') {
             if (flags.verbose)
-                You("выбросить открытую банку.");
+                You("выбрасываете открытую банку.");
             tin = costly_tin(COST_OPEN);
             use_up_tin(tin);
             return;
@@ -1750,7 +1750,7 @@ opentin(void)
             || !can_reach_floor(TRUE)))
         return 0; /* %% probably we should use tinoid */
     if (svc.context.tin.usedtime++ >= 50) {
-        You("оставить попытку открыть банку.");
+        You("прекращаете попытки открыть банку.");
         return 0;
     }
     if (svc.context.tin.usedtime < svc.context.tin.reqtime)
@@ -2263,14 +2263,15 @@ fprefx(struct obj *otmp)
 #endif
         } else {
  give_feedback:
-            pline("Ёта %s %s", singular(otmp, xname),
+            pline("¬кус у %s %s",
+                  ru_name_case(singular(otmp, xname), BP_GEN),
                   otmp->cursed
-                     ? (Hallucination ? "паршива€!" : "ужасна€!")
+                     ? (Hallucination ? "паршивый!" : "ужасный!")
                      : (otmp->otyp == CRAM_RATION
                         || otmp->otyp == K_RATION
                         || otmp->otyp == C_RATION)
-                        ? "пресна€."
-                        : Hallucination ? "крута€!" : "изумительна€!");
+                        ? "пресный."
+                        : Hallucination ? "крутой!" : "изумительный!");
         }
         break; /* default */
     } /* switch */
@@ -2862,14 +2863,8 @@ doeat_nonfood(struct obj *otmp)
         } else
             You("не чувствуете действи€ €да.");
     } else if (!nodelicious) {
-        pline("%s%s изумительно!",
-              (obj_is_pname(otmp)
-               && otmp->oartifact < ART_ORB_OF_DETECTION)
-              ? ""
-              : "Ёта ",
-              (otmp->oclass == COIN_CLASS)
-              ? foodword(otmp)
-              : singular(otmp, xname));
+        You("чувствуете изумительный вкус %s.",
+            ru_name_case(singular(otmp, xname), BP_GEN));
     }
     eatspecial();
     return ECMD_TIME;
@@ -2925,7 +2920,7 @@ doeat(void)
      * metallic meal, etc....
      */
     if (!is_edible(otmp)) {
-        You("нельз€ это есть!");
+        pline("¬ам нельз€ это есть!");
         return ECMD_OK;
     } else if ((otmp->owornmask & (W_ARMOR | W_TOOL | W_AMUL | W_SADDLE))
                != 0) {
@@ -2945,7 +2940,7 @@ doeat(void)
             else
                 otmp = splitobj(otmp, 1L);
         }
-        pline("”гу - этот %s был защищЄн от ржавчины!", xname(otmp));
+        pline("”гу - %s не поддаЄтс€ ржавчине!", The(xname(otmp)));
         /* The regurgitated object's rustproofing is gone now */
         otmp->oerodeproof = 0;
         make_stunned((HStun & TIMEOUT) + (long) rn2(10), TRUE);
@@ -2956,10 +2951,12 @@ doeat(void)
          */
         if (welded(otmp) || (otmp->cursed && (otmp->owornmask & W_RING))) {
             set_bknown(otmp, 1); /* for ring; welded() does this for weapon */
-            You("выплюнуть %s.", the(xname(otmp)));
+            You("выплЄвываете %s.",
+                ru_name_case(xname(otmp), BP_ACC));
         } else {
-            You("выплюнуть %s на %s.", the(xname(otmp)),
-                surface(u.ux, u.uy));
+            You("выплЄвываете %s на %s.",
+                ru_name_case(xname(otmp), BP_ACC),
+                surface_case(u.ux, u.uy, BP_ACC));
             if (carried(otmp)) {
                 /* no need to check for leash in use; it's not metallic */
                 if (otmp->owornmask)
@@ -3007,7 +3004,7 @@ doeat(void)
            for resuming with one bite remaining instead of trying to
            determine whether or not "ты заканчиваешь" is going to be given */
         You("%s свою трапезу.",
-            !one_bite_left ? "продолжить" : "дожевать");
+            !one_bite_left ? "продолжаете" : "дожЄвываете");
         if (otmp)
             start_eating(otmp, FALSE);
         return ECMD_TIME;
@@ -3176,7 +3173,7 @@ use_tin_opener(struct obj *obj)
                               obj, doname, thesimpleoname, "это")) != 'y')
                 return ECMD_OK;
         }
-        if (!wield_tool(obj, "use"))
+        if (!wield_tool(obj))
             return ECMD_OK;
         res = ECMD_TIME;
     }
@@ -3552,6 +3549,10 @@ newuhs(boolean incr)
                       (Role_if(PM_WIZARD) || Role_if(PM_VALKYRIE))
                           ? gu.urole.name.m
                           : "Ёльф");
+            else if (!incr)
+                You("всЄ ещЄ слабы.");
+            else if (u.uhunger < 45)
+                You("чувствуете слабость.");
             else
                 You("%s.", !incr ? "всЄ ещЄ слабы"
                                 : (u.uhunger < 45) ? "чувствуете слабость"

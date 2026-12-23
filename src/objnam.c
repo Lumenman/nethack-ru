@@ -3021,6 +3021,18 @@ ru_self_word(struct obj *obj)
                                                                   : "сам";
 }
 
+/* RU: noun form after a number: 0 = "1 стрела", 1 = "2 стрелы",
+   2 = "5 стрел" */
+int
+ru_num_form(long n)
+{
+    n %= 100L;
+    if (n >= 11L && n <= 14L)
+        return 2;
+    n %= 10L;
+    return (n == 1L) ? 0 : (n >= 2L && n <= 4L) ? 1 : 2;
+}
+
 /* RU: "N <name>" in the number form for N: "3 стрелы", "5 стрел" */
 char *
 ru_count_xname(struct obj *obj, long cnt)
@@ -3153,7 +3165,7 @@ ru_word_case(char *out, const char *w, size_t n, int k, boolean plural)
    зельям"; BP_ACC only for feminine inanimates ("флейту").  Returns s
    itself for BP_NOM or if the head noun is not in objnum_ru.h */
 char *
-ru_name_case(char *s, int c)
+ru_name_case(const char *s, int c)
 {
     const struct ru_num_name *e;
     const char *h, *w, *p, *noun;
@@ -3169,10 +3181,10 @@ ru_name_case(char *s, int c)
         return out;
     }
     if (c == BP_NOM || !(h = ru_head(s, &l)))
-        return s;
+        return (char *) s;
     if (!(e = ru_num_lookup(h, l))) { /* "стрелы", "3 стрелы", "5 стрел" */
         if (!(e = ru_num_lookup_pl(h, l)))
-            return s;
+            return (char *) s;
         plural = TRUE;
     }
     if (e->gend == 'p' || e->gend == 'P') /* "перчатки": no singular */
@@ -6651,7 +6663,7 @@ readobjnam(char *bp, struct obj *no_wish)
                 rn1cnt = 6 - d.gsize;
             if (d.cnt > rn1cnt
                 && (!wizard || program_state.wizkit_wishing
-                    || y_n("Override glob weight limit?") != 'y'))
+                    || y_n("Превысить предел веса сгустка?") != 'y'))
                 d.cnt = rn1cnt;
             d.otmp->owt *= (unsigned) d.cnt;
         }
@@ -6964,7 +6976,7 @@ readobjnam(char *bp, struct obj *no_wish)
         artifact_exists(d.otmp, safe_oname(d.otmp), FALSE, ONAME_NO_FLAGS);
         obfree(d.otmp, (struct obj *) 0);
         d.otmp = &hands_obj;
-        pline("На мгновение ты ощущаешь %s в своих %s, но оно исчезает!",
+        pline("На мгновение вы ощущаете %s в своих %s, но оно исчезает!",
               something, body_part_case(HAND, BP_PREP | BP_PLURAL));
         return d.otmp;
     }
@@ -7114,6 +7126,35 @@ helm_simple_name(struct obj *helmet)
      *      all other types of helmets          -> helm
      */
     return !hard_helmet(helmet) ? "шляпа" : "шлем";
+}
+
+/* helm_case declines helm_simple_name()'s nominative result for messages
+   that need genitive, dative, or accusative */
+const char *
+helm_case(struct obj *helmet, int cse)
+{
+    return noun_case(helm_simple_name(helmet), cse);
+}
+
+/* suit_case declines the suit_simple_name() result for messages */
+const char *
+suit_case(struct obj *suit, int cse)
+{
+    return noun_case(suit_simple_name(suit), cse);
+}
+
+/* cloak_case declines the cloak_simple_name() result for messages */
+const char *
+cloak_case(struct obj *cloak, int cse)
+{
+    return noun_case(cloak_simple_name(cloak), cse);
+}
+
+/* shirt_case declines the shirt_simple_name() result for messages */
+const char *
+shirt_case(struct obj *shirt, int cse)
+{
+    return noun_case(shirt_simple_name(shirt), cse);
 }
 
 /* gloves vs gauntlets; depends upon discovery state */

@@ -115,7 +115,7 @@ done2(void)
 
         if (abandon_tutorial)
             schedule_goto(&u.ucamefrom, UTOTYPE_ATSTAIRS,
-                          "Resuming regular play.", (char *) 0);
+                          "Продолжаем обычную игру.", (char *) 0);
         return ECMD_OK;
     }
 
@@ -125,12 +125,12 @@ done2(void)
 #ifdef VMS
         extern int debuggable; /* sys/vms/vmsmisc.c, vmsunix.c */
 
-        c = !debuggable ? 'n' : ynq("Enter debugger?");
+        c = !debuggable ? 'n' : ynq("Войти в отладчик?");
 #else
 #ifdef LATTICE
-        c = ynq("Create SnapShot?");
+        c = ynq("Создать снимок?");
 #else
-        c = ynq("Dump core?");
+        c = ynq("Сбросить дамп памяти?");
 #endif
 #endif
         if (c == 'y') {
@@ -409,7 +409,7 @@ panic VA_DECL(const char *, str)
 
     gb.bot_disabled = TRUE;
     if (iflags.window_inited) {
-        raw_print("\r\nOops...");
+        raw_print("\r\nОй...");
         wait_synch(); /* make sure all pending output gets flushed */
         if (soundprocs.sound_exit_nhsound)
             (*soundprocs.sound_exit_nhsound)("panic");
@@ -425,25 +425,25 @@ panic VA_DECL(const char *, str)
 #ifndef MICRO
 #ifdef NOTIFY_NETHACK_BUGS
     if (!wizard)
-        raw_printf("Report the following error to \"%s\" or at \"%s\".",
+        raw_printf("Сообщите об этой ошибке на \"%s\" или на \"%s\".",
                    DEVTEAM_EMAIL, DEVTEAM_URL);
     else if (program_state.something_worth_saving)
-        raw_print("\nError save file being written.\n");
+        raw_print("\nОшибка при записи файла сохранения.\n");
 #else /* !NOTIFY_NETHACK_BUGS */
     if (!wizard) {
         const char *maybe_rebuild = !program_state.something_worth_saving
                                      ? "."
-                                     : "\nand it may be possible to rebuild.";
+                                     : "\nи, возможно, игру удастся восстановить.";
 
 // XXX this may need an update if defined(CRASHREPORT) TBD
         if (sysopt.support)
-            raw_printf("To report this error, %s%s", sysopt.support,
-                       maybe_rebuild);
+            raw_printf("Чтобы сообщить об этой ошибке, %s%s",
+                       sysopt.support, maybe_rebuild);
         else if (sysopt.fmtd_wizard_list) /* formatted SYSCF WIZARDS */
-            raw_printf("To report this error, contact %s%s",
+            raw_printf("Чтобы сообщить об этой ошибке, свяжитесь с %s%s",
                        sysopt.fmtd_wizard_list, maybe_rebuild);
         else
-            raw_printf("Report error to \"%s\"%s", WIZARD_NAME,
+            raw_printf("Сообщите об ошибке на \"%s\"%s", WIZARD_NAME,
                        maybe_rebuild);
     }
 #endif /* ?NOTIFY_NETHACK_BUGS */
@@ -568,11 +568,11 @@ dump_everything(
 
     /* game start and end date+time to disambiguate version date+time */
     Strcpy(datetimebuf, yyyymmddhhmmss(ubirthday));
-    Sprintf(pbuf, "Game began %4.4s-%2.2s-%2.2s %2.2s:%2.2s:%2.2s",
+    Sprintf(pbuf, "Игра началась %4.4s-%2.2s-%2.2s %2.2s:%2.2s:%2.2s",
             &datetimebuf[0], &datetimebuf[4], &datetimebuf[6],
             &datetimebuf[8], &datetimebuf[10], &datetimebuf[12]);
     Strcpy(datetimebuf, yyyymmddhhmmss(when));
-    Sprintf(eos(pbuf), ", ended %4.4s-%2.2s-%2.2s %2.2s:%2.2s:%2.2s.",
+    Sprintf(eos(pbuf), ", закончилась %4.4s-%2.2s-%2.2s %2.2s:%2.2s:%2.2s.",
             &datetimebuf[0], &datetimebuf[4], &datetimebuf[6],
             &datetimebuf[8], &datetimebuf[10], &datetimebuf[12]);
     putstr(0, 0, pbuf);
@@ -595,7 +595,7 @@ dump_everything(
 
     dump_plines();
     putstr(0, 0, "");
-    putstr(0, 0, "Inventory:");
+    putstr(0, 0, "Инвентарь:");
     (void) display_inventory((char *) 0, TRUE);
     container_contents(gi.invent, TRUE, TRUE, FALSE);
     enlightenment((BASICENLIGHTENMENT | MAGICENLIGHTENMENT),
@@ -1034,7 +1034,7 @@ done(int how)
             svk.killer.name[0] = '\0';
         }
         if (wizard) {
-            You("похоже, вы очень хитрый волшебник.");
+            pline("Похоже, вы очень хитрый волшебник.");
             svk.killer.format = KILLED_BY_AN; /* reset to 0 */
             return;
         }
@@ -1091,7 +1091,7 @@ done(int how)
         makeknown(AMULET_OF_LIFE_SAVING);
         Your("медальон %s!", !Blind ? "начинает светиться" : "кажется тёплым");
         if (how == CHOKING)
-            You("вырвало...");
+            pline("Вас вырвало...");
         You_feel("себя намного лучше!");
         pline("Медальон рассыпается в прах!");
         if (uamul)
@@ -1633,7 +1633,8 @@ container_contents(
                    reports the box as containing "1 item" */
                 cat = SchroedingersBox(box);
 
-                Sprintf(buf, "Contents of %s:", the(xname(box)));
+                Sprintf(buf, "Содержимое %s:",
+                        ru_name_case(xname(box), BP_GEN));
                 putstr(tmpwin, 0, buf);
                 if (!dumping)
                     putstr(tmpwin, 0, "");
@@ -1658,7 +1659,7 @@ container_contents(
                     }
                     unsortloot(&sortedcobj);
                 } else if (cat) {
-                    Strcpy(&buf[2], "Schroedinger's cat!");
+                    Strcpy(&buf[2], "Кот Шрёдингера!");
                     putstr(tmpwin, 0, buf);
                 }
                 if (dumping)
@@ -1669,7 +1670,8 @@ container_contents(
                     container_contents(box->cobj, identified, TRUE,
                                        reportempty);
             } else if (reportempty) {
-                pline("%s пуст.", upstart(thesimpleoname(box)));
+                pline("В %s пусто.",
+                      ru_name_case(thesimpleoname(box), BP_PREP));
                 display_nhwindow(WIN_MESSAGE, FALSE);
             }
         }

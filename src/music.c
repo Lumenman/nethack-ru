@@ -121,7 +121,8 @@ charm_snakes(int distance)
             newsym(mtmp->mx, mtmp->my);
             if (canseemon(mtmp)) {
                 if (!could_see_mon)
-                    You("замечаете %s, покачивающегос€ в такт музыке.", a_monnam(mtmp));
+                    You("замечаете %s, покачивающегос€ в такт музыке.",
+                        monnam_case(a_monnam(mtmp), mtmp, BP_ACC));
                 else
                     pline("%s замирает, а затем покачиваетс€ в такт музыке%s.",
                           Monnam(mtmp),
@@ -315,7 +316,7 @@ do_pit(coordxy x, coordxy y, unsigned tu_pit)
                      && (!(rnl(Role_if(PM_ARCHEOLOGIST) ? 3 : 9))
                          || ((ACURR(A_DEX) > 7) && rn2(5))));
 
-            You("€ростно швыр€ет из стороны в сторону!");
+            pline("¬ас €ростно швыр€ет из стороны в сторону!");
             set_utrap(rn1(6, 2), TT_PIT);
             losehp(Maybe_Half_Phys(rnd(keepfooting ? 2 : 4)),
                    "ушибс€ в расщелине", NO_KILLER_PREFIX);
@@ -475,7 +476,7 @@ generic_lvl_desc(void)
     if (Is_astralevel(&u.uz))
         return "астральный план";
     else if (In_endgame(&u.uz))
-        return "plane";
+        return "план";
     else if (Is_sanctum(&u.uz))
         return "св€тилище";
     else if (In_sokoban(&u.uz))
@@ -865,14 +866,37 @@ do_play_instrument(struct obj *instr)
                     if (gears) {
                         Soundeffect(se_tumbler_click, 50);
                         Soundeffect(se_gear_turn, 50);
-                        You_hear("щЄлкают %d защЄлки, вращаютс€ %d шестерни.",
-                                 tumblers, gears);
+                        You_hear("%s %d %s, %s %d %s.",
+                                 (tumblers == 1) ? "щЄлкает"
+                                                  : "щЄлкают",
+                                 tumblers,
+                                 (tumblers == 1) ? "защЄлка"
+                                   : (ru_num_form(tumblers) == 1)
+                                     ? "защЄлки" : "защЄлок",
+                                 (gears == 1) ? "вращаетс€"
+                                              : "вращаютс€",
+                                 gears,
+                                 (gears == 1) ? "шестерн€"
+                                   : (ru_num_form(gears) == 1)
+                                     ? "шестерни" : "шестерЄн");
                     } else {
                         Soundeffect(se_tumbler_click, 50);
-                        You_hear("щЄлкают %d защЄлки.", tumblers);
+                        You_hear("%s %d %s.",
+                                 (tumblers == 1) ? "щЄлкает"
+                                                  : "щЄлкают",
+                                 tumblers,
+                                 (tumblers == 1) ? "защЄлка"
+                                   : (ru_num_form(tumblers) == 1)
+                                     ? "защЄлки" : "защЄлок");
                     }
                 } else if (gears) {
-                    You_hear("вращаютс€ %d шестерни.", gears);
+                    You_hear("%s %d %s.",
+                             (gears == 1) ? "вращаетс€"
+                                          : "вращаютс€",
+                             gears,
+                             (gears == 1) ? "шестерн€"
+                               : (ru_num_form(gears) == 1)
+                                 ? "шестерни" : "шестерЄн");
                     /* could only get `gears == 5' by playing five
                        correct notes followed by excess; otherwise,
                        tune would have matched above */

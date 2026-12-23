@@ -1085,7 +1085,7 @@ spec_applies(const struct artifact *weap, struct monst *mtmp)
         case AD_STON:
             return !(yours ? Stone_resistance : resists_ston(mtmp));
         default:
-            impossible("Weird weapon special attack.");
+            impossible("Странная особая атака оружия.");
         }
     }
     return 0;
@@ -1215,7 +1215,7 @@ dump_artifact_info(winid tmpwin)
     char buf[BUFSZ], buf2[BUFSZ];
 
     /* not a menu, but header uses same bold or whatever attribute as such */
-    putstr(tmpwin, iflags.menu_headings.attr, "Artifacts");
+    putstr(tmpwin, iflags.menu_headings.attr, "Артефакты");
     for (m = 1; m <= NROFARTIFACTS; ++m) {
         Snprintf(buf2, sizeof buf2,
                 "[%s%s%s%s%s%s%s%s%s]", /* 9 bits overall */
@@ -1373,7 +1373,7 @@ Mb_hit(struct monst *magr, /* attacker */
                    update its name if necessary */
                 if (mdef->data != old_mdat) {
                     Strcpy(hittee, mon_nam(mdef));
-                    Strcpy(hittee_acc, mon_nam(mdef));
+                    Strcpy(hittee_acc, mon_nam_case(mdef, BP_ACC));
                 }
                 if (mdef->data == &mons[PM_CLAY_GOLEM])
                     mdef->mhp = 1; /* cancelled clay golems will die */
@@ -1507,7 +1507,7 @@ artifact_hit(
     char hittee_acc[BUFSZ];
 
     Strcpy(hittee, youdefend ? "Вы" : mon_nam(mdef));
-    Strcpy(hittee_acc, youdefend ? "вас" : mon_nam(mdef));
+    Strcpy(hittee_acc, youdefend ? "вас" : mon_nam_case(mdef, BP_ACC));
 
     /* The following takes care of most of the damage, but not all--
      * the exception being for level draining, which is specially
@@ -1662,7 +1662,7 @@ artifact_hit(
                 }
                 *dmgptr = 2 * mdef->mhp + FATAL_DAMAGE_MODIFIER;
                 pline(ROLL_FROM(behead_msg), wepdesc,
-                      mon_nam(mdef));
+                      mon_nam_case(mdef, BP_ACC));
                 if (Hallucination && !flags.female)
                     pline("Молодец, Генри, но эта была не Энн.");
                 observe_object(otmp);
@@ -2640,7 +2640,7 @@ retouch_object(
                we provide one for other terrain */
             if (!IS_ALTAR(levl[u.ux][u.uy].typ))
                 pline("%s на %s.", Tobjnam(obj, "падает"),
-                      surface(u.ux, u.uy));
+                      surface_case(u.ux, u.uy, BP_ACC));
             dropx(obj);
         }
         *objp = obj = 0; /* no longer in inventory */
