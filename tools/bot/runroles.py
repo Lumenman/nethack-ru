@@ -2,7 +2,7 @@
 python -X utf8 tools/bot/runroles.py <scenario.py> <role> [<role> ...]
 Temporarily rewrites the role line in ~/NetHack/.nethackrc (restored afterwards)
 and runs tools/bot/run.py with NHROLE set; logs go to logs/<scenario>_<role>.txt.
-NHGENDER=Fem|Mas and NHQUICK=1 are passed through to the scenario."""
+NHGENDER=Fem|Mal and NHQUICK=1 are passed through to the scenario."""
 import os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
