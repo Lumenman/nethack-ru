@@ -952,8 +952,8 @@ chwepon(struct obj *otmp, int amount)
     if (uwep->otyp == WORM_TOOTH && amount >= 0) {
         multiple = (uwep->quan > 1L);
         /* order: message, transformation, shop handling */
-        Your("%s %s гораздо острее теперь.", simpleonames(uwep),
-             multiple ? "сливаются и становятся" : "есть");
+        Your("%s %s гораздо острее.", simpleonames(uwep),
+             multiple ? "сливаются и становятся" : "становится");
         uwep->otyp = CRYSKNIFE;
         uwep->oerodeproof = 0;
         if (multiple) {
@@ -973,8 +973,8 @@ chwepon(struct obj *otmp, int amount)
     } else if (uwep->otyp == CRYSKNIFE && amount < 0) {
         multiple = (uwep->quan > 1L);
         /* order matters: message, shop handling, transformation */
-        Your("%s %s гораздо тупее теперь.", simpleonames(uwep),
-             multiple ? "сливаются и становятся" : "есть");
+        Your("%s %s гораздо тупее.", simpleonames(uwep),
+             multiple ? "сливаются и становятся" : "становится");
         costly_alteration(uwep, COST_DEGRD); /* DECHNT? other? */
         uwep->otyp = WORM_TOOTH;
         uwep->oerodeproof = 0;

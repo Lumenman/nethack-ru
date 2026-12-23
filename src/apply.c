@@ -408,8 +408,7 @@ use_stethoscope(struct obj *obj)
             mtmp->mundetected = 0;
             newsym(mtmp->mx, mtmp->my);
         } else if (mtmp->mappearance) {
-            const char *what = "thing";
-            boolean use_plural = FALSE;
+            const char *what = "нечто";
             struct obj dummyobj, *odummy;
 
             switch (M_AP_TYPE(mtmp)) {
@@ -427,8 +426,6 @@ use_stethoscope(struct obj *obj)
                 } else {
                     what = simple_typename(odummy->otyp);
                 }
-                use_plural = (is_boots(odummy) || is_gloves(odummy)
-                              || odummy->otyp == LENSES);
                 break;
             case M_AP_MONSTER: /* ignore Hallucination here */
                 what = pmname(&mons[mtmp->mappearance], Mgender(mtmp));
@@ -438,9 +435,7 @@ use_stethoscope(struct obj *obj)
                 break;
             }
             seemimic(mtmp);
-            pline("%s %s %s на самом деле %s.",
-                  use_plural ? "Те" : "То", what,
-                  use_plural ? "есть" : "есть", mnm);
+            pline("%s — на самом деле %s.", The(what), mnm);
         } else if (flags.verbose && !canspotmon(mtmp)) {
             There("есть %s.", mnm);
         }
