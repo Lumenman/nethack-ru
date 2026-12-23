@@ -24,7 +24,8 @@ for name in ('длинный меч', 'тритон', 'Экскалибур', '�
 
 # Russian keys (tools/dbase_keys.py): typed names and a dungeon feature on the map
 for name in ('алтарь', 'Сокобан', 'Один', 'Леди', 'Юница', 'удача', 'Элберет',
-             'гуманоид', 'долина мёртвых', 'молитва'):
+             'гуманоид', 'долина мёртвых', 'молитва', 'рыцарь', 'единорог',
+             'голем', 'щит'):
     K('/', quiet=0.6); K('?', quiet=0.8); K(name + CR, quiet=1.2)
     show(name)
 for d in 'lljj':
